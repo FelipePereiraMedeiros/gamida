@@ -81,6 +81,25 @@ suite.test('Contato público é só o e-mail do Gamida (LICENSE, README, privaci
   });
 });
 
+suite.test('Credenciais nunca entram no repositório (.gitignore) e nenhuma está versionada', () => {
+  const { execFileSync } = require('child_process');
+  const ignored = (f) => {
+    try {
+      execFileSync('git', ['check-ignore', '-q', '--no-index', f], { cwd: root });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+  ['credenciais/cliente.json', 'client_secret_1-abc.apps.googleusercontent.com.json', 'gamida-credentials.json', 'service-account.json',
+    'token.json', '.env', '.env.production', '.dev.vars', 'chave.pem', 'certificado.p12', '.wrangler/state/x', 'dist/index.html']
+    .forEach((f) => assert.isTrue(ignored(f), `.gitignore não protege: ${f}`));
+  assert.isTrue(!ignored('.env.example'), 'Exemplo de variáveis precisa poder ir ao repositório');
+  const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n');
+  const secrets = tracked.filter((f) => /(^|\/)(credenciais|credentials|secrets)\/|client_secret|\.env($|\.)(?!example)|\.dev\.vars|\.(pem|p12|pfx|key|keystore)$/.test(f));
+  assert.deepEqual(secrets, [], 'Arquivo de credencial versionado');
+});
+
 suite.test('Instalável: manifesto com id, ícones existentes e rodapé com a versão atual', () => {
   const manifest = JSON.parse(read('manifest.webmanifest'));
   assert.equal(manifest.id, './index.html', 'O id precisa ser o start_url de antes, para não duplicar instalações');

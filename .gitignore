@@ -32,4 +32,33 @@ apresentacao/gamida-2.9.2-novidades.mp4
 
 # Gramáticas (livros com direitos autorais): só no aparelho, nunca no repositório. Ver docs/referencias.md
 referencias/
+
+# Montagem de produção (gerada por npm run build) e estado local do Wrangler (Cloudflare)
 dist/
+.wrangler/
+
+# Credenciais e segredos (nunca versionar)
+# Arquivo baixado do Google Cloud (ID do cliente OAuth com o segredo): fica só no seu computador.
+# O Gamida só usa o ID do cliente, que é público e já está em js/modules/cloud-sync.js.
+credenciais/
+credentials/
+secrets/
+client_secret*.json
+*credentials*.json
+service-account*.json
+token.json
+tokens.json
+# Variáveis de ambiente e segredos locais do Wrangler (Cloudflare); exemplos podem ir
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+# Chaves e certificados
+*.pem
+*.p12
+*.pfx
+*.key
+*.keystore
+id_rsa*
+id_ed25519*
