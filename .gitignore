@@ -26,3 +26,9 @@ __pycache__/
 # Arquivos locais (configuração do preview e vídeo de apresentação)
 .claude/launch.json
 apresentacao/gamida-2.9.2-novidades.mp4
+
+# Credenciais e segredos (nunca versionar)
+credenciais/
+client_secret*.json
+.env
+.env.*
