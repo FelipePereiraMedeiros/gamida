@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 01/12/2026 · versão no repositório: **2.64.3** (branch `dev`).
+> Última atualização: 01/12/2026 · versão no repositório: **2.64.4** (branch `dev`).
 
 ---
 
@@ -84,7 +84,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
     - root: `/`;
     - `NODE_VERSION` = `22`.
   - Conferido no ar: cabeçalhos de segurança, 404 para arquivos internos, `.html` servidos pelo nome exato (sem 307) e funcionamento sem internet.
-  - ⚠️ **A 2.64.2 não foi publicada lá**: o site segue na **2.64.1**. A montagem refeita a partir de uma cópia limpa passa, então a falha está no lado do Cloudflare (ver Pendência 0). A 2.64.2 só mexe em `.gitignore` e testes; nada muda para os alunos.
+  - Em 29/11, a 2.64.2 (um merge) não foi publicada, por uma falha pontual do lado do Cloudflare; a montagem refeita a partir de uma cópia limpa passava. A 2.64.3 foi publicada normalmente em 01/12. Se acontecer de novo, peça o registro em Workers & Pages → gamida → Deployments.
 - **Site antigo (GitHub Pages):** `https://felipepereiramedeiros.github.io/gamida/`, a partir da `dev`. Continua sendo o endereço que os alunos usam.
 - **Repositório:** `FelipePereiraMedeiros/gamida`, ainda **público**.
 
@@ -114,7 +114,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 5. Pendências (em ordem)
 
-0. **Descobrir por que o Cloudflare não publicou a 2.64.2** (commit `4ca1390`, um merge). O Felipe olha em Workers & Pages → gamida → Deployments e manda o erro. Depois de corrigir, conferir com `curl -s https://gamida.gasperfpm.workers.dev/ | grep footer-version-tag`.
+0. **Conferir cada publicação:** depois de enviar para a `dev`, confira se o Cloudflare publicou com `curl -s https://gamida.gasperfpm.workers.dev/ | grep footer-version-tag`. Ele costuma levar de 1 a 2 minutos. Em 29/11, uma publicação falhou uma vez.
 1. **Endereço definitivo** (decisão do Felipe):
    - manter `gamida.gasperfpm.workers.dev`;
    - trocar o subdomínio da conta no Cloudflare (Workers & Pages → Subdomain → Change);
