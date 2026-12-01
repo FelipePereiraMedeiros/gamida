@@ -1,5 +1,7 @@
 # Produção: Cloudflare, login com Google e repositório privado
 
+> Visão geral do projeto e pendências atualizadas: `docs/ROADMAP.md`.
+
 Roteiro para tirar o Gamida do GitHub Pages, publicar no Cloudflare, ligar o perfil no Google Drive do aluno e fechar o repositório. A ordem importa: o site novo e o login entram no ar **antes** de o repositório ficar privado, e os alunos levam o progresso do endereço antigo para o novo.
 
 ## Situação em 27/11/2026 (pausado)

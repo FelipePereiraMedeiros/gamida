@@ -1,5 +1,7 @@
 # Instruções do Projeto Gamida
 
+> **Ao começar uma conversa nova, leia primeiro `docs/ROADMAP.md`**: estado atual, pendências em ordem, decisões tomadas e armadilhas conhecidas. Ao terminar uma etapa, atualize-o.
+
 ## Diretrizes Gerais de Desenvolvimento
 - **Iteração Contínua de Versão**: Para cada nova alteração, correção, refatoração ou funcionalidade implementada no sistema, **sempre itere a versão do sistema** (bump semântico) sincronizando:
   - `package.json`
