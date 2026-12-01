@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 01/12/2026 · versão no repositório: **2.64.5** (branch `dev`).
+> Última atualização: 01/12/2026 · versão no repositório: **2.64.6** (branch `dev`).
 
 ---
 
@@ -77,7 +77,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ### No ar
 
-- **Site novo (Cloudflare Worker):** `https://gamida.gasperfpm.workers.dev`.
+- **Site novo (Cloudflare Worker):** `https://gamida.linguasbiblicas.workers.dev`.
   - Publica sozinho a cada envio para a `dev`, com estes comandos:
     - build: `npm run build`;
     - deploy: `npx wrangler deploy`;
@@ -106,21 +106,16 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - projeto "Gamida" com a Google Drive API ativa;
   - tela de login em **teste**, sem publicar;
   - cliente OAuth "Aplicativo da Web" com estas origens e retornos:
-    - `https://gamida.gasperfpm.workers.dev` e `https://felipepereiramedeiros.github.io`;
-    - `https://gamida.gasperfpm.workers.dev/oauth-callback.html` e `https://felipepereiramedeiros.github.io/gamida/oauth-callback.html`.
+    - `https://gamida.linguasbiblicas.workers.dev` e `https://felipepereiramedeiros.github.io`;
+    - `https://gamida.linguasbiblicas.workers.dev/oauth-callback.html` e `https://felipepereiramedeiros.github.io/gamida/oauth-callback.html`.
   - O arquivo baixado com o *client secret* fica **só no computador do Felipe**. O Gamida não usa o secret.
 - **Cloudflare:** Worker "gamida", com token de API criado pelo painel para as montagens.
-- **Ambiente das sessões na nuvem** ("Desenvolvimento - Felipe"): a rede libera `gamida.gasperfpm.workers.dev`, para conferir o site publicado com `curl` e Playwright. A rede **não** alcança a documentação do Google, do Cloudflare nem do GitHub.
+- **Ambiente das sessões na nuvem** ("Desenvolvimento - Felipe"): a rede libera `gamida.linguasbiblicas.workers.dev`, para conferir o site publicado com `curl` e Playwright. A rede **não** alcança a documentação do Google, do Cloudflare nem do GitHub.
 
 ## 5. Pendências (em ordem)
 
-0. **Conferir cada publicação:** depois de enviar para a `dev`, confira se o Cloudflare publicou com `curl -s https://gamida.gasperfpm.workers.dev/ | grep footer-version-tag`. Ele costuma levar de 1 a 2 minutos. Em 29/11, uma publicação falhou uma vez.
-1. **Endereço definitivo** (decisão do Felipe):
-   - manter `gamida.gasperfpm.workers.dev`;
-   - trocar o subdomínio da conta no Cloudflare (Workers & Pages → Subdomain → Change);
-   - ou usar um domínio próprio.
-
-   Se mudar: atualizar as origens e os retornos no Google, e as URLs em `docs/producao.md`, `docs/login-google.md` e neste arquivo. **Fazer antes dos passos 3 e 4.**
+0. **Conferir cada publicação:** depois de enviar para a `dev`, confira se o Cloudflare publicou com `curl -s https://gamida.linguasbiblicas.workers.dev/ | grep footer-version-tag`. Ele costuma levar de 1 a 2 minutos. Em 29/11, uma publicação falhou uma vez.
+1. **Endereço definitivo: decidido em 01/12/2026.** O subdomínio da conta no Cloudflare passou de `gasperfpm` para `linguasbiblicas`; o site é `https://gamida.linguasbiblicas.workers.dev`. O endereço antigo deixou de existir (sem redirecionamento). **Falta (Felipe):** no Google Cloud, trocar a origem e o retorno do cliente OAuth para `https://gamida.linguasbiblicas.workers.dev` e `.../oauth-callback.html`.
 2. **Google Cloud (Felipe):**
    - trocar o e-mail de suporte da tela de login para `gamida.app@gmail.com`; essa conta precisa ser proprietária ou editora do projeto (IAM → Conceder acesso);
    - ativar a verificação em duas etapas;
@@ -154,7 +149,8 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
-- **2.64.5:** branches sincronizadas: `main` igualada à `dev`; `fable` e `grego` (abandonadas) marcadas para exclusão pelo GitHub, porque a sessão na nuvem não pode apagar branches.
+- **2.64.6:** endereço definitivo `gamida.linguasbiblicas.workers.dev` (troca do subdomínio da conta no Cloudflare); branches `fable` e `grego` apagadas.
+- **2.64.5:** branches sincronizadas: `main` igualada à `dev`; `fable` e `grego` (abandonadas) apagadas pelo Felipe no GitHub (a sessão na nuvem não pode apagar branches).
 
 - **2.42–2.47:** refatoração em `js/screens/`, "Misturadas" na prática, painel "Hoje" recolhível no celular, Crônicas com menus recolhidos, interface em pixel, pausa e transliteração depois do 1º erro.
 - **2.48–2.50:** referências bíblicas no vocabulário de hebraico, caçada completa com todo o vocabulário, "Mostrar dica" na prática.

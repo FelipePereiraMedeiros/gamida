@@ -8,7 +8,7 @@ Roteiro para tirar o Gamida do GitHub Pages, publicar no Cloudflare, ligar o per
 
 ### Pronto e no ar
 
-- **Site novo:** `https://gamida.gasperfpm.workers.dev`, um Worker do Cloudflare que publica sozinho a cada envio para a `dev`.
+- **Site novo:** `https://gamida.linguasbiblicas.workers.dev`, um Worker do Cloudflare que publica sozinho a cada envio para a `dev`.
   - Conferido no ar: cabeçalhos de segurança, 404 para arquivos internos e funcionamento sem internet.
 - **Site antigo:** o GitHub Pages (`felipepereiramedeiros.github.io/gamida/`) continua no ar e recebe as mesmas versões. Nada mudou para os alunos.
 - **Páginas legais:** política de privacidade e termos de uso, com o contato `gamida.app@gmail.com`. LICENSE e README usam o mesmo e-mail.
@@ -22,12 +22,7 @@ Roteiro para tirar o Gamida do GitHub Pages, publicar no Cloudflare, ligar o per
 
 ### Pendências (na ordem)
 
-1. **Endereço definitivo** (decisão do dono):
-   - manter `gamida.gasperfpm.workers.dev`;
-   - trocar o subdomínio da conta no Cloudflare (Workers & Pages → Subdomain → Change);
-   - ou usar um domínio próprio.
-
-   Se mudar, atualize as origens e os URIs de retorno no Google, `docs/producao.md` e `docs/login-google.md`. Faça isso antes dos passos 3 e 4.
+1. **Endereço definitivo: decidido em 01/12/2026.** O subdomínio da conta no Cloudflare passou de `gasperfpm` para `linguasbiblicas`; o site é `https://gamida.linguasbiblicas.workers.dev`. O endereço antigo deixou de existir (sem redirecionamento). **Falta (Felipe):** no Google Cloud, trocar a origem e o retorno do cliente OAuth para `https://gamida.linguasbiblicas.workers.dev` e `.../oauth-callback.html`.
 2. **Google Cloud:**
    - trocar o e-mail de suporte da tela de login para `gamida.app@gmail.com` (a conta precisa ser proprietária ou editora do projeto: IAM → Conceder acesso);
    - ativar a verificação em duas etapas;
@@ -63,7 +58,7 @@ O teste `tests/27-producao.test.js` confere essas peças a cada envio.
 
 ## Fase 1: site no Cloudflare (feito em 27/11/2026)
 
-O projeto foi criado como **Worker com arquivos estáticos** (o painel atual do Cloudflare cria Workers no lugar de Pages). Endereço: `https://gamida.gasperfpm.workers.dev`.
+O projeto foi criado como **Worker com arquivos estáticos** (o painel atual do Cloudflare cria Workers no lugar de Pages). Endereço: `https://gamida.linguasbiblicas.workers.dev`.
 
 Configuração do Worker:
 
@@ -97,18 +92,18 @@ Cada envio para a `dev` publica sozinho em um ou dois minutos.
      - nome "Gamida";
      - e-mail de suporte;
      - logotipo `icons/icon-512.png`;
-     - página inicial `https://gamida.gasperfpm.workers.dev/`;
-     - política de privacidade `https://gamida.gasperfpm.workers.dev/privacidade.html`;
-     - termos de uso `https://gamida.gasperfpm.workers.dev/termos.html`;
+     - página inicial `https://gamida.linguasbiblicas.workers.dev/`;
+     - política de privacidade `https://gamida.linguasbiblicas.workers.dev/privacidade.html`;
+     - termos de uso `https://gamida.linguasbiblicas.workers.dev/termos.html`;
      - domínio autorizado: o seu domínio, ou `gamida.pages.dev`.
    - **Audience:** External. Enquanto estiver em *Testing*, só entram as contas de **Test users**.
    - **Data access:** os escopos `openid`, `email`, `profile` e `.../auth/drive.appdata`.
    - **Clients → Create client → Web application**, com:
      - **Authorized JavaScript origins:**
-       - `https://gamida.gasperfpm.workers.dev`;
+       - `https://gamida.linguasbiblicas.workers.dev`;
        - `https://felipepereiramedeiros.github.io`, enquanto o endereço antigo existir.
      - **Authorized redirect URIs:**
-       - `https://gamida.gasperfpm.workers.dev/oauth-callback.html`;
+       - `https://gamida.linguasbiblicas.workers.dev/oauth-callback.html`;
        - `https://felipepereiramedeiros.github.io/gamida/oauth-callback.html`.
 4. Copie o **ID do cliente**, que termina em `.apps.googleusercontent.com`. Ele vai em `GOOGLE_CLIENT_ID`, no início de `js/modules/cloud-sync.js`, e não é segredo. O **client secret** não é usado: não o coloque no repositório nem o envie a ninguém.
 5. Preencha o e-mail de contato em `privacidade.html` e `termos.html` (marcador `{{CONTATO}}`).
