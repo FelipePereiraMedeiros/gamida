@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 01/12/2026 · versão no repositório: **2.64.4** (branch `dev`).
+> Última atualização: 01/12/2026 · versão no repositório: **2.64.5** (branch `dev`).
 
 ---
 
@@ -29,7 +29,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 - **Branch:**
   - trabalhe e envie só na **`dev`**: ela é a publicada nos dois sites;
-  - a `main` está parada na 2.22.4 e só recebeu um ajuste de `.gitignore` do Felipe;
+  - a `main` é espelho da `dev`: em 01/12/2026 foi igualada à 2.64.4 e, desde então, recebe o mesmo conteúdo a cada envio;
   - não mexa na `main` sem autorização.
 - **Versão a cada mudança:** `node scripts/bump-version.js X.Y.Z`. O script atualiza `package.json`, `js/boot.js`, `index.html` (rodapé), `js/modules/state.js`, `js/app.js`, `js/data-loader.js` e o teste de integridade. Também refaz o `sw.js` e o `css/tailwind.css`.
 - **Testes antes de enviar:**
@@ -140,7 +140,6 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
    No plano Free do GitHub, repositório privado não tem proteção de branch, e o Actions tem cota de minutos (suficiente para o projeto).
 7. **Opcionais, aguardando o Felipe:**
    - **"não indexar"**: tirar o site das buscas;
-   - **atualizar a `main`** com a `dev`;
    - tirar do ambiente das sessões o host liberado, se não for mais útil.
 8. **Ideia não autorizada:** migrar os scripts para **módulos ES** (import/export). Só numa branch separada (`modulos`) e só com autorização do Felipe; ele se preocupa com quebrar o app em semana de prova.
 
@@ -154,6 +153,8 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 - **Recorte de conteúdo:** o que for "para a prova" sai **só** dos PDFs das provas que o Felipe mandar.
 
 ## 7. Histórico recente (resumo)
+
+- **2.64.5:** branches sincronizadas: `main` igualada à `dev`; `fable` e `grego` (abandonadas) marcadas para exclusão pelo GitHub, porque a sessão na nuvem não pode apagar branches.
 
 - **2.42–2.47:** refatoração em `js/screens/`, "Misturadas" na prática, painel "Hoje" recolhível no celular, Crônicas com menus recolhidos, interface em pixel, pausa e transliteração depois do 1º erro.
 - **2.48–2.50:** referências bíblicas no vocabulário de hebraico, caçada completa com todo o vocabulário, "Mostrar dica" na prática.
