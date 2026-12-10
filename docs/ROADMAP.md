@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 10/12/2026 · versão no repositório: **2.64.7** (branch `dev`).
+> Última atualização: 10/12/2026 · versão no repositório: **2.64.8** (branch `dev`).
 
 ---
 
@@ -130,6 +130,8 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
    - tirar o `github.io` das origens no Google.
 
    No plano Free do GitHub, repositório privado não tem proteção de branch, e o Actions tem cota de minutos (suficiente para o projeto).
+
+   **Atenção:** no plano Free, **repositório privado desliga o GitHub Pages na hora**, e o site dos alunos sai do ar sem aviso. Em 10/12/2026 o repositório ficou privado por alguns minutos, o Pages caiu e voltou ao tornar o repositório público de novo. Só feche o repositório depois dos passos 3 a 5, ou assine o GitHub Pro, que mantém o Pages em repositório privado.
 7. **Opcionais, aguardando o Felipe:**
    - **"não indexar"**: tirar o site das buscas;
    - tirar do ambiente das sessões o host liberado, se não for mais útil.
@@ -146,6 +148,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **2.64.8:** roadmap registra que repositório privado derruba o GitHub Pages no plano Free (aconteceu em 10/12 e foi revertido).
 - **2.64.7:** roadmap: passos 1 e 2 do Google concluídos; publicação do login em espera.
 - **2.64.6:** endereço definitivo `gamida.linguasbiblicas.workers.dev` (troca do subdomínio da conta no Cloudflare); branches `fable` e `grego` apagadas.
 - **2.64.5:** branches sincronizadas: `main` igualada à `dev`; `fable` e `grego` (abandonadas) apagadas pelo Felipe no GitHub (a sessão na nuvem não pode apagar branches).
