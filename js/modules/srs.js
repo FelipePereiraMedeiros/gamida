@@ -25,7 +25,7 @@ const MASTERY_GOAL = 3;
  */
 function loadSRS() {
   if (typeof localStorage === "undefined") return;
-  const stored = localStorage.getItem(`gamida_${AppState.language}_srs`);
+  const stored = localStorage.getItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_srs`);
   if (stored) {
     try {
       const parsed = JSON.parse(stored);
@@ -45,13 +45,13 @@ function loadSRS() {
 
   AppState.mastery = {};
   try {
-    const parsedMastery = JSON.parse(localStorage.getItem(`gamida_${AppState.language}_mastery`) || "{}");
+    const parsedMastery = JSON.parse(localStorage.getItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_mastery`) || "{}");
     if (parsedMastery && typeof parsedMastery === "object") AppState.mastery = parsedMastery;
   } catch (e) {
     AppState.mastery = {};
   }
 
-  const high = localStorage.getItem(`gamida_${AppState.language}_survival_high`);
+  const high = localStorage.getItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_survival_high`);
   const parsedHigh = high ? parseInt(high, 10) : 0;
   AppState.survivalHighScore = Number.isFinite(parsedHigh) ? parsedHigh : 0;
   if (typeof document !== "undefined") {
@@ -69,7 +69,7 @@ function saveSRS() {
   if (typeof localStorage === "undefined") return;
   try {
     localStorage.setItem(
-      `gamida_${AppState.language}_srs`,
+      `gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_srs`,
       JSON.stringify(AppState.srs),
     );
   } catch (err) {
@@ -83,7 +83,7 @@ function saveSRS() {
 function saveMastery() {
   if (typeof localStorage === "undefined") return;
   try {
-    localStorage.setItem(`gamida_${AppState.language}_mastery`, JSON.stringify(AppState.mastery));
+    localStorage.setItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_mastery`, JSON.stringify(AppState.mastery));
   } catch (err) {
     console.warn("Aviso ao salvar domínio no localStorage:", err);
   }

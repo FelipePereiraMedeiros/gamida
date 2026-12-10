@@ -166,7 +166,7 @@ function phaseAfterClear(phaseIndex, totalPhases) {
 
 /* ============================ Preferências ============================ */
 
-const storageKey = () => `gamida_${AppState.language}_stone_rain`;
+const storageKey = () => `gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_stone_rain`;
 let prefs = { best: 0, chapterIds: null, onlyErrors: false, reverse: false };
 
 function loadPrefs() {

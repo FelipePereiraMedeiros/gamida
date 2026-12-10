@@ -30,7 +30,7 @@ let survCurrent = null;
 function loadSurvivalHighScore() {
   if (typeof localStorage === "undefined") return AppState.survivalHighScore || 0;
   try {
-    const high = localStorage.getItem(`gamida_${AppState.language}_survival_high`);
+    const high = localStorage.getItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_survival_high`);
     const parsedHigh = high ? parseInt(high, 10) : 0;
     if (Number.isFinite(parsedHigh) && parsedHigh > (AppState.survivalHighScore || 0)) {
       AppState.survivalHighScore = parsedHigh;
@@ -48,7 +48,7 @@ function saveSurvivalHighScore() {
   if (typeof localStorage === "undefined") return;
   try {
     localStorage.setItem(
-      `gamida_${AppState.language}_survival_high`,
+      `gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_survival_high`,
       AppState.survivalHighScore || 0,
     );
   } catch (err) {

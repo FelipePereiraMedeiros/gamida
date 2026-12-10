@@ -619,19 +619,19 @@ function setupGlobalChapterDropdown() {
 
   // Restaura ordenação salva por idioma
   if (typeof localStorage !== "undefined") {
-    const savedOrder = localStorage.getItem(`gamida_chapterOrder_${AppState.language}`);
+    const savedOrder = localStorage.getItem(`gamida_chapterOrder_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`);
     if (savedOrder === "asc" || savedOrder === "desc") {
       AppState.chapterOrder = savedOrder;
     }
     // Mistura das lições: guardada por idioma
-    AppState.mixChapters = localStorage.getItem(`gamida_mixChapters_${AppState.language}`) === "1";
+    AppState.mixChapters = localStorage.getItem(`gamida_mixChapters_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`) === "1";
   }
 
   // Restaura capítulos selecionados salvos por idioma
   let restoredIds = null;
   if (typeof localStorage !== "undefined") {
     try {
-      const rawSelected = localStorage.getItem(`gamida_selectedChaps_${AppState.language}`);
+      const rawSelected = localStorage.getItem(`gamida_selectedChaps_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`);
       if (rawSelected) {
         const parsed = JSON.parse(rawSelected);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -643,7 +643,7 @@ function setupGlobalChapterDropdown() {
   }
 
   const savedChap = typeof localStorage !== "undefined"
-    ? localStorage.getItem(`gamida_lastChap_${AppState.language}`)
+    ? localStorage.getItem(`gamida_lastChap_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`)
     : null;
   const activeChap =
     (AppState.chapters || []).find((c) => c.id === savedChap) ||
@@ -1298,6 +1298,21 @@ function filterVocabTable(immediate = false) {
   }
 }
 
+/** Rodapé: qual gramática as lições seguem (ou o aviso de que não há nenhuma) */
+function renderGrammarFootnote(footnoteEl) {
+  if (!footnoteEl) return;
+  const G = typeof window !== "undefined" ? window.GrammarModule : null;
+  const grammar = G ? G.currentGrammar(AppState.language) : null;
+  const esc = typeof escapeHTML === "function" ? escapeHTML : (v) => String(v == null ? "" : v);
+  if (!grammar) {
+    footnoteEl.textContent = "Nenhuma gramática disponível para este idioma.";
+    return;
+  }
+  footnoteEl.innerHTML =
+    'Este sistema é uma ferramenta complementar de estudo e prática. As lições atuais seguem <strong class="text-slate-200 font-semibold">“' +
+    esc(grammar.title) + '”</strong>, de <strong class="text-slate-200 font-semibold">' + esc(grammar.author) + "</strong> (" + esc(grammar.publisher) + ").";
+}
+
 function applyLanguageUI() {
   if (typeof document === "undefined") return;
   const logo = document.getElementById("app-logo-btn");
@@ -1335,10 +1350,7 @@ function applyLanguageUI() {
     }
     if (subtitle) subtitle.textContent = "Treinador de Hebraico";
 
-    if (footnoteEl) {
-      footnoteEl.innerHTML =
-        'Este sistema é uma ferramenta complementar de estudo e prática que segue a <strong class="text-slate-200 font-semibold">"Gramática do Hebraico Bíblico"</strong> de <strong class="text-slate-200 font-semibold">Page H. Kelley</strong> (Editora Sinodal)';
-    }
+    renderGrammarFootnote(footnoteEl);
 
     textElements.forEach((el) => {
       if (el) {
@@ -1352,10 +1364,7 @@ function applyLanguageUI() {
     }
     if (subtitle) subtitle.textContent = "Treinador de Grego Koiné";
 
-    if (footnoteEl) {
-      footnoteEl.innerHTML =
-        'Este sistema é uma ferramenta complementar de estudo e prática que segue a <strong class="text-slate-200 font-semibold">"Gramática do Grego do Novo Testamento"</strong> de <strong class="text-slate-200 font-semibold">Johannes Bergmann</strong> (Editora Thomas Nelson Brasil)';
-    }
+    renderGrammarFootnote(footnoteEl);
 
     textElements.forEach((el) => {
       if (el) {

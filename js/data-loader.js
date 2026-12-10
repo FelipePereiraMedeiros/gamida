@@ -9,7 +9,7 @@
 
 const DataLoader = {
   get VERSION() {
-    return (typeof window !== "undefined" && window.APP_VERSION) || "2.65.0";
+    return (typeof window !== "undefined" && window.APP_VERSION) || "2.66.0";
   },
   cache: {},
 
@@ -78,6 +78,26 @@ const DataLoader = {
   },
 
   /**
+   * Gramática em uso para o idioma (registro em js/modules/grammars.js).
+   * Sem o registro carregado (testes antigos), vale a gramática original do idioma.
+   * @param {'hebrew'|'greek'} language
+   */
+  grammarFor(language) {
+    const G = (typeof window !== "undefined" && window.GrammarModule) ||
+      (typeof global !== "undefined" && global.GrammarModule) || null;
+    if (G) return G.currentGrammar(language);
+    if (language === "hebrew") return { id: "kelley", language, legacy: true, dataFile: "hebrew_chapters.json", alphabetChapterId: "kelley_01", alphabetSize: 22 };
+    if (language === "greek") return { id: "bergmann", language, legacy: true, dataFile: "greek_chapters.json", alphabetChapterId: "bergmann_01", alphabetSize: 24 };
+    return null;
+  },
+
+  /** Chave do cache e do armazenamento: o idioma (gramáticas antigas) ou "idioma_gramática" */
+  scopeFor(language) {
+    const g = this.grammarFor(language);
+    return !g || g.legacy ? language : `${language}_${g.id}`;
+  },
+
+  /**
    * Valida se o capítulo do alfabeto (Capítulo 1) está presente na coleção
    * @param {Array} chapters
    * @param {'hebrew'|'greek'} language
@@ -85,15 +105,11 @@ const DataLoader = {
    */
   hasAlphabetChapter(chapters, language) {
     if (!Array.isArray(chapters) || chapters.length === 0) return false;
-    if (language === "hebrew") {
-      const chap1 = chapters.find((c) => c && c.id === "kelley_01");
-      return !!(chap1 && Array.isArray(chap1.items) && chap1.items.length === 22);
-    }
-    if (language === "greek") {
-      const chap1 = chapters.find((c) => c && c.id === "bergmann_01");
-      return !!(chap1 && Array.isArray(chap1.items) && chap1.items.length === 24);
-    }
-    return true;
+    const g = this.grammarFor(language);
+    // Gramática sem lição de alfabeto própria: nada a exigir
+    if (!g || !g.alphabetChapterId) return true;
+    const chap1 = chapters.find((c) => c && c.id === g.alphabetChapterId);
+    return !!(chap1 && Array.isArray(chap1.items) && chap1.items.length === g.alphabetSize);
   },
 
   /**
@@ -102,7 +118,9 @@ const DataLoader = {
    */
   clearCache(language = null) {
     if (language) {
-      delete this.cache[language];
+      Object.keys(this.cache).forEach((k) => {
+        if (k === language || k.startsWith(`${language}_`)) delete this.cache[k];
+      });
     } else {
       this.cache = {};
     }
@@ -133,19 +151,26 @@ const DataLoader = {
    * @returns {Promise<Array>} Array com os capítulos do idioma
    */
   async fetchDefaultChapters(language) {
-    if (this.cache[language]) {
-      return this.cache[language];
+    const grammar = this.grammarFor(language);
+    if (!grammar || !grammar.dataFile) {
+      const err = new Error(`Nenhuma gramática disponível para ${language}`);
+      err.code = "NO_GRAMMAR";
+      throw err;
+    }
+    const scope = this.scopeFor(language);
+    if (this.cache[scope]) {
+      return this.cache[scope];
     }
 
     // 1. Tenta buscar via fetch (servidor HTTP / Web) com validação de versão
     try {
-      const filename = language === "hebrew" ? "hebrew_chapters.json" : "greek_chapters.json";
+      const filename = grammar.dataFile;
       const version = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : this.VERSION;
       const res = await fetch(`./data/${filename}?v=${encodeURIComponent(version)}`);
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          this.cache[language] = data;
+          this.cache[scope] = data;
           return data;
         }
       }
@@ -161,11 +186,11 @@ const DataLoader = {
     if (
       typeof window !== "undefined" &&
       window.GAMIDA_DEFAULT_DATA &&
-      Array.isArray(window.GAMIDA_DEFAULT_DATA[language]) &&
-      window.GAMIDA_DEFAULT_DATA[language].length > 0
+      Array.isArray(window.GAMIDA_DEFAULT_DATA[grammar.legacy ? language : scope]) &&
+      window.GAMIDA_DEFAULT_DATA[grammar.legacy ? language : scope].length > 0
     ) {
-      const data = window.GAMIDA_DEFAULT_DATA[language];
-      this.cache[language] = data;
+      const data = window.GAMIDA_DEFAULT_DATA[grammar.legacy ? language : scope];
+      this.cache[scope] = data;
       return data;
     }
 
@@ -174,11 +199,11 @@ const DataLoader = {
       try {
         const fs = require("fs");
         const path = require("path");
-        const filename = language === "hebrew" ? "hebrew_chapters.json" : "greek_chapters.json";
+        const filename = grammar.dataFile;
         const filePath = path.resolve(__dirname, `../data/${filename}`);
         if (fs.existsSync(filePath)) {
           const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
-          this.cache[language] = data;
+          this.cache[scope] = data;
           return data;
         }
       } catch (nodeErr) {
@@ -186,7 +211,7 @@ const DataLoader = {
       }
     }
 
-    throw new Error(`Falha ao obter banco de dados padrão para ${language}`);
+    throw new Error(`Falha ao obter as lições da gramática ${grammar.id} (${language})`);
   },
 
   /**
@@ -299,8 +324,8 @@ const DataLoader = {
    */
   async saveChapters(language, chapters, version = null) {
     const v = version || ((typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : this.VERSION);
-    await this.storage.setItem(`gamida_${language}_chapters`, JSON.stringify(chapters));
-    await this.storage.setItem(`gamida_data_version_${language}`, v);
+    await this.storage.setItem(`gamida_${this.scopeFor(language)}_chapters`, JSON.stringify(chapters));
+    await this.storage.setItem(`gamida_data_version_${this.scopeFor(language)}`, v);
   },
 
   /**
@@ -310,11 +335,11 @@ const DataLoader = {
   async resetChapters(language) {
     this.clearCache(language);
     const keys = [
-      `gamida_${language}_chapters`,
-      `gamida_data_version_${language}`,
-      `gamida_lastChap_${language}`,
-      `gamida_selectedChaps_${language}`,
-      `gamida_chapOrder_${language}`,
+      `gamida_${this.scopeFor(language)}_chapters`,
+      `gamida_data_version_${this.scopeFor(language)}`,
+      `gamida_lastChap_${this.scopeFor(language)}`,
+      `gamida_selectedChaps_${this.scopeFor(language)}`,
+      `gamida_chapOrder_${this.scopeFor(language)}`,
     ];
     for (const k of keys) {
       await this.storage.removeItem(k);
@@ -392,8 +417,8 @@ const DataLoader = {
 
   async loadChapters(language) {
     const version = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : this.VERSION;
-    const stored = await this.storage.getItem(`gamida_${language}_chapters`);
-    const storedVersion = await this.storage.getItem(`gamida_data_version_${language}`);
+    const stored = await this.storage.getItem(`gamida_${this.scopeFor(language)}_chapters`);
+    const storedVersion = await this.storage.getItem(`gamida_data_version_${this.scopeFor(language)}`);
     const validatorFn = (typeof isValidChapter === "function") ? isValidChapter : this.isValidChapter;
     const uniqueFn = (typeof hasUniqueChapterIds === "function") ? hasUniqueChapterIds : this.hasUniqueChapterIds;
 

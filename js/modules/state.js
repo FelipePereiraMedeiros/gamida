@@ -8,7 +8,7 @@
 (function () {
 const APP_VERSION =
   (typeof window !== "undefined" && (window.APP_VERSION || (window.DataLoader && window.DataLoader.VERSION))) ||
-  "2.65.0";
+  "2.66.0";
 
 /**
  * Sanitiza texto contra XSS (injeção de tags e entidades HTML)
@@ -111,12 +111,14 @@ function hasUniqueChapterIds(chapters) {
  */
 function isAlphabetChapter(chapter) {
   if (!chapter) return false;
+  // Lição de alfabeto de qualquer gramática registrada (js/modules/grammars.js)
+  const G = typeof window !== "undefined" ? window.GrammarModule : null;
+  const isAlphaId = (id) => id === "kelley_01" || id === "bergmann_01" || !!(G && G.isAlphabetChapterId(id));
   if (typeof chapter === "string") {
-    return chapter === "kelley_01" || chapter === "bergmann_01";
+    return isAlphaId(chapter);
   }
   return (
-    chapter.id === "kelley_01" ||
-    chapter.id === "bergmann_01" ||
+    isAlphaId(chapter.id) ||
     (typeof chapter.title === "string" && chapter.title.toLowerCase().includes("alfabeto"))
   );
 }
@@ -178,11 +180,11 @@ function saveChaptersToStorage() {
       DataLoader.saveChapters(AppState.language, AppState.chapters);
     } else if (typeof localStorage !== "undefined") {
       localStorage.setItem(
-        `gamida_${AppState.language}_chapters`,
+        `gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_chapters`,
         JSON.stringify(AppState.chapters),
       );
       localStorage.setItem(
-        `gamida_data_version_${AppState.language}`,
+        `gamida_data_version_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`,
         APP_VERSION,
       );
     }
@@ -530,11 +532,11 @@ function setSelectedChapters(chapterIds, state = AppState) {
   if (typeof localStorage !== "undefined" && state.language) {
     try {
       localStorage.setItem(
-        `gamida_selectedChaps_${state.language}`,
+        `gamida_selectedChaps_${typeof gamidaScope === "function" ? gamidaScope(state.language) : state.language}`,
         JSON.stringify(state.selectedChapterIds),
       );
       if (state.currentChapter?.id) {
-        localStorage.setItem(`gamida_lastChap_${state.language}`, state.currentChapter.id);
+        localStorage.setItem(`gamida_lastChap_${typeof gamidaScope === "function" ? gamidaScope(state.language) : state.language}`, state.currentChapter.id);
       }
     } catch (err) {
       console.warn("Aviso ao salvar seleção de capítulos no localStorage:", err);
@@ -621,7 +623,7 @@ function setMixChapters(on, state = AppState) {
   state.mixChapters = !!on;
   if (typeof localStorage !== "undefined" && state.language) {
     try {
-      localStorage.setItem(`gamida_mixChapters_${state.language}`, state.mixChapters ? "1" : "0");
+      localStorage.setItem(`gamida_mixChapters_${typeof gamidaScope === "function" ? gamidaScope(state.language) : state.language}`, state.mixChapters ? "1" : "0");
     } catch (err) {
       console.warn("Aviso ao salvar a mistura das lições no localStorage:", err);
     }
@@ -635,7 +637,7 @@ function setChapterOrder(order, state = AppState) {
   state.chapterOrder = normalized;
   if (typeof localStorage !== "undefined" && state.language) {
     try {
-      localStorage.setItem(`gamida_chapterOrder_${state.language}`, normalized);
+      localStorage.setItem(`gamida_chapterOrder_${typeof gamidaScope === "function" ? gamidaScope(state.language) : state.language}`, normalized);
     } catch (err) {
       console.warn("Aviso ao salvar ordenação de capítulos no localStorage:", err);
     }

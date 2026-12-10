@@ -38,6 +38,7 @@ const modules = [
   { id: 24, name: 'Hoje e Progresso Unificado', file: './tests/24-today.test.js' },
   { id: 25, name: 'Referências Bíblicas', file: './tests/25-bible-refs.test.js' },
   { id: 27, name: 'Produção', file: './tests/27-producao.test.js' },
+  { id: 28, name: 'Gramáticas de Estudo', file: './tests/28-gramaticas.test.js' },
 ];
 
 async function run() {

@@ -2,7 +2,7 @@
 /**
  * Gamida Data Bundle - Offline & Standalone Fallback
  * Gerado automaticamente via scripts/build-bundle.js
- * Data: 2026-12-10T12:20:10.148Z
+ * Data: 2026-12-10T14:16:54.769Z
  */
 window.GAMIDA_DEFAULT_DATA = {
   hebrew: [

@@ -161,7 +161,7 @@ function snapshot() {
 }
 
 /** Chaves que são progresso de verdade (as de configuração o app grava sozinho ao abrir) */
-const PROGRESS_KEY = /^gamida_(hebrew|greek)_(srs|mastery|survival_high|mastery_path|stone_rain|scribe)$|^gamida_activity$/;
+const PROGRESS_KEY = /^gamida_(hebrew|greek)(_[a-z0-9]+)?_(srs|mastery|survival_high|mastery_path|stone_rain|scribe)$|^gamida_activity$/;
 
 /** O perfil ativo (ou um pacote) tem algum progresso? */
 function hasProgress(data = snapshot()) {
@@ -444,13 +444,13 @@ function readJSON(key, fallback) {
 
 /** Números do perfil ativo em cada idioma, lidos direto do armazenamento */
 function languageSummary(language) {
-  const srs = readJSON(`gamida_${language}_srs`, {}) || {};
-  const mastery = readJSON(`gamida_${language}_mastery`, {}) || {};
-  const path = readJSON(`gamida_${language}_mastery_path`, {}) || {};
-  const stones = readJSON(`gamida_${language}_stone_rain`, {}) || {};
-  const scribe = readJSON(`gamida_${language}_scribe`, {}) || {};
+  const srs = readJSON(`gamida_${typeof gamidaScope === "function" ? gamidaScope(language) : language}_srs`, {}) || {};
+  const mastery = readJSON(`gamida_${typeof gamidaScope === "function" ? gamidaScope(language) : language}_mastery`, {}) || {};
+  const path = readJSON(`gamida_${typeof gamidaScope === "function" ? gamidaScope(language) : language}_mastery_path`, {}) || {};
+  const stones = readJSON(`gamida_${typeof gamidaScope === "function" ? gamidaScope(language) : language}_stone_rain`, {}) || {};
+  const scribe = readJSON(`gamida_${typeof gamidaScope === "function" ? gamidaScope(language) : language}_scribe`, {}) || {};
   const records = Object.values(srs).filter((r) => r && typeof r === "object");
-  const high = parseInt((storage && storage.getItem(`gamida_${language}_survival_high`)) || "0", 10);
+  const high = parseInt((storage && storage.getItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(language) : language}_survival_high`)) || "0", 10);
   return {
     studied: records.length,
     mastered: Object.values(mastery).filter((n) => Number(n) >= 3).length,
@@ -488,6 +488,11 @@ function settingsSummary() {
   const audio = readJSON("gamida_game_audio", {}) || {};
   return [
     ["Idioma de estudo", get("gamida_language") === "greek" ? "Grego" : "Hebraico"],
+    ...["hebrew", "greek"].map((language) => {
+      const G = typeof window !== "undefined" ? window.GrammarModule : null;
+      const grammar = G ? G.currentGrammar(language) : null;
+      return [`Gramática de ${language === "greek" ? "grego" : "hebraico"}`, grammar ? grammar.short : "Nenhuma disponível"];
+    }),
     ["Meta diária", `${get("gamida_daily_goal") || 20} respostas`],
     ["Resposta nos jogos", get("gamida_game_typing") === "1" ? "Digitar" : "Tocar"],
     ["Alternativas", get("gamida_choiceDirection") === "reverse" ? "Português → original" : "Original → português"],

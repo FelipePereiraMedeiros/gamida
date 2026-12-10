@@ -20,11 +20,11 @@ async function resetDefaultChapters() {
     if (typeof DataLoader.resetChapters === "function") {
       await DataLoader.resetChapters(AppState.language);
     } else if (DataLoader.storage && typeof DataLoader.storage.removeItem === "function") {
-      await DataLoader.storage.removeItem(`gamida_${AppState.language}_chapters`);
-      await DataLoader.storage.removeItem(`gamida_data_version_${AppState.language}`);
-      await DataLoader.storage.removeItem(`gamida_lastChap_${AppState.language}`);
-      await DataLoader.storage.removeItem(`gamida_selectedChaps_${AppState.language}`);
-      await DataLoader.storage.removeItem(`gamida_chapOrder_${AppState.language}`);
+      await DataLoader.storage.removeItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_chapters`);
+      await DataLoader.storage.removeItem(`gamida_data_version_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`);
+      await DataLoader.storage.removeItem(`gamida_lastChap_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`);
+      await DataLoader.storage.removeItem(`gamida_selectedChaps_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`);
+      await DataLoader.storage.removeItem(`gamida_chapOrder_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}`);
     }
     const defaults = await DataLoader.fetchDefaultChapters(AppState.language);
     AppState.chapters = JSON.parse(JSON.stringify(defaults));
@@ -288,7 +288,7 @@ function saveChapterFromJSON() {
         AppState.mastery = { ...AppState.mastery, ...parsed.mastery };
         if (typeof localStorage !== "undefined") {
           try {
-            localStorage.setItem(`gamida_${AppState.language}_mastery`, JSON.stringify(AppState.mastery));
+            localStorage.setItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_mastery`, JSON.stringify(AppState.mastery));
           } catch (storageErr) {
             console.warn("Aviso ao salvar domínio no localStorage:", storageErr);
           }
@@ -298,7 +298,7 @@ function saveChapterFromJSON() {
         AppState.survivalHighScore = parsed.survivalHighScore;
         if (typeof localStorage !== "undefined") {
           try {
-            localStorage.setItem(`gamida_${AppState.language}_survival_high`, AppState.survivalHighScore);
+            localStorage.setItem(`gamida_${typeof gamidaScope === "function" ? gamidaScope(AppState.language) : AppState.language}_survival_high`, AppState.survivalHighScore);
           } catch (storageErr) {
             console.warn("Aviso ao salvar recorde de sobrevivência no localStorage:", storageErr);
           }

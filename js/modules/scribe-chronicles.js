@@ -2618,6 +2618,19 @@ function refreshAudioLabels() {
 
 function openScribeChronicles() {
   if (typeof document === "undefined") return;
+  // As Crônicas usam as lições de gramáticas específicas (mapa, batalhas e relíquias por lição)
+  const G = typeof window !== "undefined" ? window.GrammarModule : null;
+  if (G && !G.hasFeature("chronicles", AppState.language)) {
+    const g = G.currentGrammar(AppState.language);
+    G.showGrammarMessage(g
+      ? `As Crônicas do Escriba ainda não estão disponíveis para a gramática ${g.short}. Para jogar, escolha outra gramática em Perfil → Gramática de estudo.`
+      : "As Crônicas do Escriba precisam de uma gramática. Escolha uma em Perfil → Gramática de estudo.");
+    return;
+  }
+  if (!Array.isArray(AppState.chapters) || AppState.chapters.length === 0) {
+    if (G) G.showGrammarMessage("As lições ainda não foram carregadas. Recarregue a página e tente de novo.");
+    return;
+  }
   S = loadProgress();
   campaign = buildCampaign(AppState.chapters, AppState.language);
   vocabIndex = buildVocabIndex(AppState.chapters);

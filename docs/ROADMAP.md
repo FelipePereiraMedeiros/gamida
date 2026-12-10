@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 10/12/2026 · versão no repositório: **2.65.0** (branch `dev`).
+> Última atualização: 10/12/2026 · versão no repositório: **2.65.0** (branch `dev`); **2.66.0** na branch `release`.
 
 ---
 
@@ -137,6 +137,11 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
    - tirar do ambiente das sessões o host liberado, se não for mais útil.
 8. **Ideia não autorizada:** migrar os scripts para **módulos ES** (import/export). Só numa branch separada (`modulos`) e só com autorização do Felipe; ele se preocupa com quebrar o app em semana de prova.
 
+9. **Gramáticas de estudo (branch `release`, ainda fora do ar):**
+   - **Feito (2.66.0):** estrutura de várias gramáticas por idioma, escolha no Perfil, avisos e progresso separado por gramática (`docs/desenvolvimento.md`, seção "Gramáticas de estudo"). Kelley e Bergmann continuam com as chaves de sempre: nenhum aluno perde progresso.
+   - **Falta:** Felipe testar a branch; depois juntar à `dev`.
+   - **Depois:** material novo a partir de gramáticas em domínio público (Machen no grego; Davidson ou Harper no hebraico, com o GKC de consulta), definições originais e melhorias de perfil, metas e caminhos diários. Estimativa e plano de fases na conversa de 10/12/2026.
+
 ## 6. Decisões tomadas (e por quê)
 
 - **Hospedagem:** Cloudflare (Worker com arquivos estáticos, porque o painel atual cria Workers no lugar de Pages). O GitHub Pages sai quando o repositório ficar privado.
@@ -148,6 +153,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **2.66.0 (branch `release`):** gramáticas de estudo: registro em `js/modules/grammars.js`, escolha no Perfil, avisos e progresso separado por gramática.
 - **2.65.0:** auditoria de direitos autorais (`docs/direitos-autorais.md`): pronúncia do alfabeto grego e uma instrução de tela, copiadas do Bergmann, reescritas.
 - **2.64.8:** roadmap registra que repositório privado derruba o GitHub Pages no plano Free (aconteceu em 10/12 e foi revertido).
 - **2.64.7:** roadmap: passos 1 e 2 do Google concluídos; publicação do login em espera.

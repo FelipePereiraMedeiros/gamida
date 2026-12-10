@@ -246,6 +246,11 @@
     <div id="study-backdrop" class="study-backdrop" data-on-click="toggleMobileMenu(false)"></div>
 
     <main id="main-content" tabindex="-1" class="app-main flex-1 w-full flex flex-col">
+      <!-- Aviso da gramática de estudo (js/modules/grammars.js): escolha pendente, gramática indisponível, falha ao carregar -->
+      <div id="grammar-notice" class="grammar-notice hidden" role="status" aria-live="polite">
+        <p id="grammar-notice-text" class="grammar-notice__text"></p>
+        <button type="button" id="grammar-notice-action" class="btn-secondary hidden" data-on-click="openGrammarChoice()">Escolher gramática</button>
+      </div>
       <!-- Aba 1: prática -->
       <section id="tab-practice" class="flex-1 flex flex-col gap-4">
         <!-- Painel "Hoje": o próximo passo do aluno (js/modules/today.js) -->
@@ -1739,6 +1744,14 @@
           <p class="page-head__text">Seu progresso em todos os modos, suas configurações e onde guardar tudo isso.</p>
         </div>
         <div id="profile-root" class="space-y-4"></div>
+        <section id="grammar-card" class="profile-card" aria-labelledby="grammar-card-title">
+          <h3 id="grammar-card-title" class="profile-card__title">Gramática de estudo</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Escolha o livro que as lições seguem em cada idioma. O progresso de cada gramática fica guardado separadamente: trocar não apaga nada.
+          </p>
+          <div id="grammar-choice-root" class="space-y-3"></div>
+          <p id="grammar-choice-status" class="text-xs text-emerald-400 min-h-[1rem]" role="status"></p>
+        </section>
         <form id="daily-goal-form" class="profile-card profile-goal" data-on-submit="saveDailyGoalFromInput(event)">
           <h3 class="profile-card__title">Meta de estudo</h3>
           <p class="text-sm text-slate-400 leading-relaxed">
@@ -1853,14 +1866,11 @@
     <!-- Rodapé Pedagógico e Informações de Referência -->
     <footer id="main-app-footer" class="app-footer">
       <p id="app-grammar-footnote" class="app-footer__note">
-        Este sistema é uma ferramenta complementar de estudo e prática que segue a gramática
-        <strong class="text-slate-200 font-semibold">"Introdução ao Grego Bíblico"</strong>
-        do autor <strong class="text-slate-200 font-semibold">Johannes Bergmann</strong> da editora
-        <strong class="text-slate-200 font-semibold">Thomas Nelson</strong>.
+        Este sistema é uma ferramenta complementar de estudo e prática.
       </p>
       <p class="app-footer__meta">
         Gamida Biblical Language Trainer ·
-        <span id="footer-version-tag">v2.65.0</span>
+        <span id="footer-version-tag">v2.66.0</span>
       </p>
       <p class="app-footer__meta">© 2026 Felipe Pereira Medeiros. Todos os direitos reservados.</p>
       <p class="app-footer__meta"><a href="privacidade.html" class="app-footer__link">Política de privacidade</a> · <a href="termos.html" class="app-footer__link">Termos de uso</a></p>
@@ -1987,6 +1997,7 @@
     <!-- Módulos e Scripts da Aplicação -->
     <script src="js/modules/html.js"></script>
     <script src="js/modules/actions.js"></script>
+    <script src="js/modules/grammars.js"></script>
     <script src="js/modules/profiles.js"></script>
     <script src="js/data-loader.js"></script>
     <script src="js/modules/evaluation.js"></script>

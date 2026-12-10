@@ -44,7 +44,7 @@ function getChapterTerms(chapter) {
 }
 
 function storageKey(language) {
-  return `gamida_${language}_mastery_path`;
+  return `gamida_${typeof gamidaScope === "function" ? gamidaScope(language) : language}_mastery_path`;
 }
 
 /** Ids dos capítulos concluídos no idioma */

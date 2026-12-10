@@ -413,7 +413,7 @@ const FRESH = () => ({
   cls: null, done: {}, lvl: 1, xp: 0, potions: 3, scrolls: 2, relics: [], stats: {},
   seenIntro: false, seenEnding: false, story: {}, seen: {}, kills: {}, full: {},
 });
-const storageKey = (language) => `gamida_${language || AppState.language}_scribe`;
+const storageKey = (language) => `gamida_${typeof gamidaScope === "function" ? gamidaScope(language || AppState.language) : language || AppState.language}_scribe`;
 
 function sanitizeProgress(raw) {
   const state = FRESH();

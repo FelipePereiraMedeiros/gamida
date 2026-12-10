@@ -130,6 +130,7 @@ async function initApp() {
   buildDistractorCache();
   setupGlobalChapterDropdown();
   updateChoiceDirectionUI();
+  if (typeof window !== "undefined" && window.GrammarModule) window.GrammarModule.renderGrammarChoices();
   if (typeof window !== "undefined" && window.ActivityModule) window.ActivityModule.updateActivityUI();
   if (typeof window !== "undefined" && window.ProfilesModule) window.ProfilesModule.updateProfileBadge();
   if (typeof window !== "undefined" && window.TodayModule) window.TodayModule.render();
@@ -148,12 +149,16 @@ if (typeof window !== "undefined") {
 }
 
 async function loadChapters() {
+  AppState.grammarLoadError = false;
   try {
     AppState.chapters = await DataLoader.loadChapters(AppState.language);
   } catch (e) {
     console.error("Falha ao carregar capítulos:", e);
     AppState.chapters = [];
+    // Sem gramática nenhuma, o aviso é outro (GrammarModule.noticeText)
+    AppState.grammarLoadError = !(e && e.code === "NO_GRAMMAR");
   }
+  if (typeof window !== "undefined" && window.GrammarModule) window.GrammarModule.renderGrammarNotice();
   AppState.currentChapter = AppState.chapters[0] || null;
 }
 
@@ -584,10 +589,20 @@ async function toggleLanguage(targetLang = null) {
     }
   }
 
+  await reloadStudyData();
+  switchTab("practice");
+}
+
+/**
+ * Recarrega lições e progresso do idioma e da gramática em uso.
+ * Usada na troca de idioma e na troca de gramática (js/modules/grammars.js).
+ */
+async function reloadStudyData() {
   resetStats();
   AppState.practiceCategory = "all";
   AppState.isPracticeCumulative = false;
   lastRenderedVocabChapter = null;
+  if (typeof window !== "undefined" && window.GrammarModule) window.GrammarModule.clearGrammarMessage();
   applyLanguageUI();
   await loadChapters();
   loadSRS();
@@ -595,7 +610,7 @@ async function toggleLanguage(targetLang = null) {
   setupGlobalChapterDropdown();
   updateChoiceDirectionUI();
   updateParadigmsVisibility();
-  switchTab("practice");
+  if (typeof window !== "undefined" && window.GrammarModule) window.GrammarModule.renderGrammarChoices();
 }
 
 /** Tabelas e grafos ficam apagados (com o motivo) quando o capítulo não tem tabelas */
@@ -657,12 +672,14 @@ function resetCoffeeButton(button) {
 // Motor gamificado do alfabeto delegado para js/modules/alphabet.js (AlphabetGameEngine)
 function isAlphabetChapter(chapter) {
   if (!chapter) return false;
+  // Lição de alfabeto de qualquer gramática registrada (js/modules/grammars.js)
+  const G = typeof window !== "undefined" ? window.GrammarModule : null;
+  const isAlphaId = (id) => id === "kelley_01" || id === "bergmann_01" || !!(G && G.isAlphabetChapterId(id));
   if (typeof chapter === "string") {
-    return chapter === "kelley_01" || chapter === "bergmann_01";
+    return isAlphaId(chapter);
   }
   return (
-    chapter.id === "kelley_01" ||
-    chapter.id === "bergmann_01" ||
+    isAlphaId(chapter.id) ||
     (typeof chapter.title === "string" && chapter.title.toLowerCase().includes("alfabeto"))
   );
 }

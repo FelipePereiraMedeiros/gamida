@@ -1685,3 +1685,32 @@ body.is-alphabet-practice .app-stat--mastery { display: none; }
 .cloud-reconnect__text { margin: 0; max-width: 60rem; }
 .cloud-reconnect__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .cloud-reconnect__row .answer-btn { min-height: 2.5rem; font-size: 0.875rem; }
+
+/* Gramática de estudo: aviso no topo e escolha no Perfil (js/modules/grammars.js) */
+.grammar-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid rgb(var(--brand-500) / 0.45);
+  border-radius: var(--radius-md);
+  background: rgb(var(--brand-500) / 0.1);
+}
+.grammar-notice.hidden { display: none; }
+.grammar-notice__text { flex: 1 1 16rem; margin: 0; color: var(--text-strong); font-size: 0.875rem; line-height: 1.5; }
+.grammar-choice { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.grammar-choice__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.grammar-choice__option input { margin-top: 0.2rem; }
+.grammar-choice__option--on { border-color: rgb(var(--brand-500) / 0.7); }
+.grammar-choice__option:focus-within { outline: 2px solid rgb(var(--brand-400)); outline-offset: 2px; }

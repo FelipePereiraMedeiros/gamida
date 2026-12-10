@@ -160,6 +160,17 @@ Cada palavra do hebraico pode trazer `refs`: versículos onde ela aparece, para 
 - **Conferência:** `tests/25-bible-refs.test.js` confere o formato, o livro, o capítulo e algumas referências conhecidas.
 - O grego ainda não tem referências.
 
+## Gramáticas de estudo
+
+Cada idioma pode ter várias gramáticas (pacotes de lições), e o aluno escolhe uma por idioma em **Perfil → Gramática de estudo**. O registro fica em `js/modules/grammars.js`.
+
+- **Acrescentar uma gramática:** um item novo em `GRAMMARS` (`id`, `language`, `short`, `title`, `author`, `publisher`, `dataFile` e, se houver lição de alfabeto, `alphabetChapterId` e `alphabetSize`) e o arquivo de lições em `data/`. Antes de publicar, repita a auditoria de `docs/direitos-autorais.md`.
+- **Progresso separado sem migração:** Kelley e Bergmann têm `legacy: true` e continuam usando as chaves de sempre (`gamida_hebrew_srs`, `gamida_greek_chapters`...). As gramáticas novas usam `gamida_<idioma>_<id>_...` (por exemplo, `gamida_greek_machen_srs`). Toda chave de lições ou de progresso passa por `gamidaScope(idioma)`; o teste do módulo 28 falha se alguma for montada só com o idioma.
+- **Escolha guardada em** `gamida_grammar_<idioma>`, que vai junto com o perfil.
+- **Avisos** (faixa `#grammar-notice` no topo): mais de uma gramática e nenhuma escolhida; gramática escolhida que deixou de existir (volta para a padrão); idioma sem gramática; falha ao carregar as lições; recurso indisponível na gramática em uso.
+- **Recursos por gramática:** `features` no registro. As Crônicas do Escriba dependem das lições de Kelley e Bergmann (mapa, batalhas e relíquias por lição) e só abrem com `features.chronicles`.
+- **Rodapé** cita a gramática em uso, a partir do registro.
+
 ## Lições especiais e modos à parte
 
 Os modos temporários de prova ("Prova de amanhã", v2.51–v2.55, e "Estudo para exame", v2.57–v2.60) já saíram. Ficou deles só a estrutura geral, sem conteúdo, para um próximo modo à parte:
