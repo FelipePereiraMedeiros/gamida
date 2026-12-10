@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 01/12/2026 · versão no repositório: **2.64.6** (branch `dev`).
+> Última atualização: 10/12/2026 · versão no repositório: **2.64.7** (branch `dev`).
 
 ---
 
@@ -104,7 +104,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 - **Google Cloud:**
   - projeto "Gamida" com a Google Drive API ativa;
-  - tela de login em **teste**, sem publicar;
+  - tela de login em **teste**, sem publicar; suporte `gamida.app@gmail.com` (proprietária ou editora do projeto); verificação em duas etapas ativa;
   - cliente OAuth "Aplicativo da Web" com estas origens e retornos:
     - `https://gamida.linguasbiblicas.workers.dev` e `https://felipepereiramedeiros.github.io`;
     - `https://gamida.linguasbiblicas.workers.dev/oauth-callback.html` e `https://felipepereiramedeiros.github.io/gamida/oauth-callback.html`.
@@ -115,12 +115,9 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 ## 5. Pendências (em ordem)
 
 0. **Conferir cada publicação:** depois de enviar para a `dev`, confira se o Cloudflare publicou com `curl -s https://gamida.linguasbiblicas.workers.dev/ | grep footer-version-tag`. Ele costuma levar de 1 a 2 minutos. Em 29/11, uma publicação falhou uma vez.
-1. **Endereço definitivo: decidido em 01/12/2026.** O subdomínio da conta no Cloudflare passou de `gasperfpm` para `linguasbiblicas`; o site é `https://gamida.linguasbiblicas.workers.dev`. O endereço antigo deixou de existir (sem redirecionamento). **Falta (Felipe):** no Google Cloud, trocar a origem e o retorno do cliente OAuth para `https://gamida.linguasbiblicas.workers.dev` e `.../oauth-callback.html`.
-2. **Google Cloud (Felipe):**
-   - trocar o e-mail de suporte da tela de login para `gamida.app@gmail.com`; essa conta precisa ser proprietária ou editora do projeto (IAM → Conceder acesso);
-   - ativar a verificação em duas etapas;
-   - testar o login com `gamida_google_preview`.
-3. **Publicar o app no Google** (Público-alvo → Publicar app): libera o login para qualquer conta e não aparece em loja nenhuma.
+1. **Endereço definitivo: decidido em 01/12/2026.** O subdomínio da conta no Cloudflare passou de `gasperfpm` para `linguasbiblicas`; o site é `https://gamida.linguasbiblicas.workers.dev`. O endereço antigo deixou de existir (sem redirecionamento). Origem e retorno do cliente OAuth já trocados no Google (10/12).
+2. **Google Cloud: concluído em 10/12/2026.** E-mail de suporte `gamida.app@gmail.com` (para aparecer na lista, foi preciso entrar no console com essa própria conta), endereços do app na identidade visual com o domínio novo, verificação em duas etapas e login testado com `gamida_google_preview`.
+3. **Publicar o app no Google: em espera, por decisão do Felipe (10/12)**, até concluir algumas alterações no app antes de abrir o login. (Público-alvo → Publicar app): libera o login para qualquer conta e não aparece em loja nenhuma.
    - Fazer **sem logotipo**, conferindo em "Acesso a dados" que nenhuma permissão é confidencial.
    - Se o Google pedir verificação, **parar** e avaliar.
    - O Felipe **não quer verificação formal**, só que o progresso possa ir para o Drive pessoal do aluno.
@@ -149,6 +146,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **2.64.7:** roadmap: passos 1 e 2 do Google concluídos; publicação do login em espera.
 - **2.64.6:** endereço definitivo `gamida.linguasbiblicas.workers.dev` (troca do subdomínio da conta no Cloudflare); branches `fable` e `grego` apagadas.
 - **2.64.5:** branches sincronizadas: `main` igualada à `dev`; `fable` e `grego` (abandonadas) apagadas pelo Felipe no GitHub (a sessão na nuvem não pode apagar branches).
 

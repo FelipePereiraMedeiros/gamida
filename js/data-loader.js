@@ -9,7 +9,7 @@
 
 const DataLoader = {
   get VERSION() {
-    return (typeof window !== "undefined" && window.APP_VERSION) || "2.64.6";
+    return (typeof window !== "undefined" && window.APP_VERSION) || "2.64.7";
   },
   cache: {},
 
