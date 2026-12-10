@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 10/12/2026 · versão no repositório: **2.64.8** (branch `dev`).
+> Última atualização: 10/12/2026 · versão no repositório: **2.65.0** (branch `dev`).
 
 ---
 
@@ -148,6 +148,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **2.65.0:** auditoria de direitos autorais (`docs/direitos-autorais.md`): pronúncia do alfabeto grego e uma instrução de tela, copiadas do Bergmann, reescritas.
 - **2.64.8:** roadmap registra que repositório privado derruba o GitHub Pages no plano Free (aconteceu em 10/12 e foi revertido).
 - **2.64.7:** roadmap: passos 1 e 2 do Google concluídos; publicação do login em espera.
 - **2.64.6:** endereço definitivo `gamida.linguasbiblicas.workers.dev` (troca do subdomínio da conta no Cloudflare); branches `fable` e `grego` apagadas.

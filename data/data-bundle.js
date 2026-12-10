@@ -2,7 +2,7 @@
 /**
  * Gamida Data Bundle - Offline & Standalone Fallback
  * Gerado automaticamente via scripts/build-bundle.js
- * Data: 2026-11-27T14:19:54.463Z
+ * Data: 2026-12-10T12:20:10.148Z
  */
 window.GAMIDA_DEFAULT_DATA = {
   hebrew: [
@@ -26735,7 +26735,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Vogal (1)",
         "order": 1,
         "name": "alfa",
-        "sound": "a em amor"
+        "sound": "a, como em “lá”"
       },
       {
         "term": "β",
@@ -26749,7 +26749,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (2)",
         "order": 2,
         "name": "beta",
-        "sound": "b em bondade"
+        "sound": "b, como em “bola”"
       },
       {
         "term": "γ",
@@ -26763,7 +26763,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (3)",
         "order": 3,
         "name": "gama",
-        "sound": "g em gato (não como em gelo); diante de γ, κ, ξ ou χ pronuncia-se n (ἄγκυρα = ankyra)"
+        "sound": "g sempre duro, como em “gota”; antes de γ, κ, ξ ou χ soa como n (ἄγγελος = ánguelos)"
       },
       {
         "term": "δ",
@@ -26777,7 +26777,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (4)",
         "order": 4,
         "name": "delta",
-        "sound": "d em de"
+        "sound": "d, como em “dedo”"
       },
       {
         "term": "ε",
@@ -26792,7 +26792,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Vogal Breve (5)",
         "order": 5,
         "name": "épsilon",
-        "sound": "e em era"
+        "sound": "e breve, como em “mesa”"
       },
       {
         "term": "ζ",
@@ -26807,7 +26807,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante Dupla (6)",
         "order": 6,
         "name": "zeta",
-        "sound": "ds em Edson (não o z português!)"
+        "sound": "dz: um d seguido de z, nunca o z simples do português"
       },
       {
         "term": "η",
@@ -26821,7 +26821,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Vogal Longa (7)",
         "order": 7,
         "name": "eta",
-        "sound": "e em ênfase"
+        "sound": "ê longo, como em “você”"
       },
       {
         "term": "θ",
@@ -26836,7 +26836,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (8)",
         "order": 8,
         "name": "theta",
-        "sound": "th inglês — |th| como no artigo the"
+        "sound": "th surdo do inglês “think”"
       },
       {
         "term": "ι",
@@ -26850,7 +26850,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Vogal (9)",
         "order": 9,
         "name": "iota",
-        "sound": "i em índio"
+        "sound": "i, como em “vida”"
       },
       {
         "term": "κ",
@@ -26865,7 +26865,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (10)",
         "order": 10,
         "name": "kapa",
-        "sound": "c em casa (não como em cifra)"
+        "sound": "k, como em “kiwi”, sempre duro"
       },
       {
         "term": "λ",
@@ -26880,7 +26880,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (11)",
         "order": 11,
         "name": "lambda",
-        "sound": "l em lar"
+        "sound": "l, como em “lua”"
       },
       {
         "term": "μ",
@@ -26896,7 +26896,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (12)",
         "order": 12,
         "name": "my",
-        "sound": "m em manso"
+        "sound": "m, como em “mãe”"
       },
       {
         "term": "ν",
@@ -26912,7 +26912,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (13)",
         "order": 13,
         "name": "ny",
-        "sound": "n em nada"
+        "sound": "n, como em “nuvem”"
       },
       {
         "term": "ξ",
@@ -26927,7 +26927,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante Dupla (14)",
         "order": 14,
         "name": "xi",
-        "sound": "x em táxi (mas não em lixo)"
+        "sound": "ks, como em “fixo”, nunca como em “xícara”"
       },
       {
         "term": "ο",
@@ -26942,7 +26942,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Vogal Breve (15)",
         "order": 15,
         "name": "ómicron",
-        "sound": "o em pó"
+        "sound": "o breve e aberto, como em “nó”"
       },
       {
         "term": "π",
@@ -26956,7 +26956,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (16)",
         "order": 16,
         "name": "pi",
-        "sound": "p em paz"
+        "sound": "p, como em “pato”"
       },
       {
         "term": "ρ",
@@ -26972,7 +26972,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (17)",
         "order": 17,
         "name": "rhô",
-        "sound": "r em respeito ou carro"
+        "sound": "r vibrado, como no espanhol “pero”"
       },
       {
         "term": "σ",
@@ -26986,7 +26986,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (18 - Final: ς)",
         "order": 18,
         "name": "sigma",
-        "sound": "s em saúde (não como em casa); σ no início e no meio da palavra, ς no fim",
+        "sound": "s sempre sibilante, como em “sapo”, nunca com som de z; σ no início e no meio da palavra, ς no fim",
         "final": "ς"
       },
       {
@@ -27002,7 +27002,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (19)",
         "order": 19,
         "name": "tau",
-        "sound": "t em tempo"
+        "sound": "t, como em “tatu”"
       },
       {
         "term": "υ",
@@ -27019,7 +27019,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Vogal (20)",
         "order": 20,
         "name": "ýpsilon",
-        "sound": "u francês ou ü alemão (nos ditongos, pronuncia-se u)"
+        "sound": "ü, entre i e u (como no francês “tu”); nos ditongos soa u"
       },
       {
         "term": "φ",
@@ -27034,7 +27034,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (21)",
         "order": 21,
         "name": "phi",
-        "sound": "f em força"
+        "sound": "f, como em “fogo”"
       },
       {
         "term": "χ",
@@ -27049,7 +27049,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante (22)",
         "order": 22,
         "name": "chi",
-        "sound": "ch alemão ou j espanhol — |ch|"
+        "sound": "kh aspirado, como o “rr” carioca de “carro”"
       },
       {
         "term": "ψ",
@@ -27063,7 +27063,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Consoante Dupla (23)",
         "order": 23,
         "name": "psi",
-        "sound": "ps em psiquiatria"
+        "sound": "ps, como em “lapso”"
       },
       {
         "term": "ω",
@@ -27078,7 +27078,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Vogal Longa (24)",
         "order": 24,
         "name": "ômega",
-        "sound": "o em alô"
+        "sound": "ô longo, como em “avô”"
       }
     ],
     "sentences": [

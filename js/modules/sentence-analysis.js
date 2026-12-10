@@ -1867,7 +1867,7 @@
             "${escapeHTML(translation)}"
           </div>
           <div class="text-[10px] text-slate-400">
-            <em>Use para isso a linha contínua logo abaixo: organização das palavras traduzidas para fluência em língua portuguesa.</em>
+            <em>Esta é a tradução final, com as palavras reorganizadas para soar natural em português.</em>
           </div>
         </div>
 
