@@ -78,6 +78,11 @@ module.exports = [
       await second.waitForSelector("#gamida-other-tab", { timeout: 5000 });
       await page.waitForSelector("#gamida-other-tab", { timeout: 5000 });
       assert.match(await second.textContent("#gamida-other-tab"), /outra aba/);
+      // Estudar numa delas faz a outra oferecer a recarga
+      await page.evaluate(() => recordSRSError("אָב"));
+      await second.waitForFunction(() => /Recarregar/.test(document.getElementById("gamida-other-tab").textContent), null, { timeout: 5000 });
+      await Promise.all([second.waitForNavigation(), second.click("#gamida-other-tab button")]);
+      await second.waitForFunction(() => window.AppState && AppState.chapters.length > 0 && Object.keys(AppState.srs).length === 1);
       assert.deepEqual(errors, [], errors.join(" | "));
       await context.close();
     },

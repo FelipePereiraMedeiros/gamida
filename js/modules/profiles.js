@@ -393,9 +393,15 @@ function watchOtherTabs() {
 }
 
 function warnOtherTab(changed) {
-  if (document.getElementById("gamida-other-tab")) return;
+  const shown = document.getElementById("gamida-other-tab");
+  if (shown) {
+    // O aviso "está aberto em outra aba" vem antes e dá lugar ao que oferece recarregar
+    if (!changed || shown.dataset.changed) return;
+    shown.remove();
+  }
   const bar = document.createElement("div");
   bar.id = "gamida-other-tab";
+  if (changed) bar.dataset.changed = "1";
   bar.className = "other-tab-warning";
   bar.setAttribute("role", "status");
   const text = document.createElement("span");
