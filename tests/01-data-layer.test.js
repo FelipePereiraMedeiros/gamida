@@ -259,6 +259,33 @@ suite.test('Lição de sistema temporária ("special") sai do aparelho quando de
   }
 });
 
+suite.test('Apagar o alfabeto não leva junto os capítulos, as edições e as favoritas do aluno', async () => {
+  const loader = require('../js/data-loader.js');
+  const { hebrewData } = loadSourceFiles();
+  const defaults = JSON.parse(JSON.stringify(hebrewData.slice(0, 3)));
+  const [, edited, plain] = JSON.parse(JSON.stringify(defaults));
+  edited._userModified = true;
+  edited.items[0].translations = ['tradução do aluno'];
+  plain.items[0].favorite = true;
+  const stored = [edited, plain, { id: 'meu_capitulo', title: 'Meu capítulo', _userModified: true, items: [{ hebrew: 'בַּיִת', translations: ['casa'], type: 'Substantivo' }] }];
+  const orig = { getItem: loader.storage.getItem, setItem: loader.storage.setItem, fetch: loader.fetchDefaultChapters };
+  let saved = null;
+  loader.storage.getItem = async (k) => (k === 'gamida_hebrew_chapters' ? JSON.stringify(stored) : k === 'gamida_data_version_hebrew' ? loader.VERSION : null);
+  loader.storage.setItem = async (k, v) => { if (k === 'gamida_hebrew_chapters') saved = JSON.parse(v); };
+  loader.fetchDefaultChapters = async () => JSON.parse(JSON.stringify(defaults));
+  try {
+    const chapters = await loader.loadChapters('hebrew');
+    assert.deepEqual(chapters.map((c) => c.id), [...defaults.map((c) => c.id), 'meu_capitulo'], 'o alfabeto volta e o capítulo do aluno fica');
+    assert.equal(chapters[1].items[0].translations[0], 'tradução do aluno', 'a edição do aluno se perdeu');
+    assert.isTrue(chapters[2].items[0].favorite === true, 'a favorita se perdeu');
+    assert.equal(saved.length, chapters.length, 'a cópia guardada ficou diferente da usada');
+  } finally {
+    loader.storage.getItem = orig.getItem;
+    loader.storage.setItem = orig.setItem;
+    loader.fetchDefaultChapters = orig.fetch;
+  }
+});
+
 suite.test('Lição especial (modo à parte) fica sozinha: nunca entra numa seleção de várias lições', () => {
   const { getSelectedChapters, setSelectedChapters, toggleAllChapterSelection } = require('../js/modules/state.js');
   const chap = (id, extra = {}) => ({ id, title: id, items: [{ term: id, translations: ['x'] }], ...extra });

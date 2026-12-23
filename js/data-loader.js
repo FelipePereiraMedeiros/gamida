@@ -398,16 +398,19 @@ const DataLoader = {
     const uniqueFn = (typeof hasUniqueChapterIds === "function") ? hasUniqueChapterIds : this.hasUniqueChapterIds;
 
     let parsedStored = null;
+    let hasAlphabet = false;
     if (stored) {
       try {
         const parsed = typeof stored === "string" ? JSON.parse(stored) : stored;
         if (
           Array.isArray(parsed) &&
           uniqueFn(parsed) &&
-          parsed.every(validatorFn) &&
-          this.hasAlphabetChapter(parsed, language)
+          parsed.every(validatorFn)
         ) {
           parsedStored = parsed;
+          // Alfabeto apagado ou incompleto: a cópia guardada é refeita abaixo a partir do padrão,
+          // que devolve a lição sem descartar os capítulos, as edições e as favoritas do aluno
+          hasAlphabet = this.hasAlphabetChapter(parsed, language);
         }
       } catch (e) {
         console.warn("Dados corrompidos no storage. Recarregando padrão...", e);
@@ -428,7 +431,7 @@ const DataLoader = {
           }))
     );
 
-    if (parsedStored && storedVersion === version && hasMorphologyTokens) {
+    if (parsedStored && hasAlphabet && storedVersion === version && hasMorphologyTokens) {
       return parsedStored;
     }
 
