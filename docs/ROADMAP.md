@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 23/12/2026 · versão no repositório: **2.67.0** (branch local `revisao/2026-12-23`, ainda não enviada à `dev`).
+> Última atualização: 23/12/2026 · versão no repositório: **2.68.0** (branch local `revisao/2026-12-23`, ainda não enviada à `dev`).
 
 ---
 
@@ -160,6 +160,10 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **2.68.0:** decisões do Felipe em 23/12/2026:
+  - o relógio do simulado corre com a tela bloqueada ou a aba em segundo plano;
+  - a palavra sai da lista de erros com 3 acertos escritos em dias diferentes, sem erro no meio, ou pelo "Remover";
+  - singular por plural ("você" por "vocês") continua sendo erro.
 - **2.67.0:** grego conferido item a item com o Bergmann (463 itens de vocabulário, 94 tabelas, 204 frases):
   - *vocabulário:* nenhuma palavra das lições falta no app (diferenças de grafia na pendência 8); 19 respostas que o livro dá passaram a ser aceitas ("porque" para γάρ, "vocês" para ὑμεῖς...); preposições com um apóstrofo só, com migração do progresso;
   - *análise das frases:* classe de οὐ, μή, ἰδού, Ἴδε, δέ, εἰ, πῶς, ὅτε, ὅπου e μηδέ conforme o livro; contração de μισεῖ; μείζων superlativo em 1Co 13.13; dativo de Gl 5.16; χωρίς;
