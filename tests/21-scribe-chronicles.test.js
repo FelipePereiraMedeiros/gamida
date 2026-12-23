@@ -211,6 +211,27 @@ suite.test('Golpe de gramática lê tronco, pessoa, tempo e caso da análise', (
   assert.equal(noun.answer, 'Genitivo');
 });
 
+suite.test('Golpe de gramática não pergunta o caso de preposição nem opõe "ele" a "ela" quando a forma serve aos dois', () => {
+  assert.equal(Scribe.grammarQuestion({ word_class: 'Preposição (rege genitivo)', inflection: 'Rege caso genitivo' }, 'greek'), null, 'preposição não tem caso');
+  const problems = [];
+  LANGS.forEach(([language, chapters]) => chapters.forEach((c) => (c.sentences || []).forEach((s) => (s.tokens || []).forEach((token) => {
+    for (let run = 0; run < 8; run++) {
+      const q = Scribe.grammarQuestion(token, language);
+      if (!q) return;
+      const id = `${c.id}/${s.id} ${token.text}`;
+      if (q.options.length !== 4 || new Set(q.options).size !== 4 || !q.options.includes(q.answer)) problems.push(`${id}: alternativas ${q.options.join(', ')}`);
+      if (q.kind === 'caso' && /^(preposi|conjun|adv|part[ií]cula|interj)/i.test(token.word_class || '')) problems.push(`${id}: caso de ${token.word_class}`);
+      const gendered = (word, twin) => q.answer === word && q.options.includes(twin);
+      const text = [token.word_class, token.inflection, token.syntax_role, ...(token.parts || []).map((p) => p.type)].join(' ');
+      if (q.kind === 'pessoa' && (gendered('ele', 'ela') || gendered('eles', 'elas')) && (language === 'greek' || /3ª pessoa comum/.test(text))) problems.push(`${id}: "${q.answer}" contra o par`);
+    }
+  }))));
+  assert.deepEqual(problems.slice(0, 10), [], `${problems.length} perguntas com problema`);
+  const said = Scribe.grammarQuestion({ word_class: 'Verbo', inflection: '3ª pessoa singular' }, 'greek');
+  assert.equal(said.answer, 'ele ou ela');
+  assert.isFalse(said.options.includes('ele') || said.options.includes('ela'));
+});
+
 suite.test('Resposta digitada aceita o sentido na frase e os do verbete', () => {
   const { evaluateAnswer } = require('../js/modules/evaluation.js');
   const strike = { answer: 'vê', item: { translations: ['ver', 'olhar', 'contemplar'] } };

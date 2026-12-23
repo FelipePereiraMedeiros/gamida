@@ -221,9 +221,11 @@ function hebrewStem(token) {
   return found ? found[0] : null;
 }
 
+const personMatch = (token) => tokenAnalysisText(token).match(/([123])ª\s+pessoa([^.;(]{0,40}?)(singular|plural)/i);
+
 /** Quem pratica a ação, a partir de "3ª pessoa masculino singular" e variações */
 function verbPerson(token) {
-  const match = tokenAnalysisText(token).match(/([123])ª\s+pessoa([^.;(]{0,40}?)(singular|plural)/i);
+  const match = personMatch(token);
   if (!match) return null;
   const plural = /plural/i.test(match[3]);
   const feminine = /femin/i.test(match[2]);
@@ -232,6 +234,23 @@ function verbPerson(token) {
   if (plural) return feminine ? "elas" : "eles";
   return feminine ? "ela" : "ele";
 }
+
+/**
+ * Resposta e alternativas da pergunta de pessoa. O verbo grego (e o plural comum do perfeito
+ * hebraico) não distingue gênero na 3ª pessoa: "ele" e "ela" viram uma alternativa só.
+ * @returns {{answer: string|null, pool: Array<string>}}
+ */
+function personChoices(token) {
+  const answer = verbPerson(token);
+  const match = personMatch(token);
+  if (!answer || match[1] !== "3" || /mascul|femin/i.test(match[2])) return { answer, pool: PERSONS };
+  const [one, other] = answer === "eles" ? ["eles", "elas"] : ["ele", "ela"];
+  const both = `${one} ou ${other}`;
+  return { answer: both, pool: [...PERSONS.filter((p) => p !== one && p !== other), both] };
+}
+
+/** Preposição, conjunção, advérbio, partícula e interjeição não têm caso ("rege genitivo" é da palavra seguinte) */
+const CASELESS_CLASS = /^(?:preposi|conjun|adv[ée]rbio|part[íi]cula|interjei)/i;
 
 function greekTense(token) {
   const text = token.inflection || tokenAnalysisText(token);
@@ -262,8 +281,9 @@ function grammarQuestion(token, language, isOpen = () => true) {
   if (isVerbToken(token)) {
     if (language === "hebrew") add("tronco", "Qual o tronco de", hebrewStem(token), STEMS);
     else add("tempo", "Qual o tempo de", greekTense(token), TENSES);
-    add("pessoa", "Quem faz a ação em", verbPerson(token), PERSONS);
-  } else if (language === "greek") {
+    const person = personChoices(token);
+    add("pessoa", "Quem faz a ação em", person.answer, person.pool);
+  } else if (language === "greek" && !CASELESS_CLASS.test(token.word_class || "")) {
     add("caso", "Em que caso está", greekCase(token), CASES);
   }
   if (!candidates.length) return null;
