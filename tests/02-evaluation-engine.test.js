@@ -176,6 +176,19 @@ suite.test('evaluateAnswer preserva traduções cadastradas que contêm vírgula
   assert.equal(evaluateAnswer('moises, servo do senhor', ['moisés, servo do senhor']).status, 'correct');
 });
 
+suite.test('Interrogação e aspas esquecidas são deslize de pontuação, nunca erro', () => {
+  const tis = ['quem?', 'quê?', 'qual?', 'por quê?', 'que tipo de?'];
+  ['quem', 'quê', 'que', 'qual', 'por que'].forEach((answer) => {
+    assert.equal(evaluateAnswer(answer, tis).status, 'typo', `"${answer}" foi recusado`);
+  });
+  assert.equal(evaluateAnswer('quê?', tis).status, 'correct');
+  // Frase com mais de uma interrogação (Lição XIII do hebraico)
+  const two = ['vai tudo bem contigo? vai tudo bem com o menino?'];
+  assert.equal(evaluateAnswer('vai tudo bem contigo vai tudo bem com o menino', two, { isSentence: true }).status, 'typo');
+  // As aspas curvas do teclado do celular não contam
+  assert.equal(evaluateAnswer('“palavra”', ['palavra']).status, 'correct');
+});
+
 module.exports = suite;
 if (require.main === module) {
   suite.run();
