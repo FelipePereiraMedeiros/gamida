@@ -176,4 +176,29 @@ module.exports = [
       await context.close();
     },
   },
+  {
+    name: "Alfabeto importado com HTML nos nomes das letras não injeta nada nos jogos do alfabeto",
+    async fn({ browser, base, assert }) {
+      for (const language of ["hebrew", "greek"]) {
+        const { context, page, errors } = await openApp({ browser, base }, { language });
+        await page.evaluate((payload) => {
+          const alphabet = JSON.parse(JSON.stringify(AppState.chapters[0]));
+          alphabet.items.forEach((it) => { ["hebrew", "term", "uppercase", "name", "sound"].forEach((k) => { if (it[k]) it[k] += payload; }); });
+          document.getElementById("json-input").value = JSON.stringify(alphabet);
+          saveChapterFromJSON();
+          switchTab("practice");
+        }, PAYLOAD);
+        let shown = false;
+        for (let round = 0; round < 12; round++) {
+          await page.evaluate((mode) => { if (mode) setAlphabetSubmode(mode); else nextAlphabetChallenge(); }, { 0: "order", 6: "shapes" }[round]);
+          await page.click("#alphabet-options-grid button");
+          assert.equal(await injected(page), 0, `${language}, rodada ${round}: HTML injetado`);
+          shown = shown || await page.evaluate(() => document.getElementById("alphabet-game-panel").innerText.includes("<img src=x"));
+        }
+        assert.ok(shown, "o texto não chegou à tela: o teste não prova nada");
+        assert.deepEqual(errors, [], errors.join(" | "));
+        await context.close();
+      }
+    },
+  },
 ];

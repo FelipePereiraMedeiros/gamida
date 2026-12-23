@@ -13,6 +13,9 @@ const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _
 const updateStatsUI = (typeof window !== "undefined" && window.updateStatsUI) || _stateModule.updateStatsUI;
 const resetStats = (typeof window !== "undefined" && window.resetStats) || _stateModule.resetStats;
 
+// Nome e som das letras vêm do capítulo, que pode ter sido importado: entram no HTML escapados
+const esc = (text) => ((typeof window !== "undefined" && window.GamidaHTML) || require("./html.js")).escapeHTML(text);
+
 const AlphabetGameEngine = {
   hebrewAlphabet: [
     { order: 1, glyph: "א", name: "Alef", sound: "Mudo / Oclusiva glotal", translit: "alef", value: 1, guttural: true },
@@ -206,7 +209,7 @@ const AlphabetGameEngine = {
       targetGlyph: target.glyph,
       targetSubtext: `Letra ${target.name} (Som: ${target.sound})`,
       options: options,
-      explanation: `Na ordem alfabética, a letra que vem ${dirText.toLowerCase()} do <strong>${target.name} (${target.glyph})</strong> é <strong>${correctLetter.name} (${correctLetter.glyph})</strong> (${correctLetter.order}ª posição).`,
+      explanation: `Na ordem alfabética, a letra que vem ${dirText.toLowerCase()} do <strong>${esc(target.name)} (${esc(target.glyph)})</strong> é <strong>${esc(correctLetter.name)} (${esc(correctLetter.glyph)})</strong> (${esc(correctLetter.order)}ª posição).`,
     };
   },
 
@@ -342,7 +345,7 @@ const AlphabetGameEngine = {
           targetGlyph: target.uppercase,
           targetSubtext: `Letra ${target.name} (Maiúscula)`,
           options: options,
-          explanation: `A letra maiúscula <strong>${target.uppercase}</strong> (${target.name}) corresponde à minúscula <strong>${target.glyph}</strong>.`,
+          explanation: `A letra maiúscula <strong>${esc(target.uppercase)}</strong> (${esc(target.name)}) corresponde à minúscula <strong>${esc(target.glyph)}</strong>.`,
         };
       } else {
         const options = shuffleArray([
@@ -358,7 +361,7 @@ const AlphabetGameEngine = {
           targetGlyph: target.glyph,
           targetSubtext: `Letra ${target.name} (Minúscula)`,
           options: options,
-          explanation: `A letra minúscula <strong>${target.glyph}</strong> (${target.name}) corresponde à maiúscula <strong>${target.uppercase}</strong>.`,
+          explanation: `A letra minúscula <strong>${esc(target.glyph)}</strong> (${esc(target.name)}) corresponde à maiúscula <strong>${esc(target.uppercase)}</strong>.`,
         };
       }
     }
@@ -410,15 +413,15 @@ const AlphabetGameEngine = {
 
       if (opt.isTextCard) {
         btn.innerHTML = `
-          <div class="text-2xl mb-1">${opt.glyph}</div>
-          <div class="text-xs md:text-sm font-semibold text-slate-200 group-hover:text-white leading-tight">${opt.subtext || ""}</div>
+          <div class="text-2xl mb-1">${esc(opt.glyph)}</div>
+          <div class="text-xs md:text-sm font-semibold text-slate-200 group-hover:text-white leading-tight">${esc(opt.subtext || "")}</div>
         `;
       } else {
         const subtextHtml = opt.subtext
-          ? `<div class="text-[11px] md:text-xs font-mono text-slate-400 group-hover:text-slate-200 leading-tight mt-1">${opt.subtext}</div>`
+          ? `<div class="text-[11px] md:text-xs font-mono text-slate-400 group-hover:text-slate-200 leading-tight mt-1">${esc(opt.subtext)}</div>`
           : "";
         btn.innerHTML = `
-          <div class="${fontClass} text-4xl md:text-5xl font-bold text-white group-hover:text-brand-300 transition-colors select-none leading-normal py-1">${opt.glyph}</div>
+          <div class="${fontClass} text-4xl md:text-5xl font-bold text-white group-hover:text-brand-300 transition-colors select-none leading-normal py-1">${esc(opt.glyph)}</div>
           ${subtextHtml}
         `;
       }
