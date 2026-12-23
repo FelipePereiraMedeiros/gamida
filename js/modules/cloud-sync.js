@@ -250,6 +250,10 @@ async function finishSignIn(hash) {
     return false;
   }
   saveToken(res.token, res.expiresIn);
+  // Entrou de novo: o "Agora não" (ou o "Sair") de antes não cala o aviso da próxima sessão vencida
+  try {
+    sessionStorage.removeItem(RECONNECT_DISMISS_KEY);
+  } catch (_) {}
   try {
     const user = await api("https://www.googleapis.com/oauth2/v3/userinfo");
     const linked = await linkProfile({ sub: user.sub, email: user.email || "", name: user.name || "" });
@@ -402,6 +406,13 @@ function sync({ interactive = false } = {}) {
   return syncing;
 }
 
+/** O perfil mudou depois desta fotografia dele? */
+function changedSince(P, profile) {
+  if (P.detectChanges) P.detectChanges();
+  P.flushChangeMark();
+  return (P.getActiveProfile().updatedAt || 0) > (profile.updatedAt || 0);
+}
+
 async function doSync(interactive) {
   const P = Profiles();
   if (P.detectChanges) P.detectChanges();
@@ -419,7 +430,13 @@ async function doSync(interactive) {
         if (!/404/.test(err.message)) throw err;
       }
     }
-    if (remote && P.validateProfileFile(remote)) remote = null;
+    if (remote && P.validateProfileFile(remote)) {
+      // Arquivo de um Gamida mais novo não é lixo: subir por cima apagaria o progresso do outro aparelho
+      if (remote.format === P.FILE_FORMAT && Number(remote.formatVersion) > P.FILE_FORMAT_VERSION) {
+        throw new Error("o perfil no Drive é de uma versão mais nova do Gamida; atualize o aplicativo neste aparelho");
+      }
+      remote = null;
+    }
     const hasData = P.hasProgress();
     let action = decide({ updatedAt: profile.updatedAt, syncedAt: profile.syncedAt, hasData }, remote ? { updatedAt: remote.updatedAt || 0 } : null);
     const conflict = action === "conflict";
@@ -431,19 +448,27 @@ async function doSync(interactive) {
       }
     }
     if (action === "download") {
+      // O aluno respondeu enquanto o arquivo chegava: decide de novo, já contando essa mudança
+      if (!conflict && changedSince(P, profile)) return doSync(interactive);
       setStatus("Perfil trazido da nuvem. Recarregando…", "ok");
       P.applyProfileFile(remote, { reload: false, keepName: true });
       P.updateProfile(profile.id, { driveFileId: meta.id, syncedAt: remote.updatedAt, updatedAt: remote.updatedAt });
-      if (typeof location !== "undefined" && typeof location.reload === "function") setTimeout(() => location.reload(), 600);
+      // Sem espera: até recarregar, a tela ainda tem o progresso antigo na memória e o gravaria por cima
+      if (typeof location !== "undefined" && typeof location.reload === "function") location.reload();
       return "download";
     }
     if (action === "upload") {
       // Manter a deste aparelho substitui a do Drive: antes, a do Drive fica guardada aqui
       // ("Voltar à cópia anterior" na aba Perfil), para uma escolha errada não perder nada
       if (conflict && remote && P.hasProgress(remote.data)) P.saveBackup("drive", remote.data, remote.updatedAt || 0);
-      const file = P.buildProfileFile(P.getActiveProfile());
+      if (P.detectChanges) P.detectChanges();
+      P.flushChangeMark();
+      const sent = P.getActiveProfile();
+      const file = P.buildProfileFile(sent);
       const id = await uploadRemote(file, meta ? meta.id : null);
-      profile = P.updateProfile(profile.id, { driveFileId: id, syncedAt: file.updatedAt, updatedAt: file.updatedAt });
+      // O que foi estudado durante o envio continua marcado como mudança e sobe na próxima vez
+      const updatedAt = changedSince(P, sent) ? P.getActiveProfile().updatedAt : file.updatedAt;
+      profile = P.updateProfile(profile.id, { driveFileId: id, syncedAt: file.updatedAt, updatedAt });
       setStatus(`Salvo no seu Google Drive às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.`, "ok");
       return "upload";
     }

@@ -306,7 +306,8 @@ function applyProfileFile(file, { reload = true, keepName = false } = {}) {
   if (hasProgress()) saveBackup(file.exportedAt ? "arquivo" : "nuvem");
   applySnapshot(file.data);
   const profile = getActiveProfile();
-  const fields = { updatedAt: Number.isFinite(file.updatedAt) ? file.updatedAt : now() };
+  // Carregar um arquivo é uma mudança de agora: com a data antiga dele, a nuvem não a receberia
+  const fields = { updatedAt: now() };
   if (!keepName && file.profile && file.profile.name) fields.name = file.profile.name;
   updateProfile(profile.id, fields);
   if (reload) reloadPage();
@@ -431,7 +432,9 @@ function flushChangeMark() {
   const reg = loadRegistry();
   const profile = reg.profiles.find((p) => p.id === reg.active);
   if (profile) {
-    profile.updatedAt = Math.max(profile.updatedAt || 0, pendingMark);
+    // Sempre depois da marca anterior: num aparelho com o relógio atrasado, o que se estuda depois
+    // de sincronizar pareceria mais velho que a nuvem, não subiria e seria trocado pelo de lá
+    profile.updatedAt = Math.max(pendingMark, (profile.updatedAt || 0) + 1);
     saveRegistry(reg);
   }
   pendingMark = 0;
@@ -771,6 +774,7 @@ const ProfilesModule = {
   REGISTRY_KEY,
   STORE_PREFIX,
   FILE_FORMAT,
+  FILE_FORMAT_VERSION,
   isProfileKey,
   loadRegistry,
   listProfiles,

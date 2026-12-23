@@ -183,6 +183,93 @@ suite.test('Nuvem: avisa quando a sessão do Google acabou e há progresso sem c
   assert.isFalse(warn(linked, { enabled: false }), 'Login desligado: nada aparece');
 });
 
+/** Liga a nuvem de teste, com um Drive de mentira: um arquivo só, e ganchos no meio do pedido */
+async function withFakeDrive(initial, remote, fn) {
+  const { st } = setup({ gamida_google_preview: '1', gamida_google_client_id: '1-a.apps.googleusercontent.com', ...initial });
+  const drive = { file: remote, uploads: 0, onDownload: null, onUpload: null };
+  const json = (body) => ({ ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => body, text: async () => JSON.stringify(body) });
+  const oldStorage = global.localStorage;
+  global.localStorage = st;
+  Cloud._setFetch(async (url, options = {}) => {
+    if (options.method) {
+      if (drive.onUpload) drive.onUpload();
+      drive.uploads++;
+      drive.file = JSON.parse(options.method === 'PATCH' ? options.body : options.body.split('\r\n\r\n')[2].split('\r\n')[0]);
+      return json({ id: 'arquivo' });
+    }
+    if (/alt=media/.test(url)) {
+      const body = JSON.parse(JSON.stringify(drive.file));
+      if (drive.onDownload) drive.onDownload();
+      return json(body);
+    }
+    return json({ files: drive.file ? [{ id: 'arquivo' }] : [] });
+  });
+  Cloud.saveToken('tok', 3600);
+  Profiles.applySnapshot(Profiles.snapshot());
+  try {
+    await fn({ st, drive, link: (fields) => Profiles.updateProfile(Profiles.getActiveProfile().id, { google: { sub: '1', email: 'a@b.c' }, ...fields }) });
+  } finally {
+    Cloud._setFetch((...args) => fetch(...args));
+    if (oldStorage === undefined) delete global.localStorage; else global.localStorage = oldStorage;
+  }
+}
+const remoteFile = (updatedAt, data, extra = {}) => ({ format: 'gamida-profile', formatVersion: 1, updatedAt, profile: { name: 'A' }, data, ...extra });
+
+suite.test('Nuvem: o que se estuda durante o envio sobe na vez seguinte', async () => {
+  await withFakeDrive({ gamida_hebrew_srs: '{"a":{}}' }, null, async ({ st, drive, link }) => {
+    link({ updatedAt: 1000 });
+    // Envio lento: a observação de mudanças (a cada 1,5 s) roda antes de ele terminar
+    drive.onUpload = () => {
+      drive.onUpload = null;
+      st.setItem('gamida_hebrew_srs', '{"a":{},"b":{}}');
+      Profiles.detectChanges();
+      Profiles.flushChangeMark();
+    };
+    assert.equal(await Cloud.sync(), 'upload');
+    assert.equal(drive.file.data.gamida_hebrew_srs, '{"a":{}}');
+    assert.equal(await Cloud.sync(), 'upload', 'a resposta dada durante o envio ficou de fora');
+    assert.equal(drive.file.data.gamida_hebrew_srs, '{"a":{},"b":{}}');
+    assert.equal(await Cloud.sync(), 'none');
+  });
+});
+
+suite.test('Nuvem: resposta dada enquanto o arquivo chega não é apagada por ele', async () => {
+  await withFakeDrive({ gamida_hebrew_srs: '{"a":{}}' }, remoteFile(2000, { gamida_hebrew_srs: '{"z":{}}' }), async ({ st, drive, link }) => {
+    link({ updatedAt: 1000, syncedAt: 1000 });
+    drive.onDownload = () => { st.setItem('gamida_hebrew_srs', '{"a":{},"b":{}}'); drive.onDownload = null; };
+    assert.equal(await Cloud.sync(), 'conflict', 'mudou dos dois lados: quem escolhe é o aluno');
+    assert.equal(st.getItem('gamida_hebrew_srs'), '{"a":{},"b":{}}');
+  });
+});
+
+suite.test('Nuvem: arquivo de um Gamida mais novo não é sobrescrito', async () => {
+  await withFakeDrive({ gamida_hebrew_srs: '{"a":{}}' }, remoteFile(500, { gamida_hebrew_srs: '{"z":{}}' }, { formatVersion: 2 }), async ({ drive, link }) => {
+    link({ updatedAt: 1000 });
+    assert.equal(await Cloud.sync(), 'error');
+    assert.equal(drive.uploads, 0, 'o progresso do aparelho atualizado foi apagado do Drive');
+    assert.equal(drive.file.formatVersion, 2);
+  });
+});
+
+suite.test('Nuvem: aparelho com o relógio atrasado também envia o que estudou', async () => {
+  const realNow = Date.now;
+  const future = realNow() + 60 * 60 * 1000;
+  await withFakeDrive({ gamida_hebrew_srs: '{"a":{}}' }, remoteFile(future, { gamida_hebrew_srs: '{"z":{}}' }), async ({ st, drive, link }) => {
+    // Já sincronizado com a versão que outro aparelho gravou "daqui a uma hora"
+    link({ updatedAt: future, syncedAt: future });
+    st.setItem('gamida_hebrew_srs', '{"z":{},"novo":{}}');
+    assert.equal(await Cloud.sync(), 'upload', 'a mudança pareceu mais velha que a nuvem');
+    assert.equal(drive.file.data.gamida_hebrew_srs, '{"z":{},"novo":{}}');
+  });
+});
+
+suite.test('Carregar um arquivo de perfil antigo conta como mudança de agora', () => {
+  setup({ gamida_daily_goal: '5' });
+  const before = Date.now();
+  Profiles.applyProfileFile(remoteFile(1000, { gamida_daily_goal: '9' }), { reload: false });
+  assert.isTrue(Profiles.getActiveProfile().updatedAt >= before, 'com a data do arquivo, a nuvem diria "tudo em dia" sem recebê-lo');
+});
+
 suite.test('Perfil está na navegação, carrega antes dos outros módulos e tem a página de retorno do login', () => {
   assert.includes(html, 'id="nav-btn-profile"');
   assert.includes(html, 'id="tab-profile"');

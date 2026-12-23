@@ -140,7 +140,8 @@ module.exports = [
       await three.page.waitForSelector(".cloud-dialog", { timeout: 15000 });
       const uploads = drive.uploads;
       await three.page.click('[data-choice="download"]');
-      await three.page.waitForFunction(() => localStorage.getItem("gamida_daily_goal") === "42", null, { timeout: 15000 });
+      // A página recarrega assim que a versão da nuvem entra
+      await three.page.waitForFunction(() => localStorage.getItem("gamida_daily_goal") === "42" && window.AppState && AppState.chapters.length > 0, null, { timeout: 15000 });
       assert.ok(await three.page.evaluate(() => !!ProfilesModule.readBackup()), "a cópia do aparelho 3 não foi guardada");
       assert.equal(drive.uploads, uploads, "a escolha pela nuvem não podia sobrescrever a nuvem");
       const errors = [...one.errors, ...two.errors, ...three.errors];
@@ -252,6 +253,17 @@ module.exports = [
       await page.reload();
       await page.waitForTimeout(2000);
       assert.ok(!(await page.isVisible("#cloud-reconnect")), "o aviso voltou depois de \"Agora não\"");
+      // Entrou de novo e a sessão venceu outra vez: o aviso volta a aparecer
+      await page.evaluate(() => switchTab("profile"));
+      await Promise.all([two.context.waitForEvent("page"), page.click("#cloud-signin")]);
+      await page.waitForFunction(() => CloudSync.currentToken() && ProfilesModule.getActiveProfile().syncedAt >= ProfilesModule.getActiveProfile().updatedAt, null, { timeout: 15000 });
+      await page.evaluate(() => {
+        localStorage.removeItem("gamida_google_token");
+        const p = ProfilesModule.getActiveProfile();
+        ProfilesModule.updateProfile(p.id, { updatedAt: (p.syncedAt || 0) + 5000 });
+        CloudSync.updateReconnectBanner();
+      });
+      assert.ok(await page.isVisible("#cloud-reconnect"), "depois de reconectar, a sessão vencida ficou sem aviso");
       const errors = [...one.errors, ...two.errors];
       assert.deepEqual(errors, [], errors.join(" | "));
       await Promise.all([one.context.close(), two.context.close()]);
