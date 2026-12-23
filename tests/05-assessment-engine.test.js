@@ -212,6 +212,38 @@ suite.test('openSimuladoConfig e resetToDashboard são resilientes a elementos n
   if (oldAlert === undefined) delete global.alert; else global.alert = oldAlert;
 });
 
+suite.test('Simulado não repete a mesma palavra quando ela aparece em mais de uma lição', () => {
+  const { AppState } = require('../js/modules/state.js');
+  // Módulo carregado de novo, para usar este AppState e não o de outro teste
+  const file = require.resolve('../js/modules/assessment.js');
+  const cached = require.cache[file];
+  delete require.cache[file];
+  const assessment = require(file);
+  const { greekData } = loadSourceFiles();
+  const before = { ...AppState };
+  const config = { ...SimConfig };
+  const realInterval = global.setInterval;
+  global.setInterval = () => 0;
+  try {
+    const current = greekData.find((c) => c.id === 'bergmann_08');
+    Object.assign(AppState, { chapters: greekData, currentChapter: current, activeChapterId: current.id, selectedChapterIds: [current.id], language: 'greek' });
+    Object.assign(SimConfig, { amount: 'max', focus: 'words' });
+    assessment.startSimulado();
+    const questions = assessment.getAssessQuestions();
+    const terms = questions.map(getTerm);
+    const repeated = terms.filter((t, idx) => terms.indexOf(t) !== idx);
+    assert.deepEqual(repeated, [], 'palavras repetidas na mesma prova');
+    current.items.forEach((item) => {
+      assert.equal(questions.find((q) => getTerm(q) === getTerm(item)).chapterId, current.id, 'vale a versão da lição atual');
+    });
+  } finally {
+    global.setInterval = realInterval;
+    if (cached) require.cache[file] = cached;
+    Object.assign(AppState, before);
+    Object.assign(SimConfig, config);
+  }
+});
+
 module.exports = suite;
 if (require.main === module) {
   suite.run();

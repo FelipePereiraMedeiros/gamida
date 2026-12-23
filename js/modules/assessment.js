@@ -238,6 +238,14 @@ function startSimulado() {
     new Map(otherChapSentences.map((s) => [getTerm(s), s])).values(),
   );
 
+  // Palavra que volta em outra lição (as preposições da Lição 8 do grego) cai uma vez só: vale a da lição atual
+  const notIn = (pool) => {
+    const terms = new Set(pool.map(getTerm));
+    return (item) => !terms.has(getTerm(item));
+  };
+  otherChapWords = otherChapWords.filter(notIn(currentChapWords));
+  otherChapSentences = otherChapSentences.filter(notIn(currentChapSentences));
+
   const allWords = [...currentChapWords, ...otherChapWords];
   const allSentences = [...currentChapSentences, ...otherChapSentences];
 
