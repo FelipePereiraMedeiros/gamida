@@ -744,7 +744,8 @@
         "term": "σύ",
         "transliteration": "sy",
         "translations": [
-          "tu"
+          "tu",
+          "você"
         ],
         "type": "Pronome Pessoal"
       },
@@ -769,7 +770,8 @@
         "term": "ὑμεῖς",
         "transliteration": "hymeis",
         "translations": [
-          "vós"
+          "vós",
+          "vocês"
         ],
         "type": "Pronome Pessoal"
       },
@@ -953,7 +955,8 @@
           "algum",
           "alguma coisa",
           "qualquer um",
-          "alguns"
+          "alguns",
+          "algo"
         ],
         "type": "Pronome Indefinido"
       },
@@ -2235,7 +2238,8 @@
         "translations": [
           "pois",
           "portanto",
-          "certamente"
+          "certamente",
+          "porque"
         ],
         "type": "Conjunção"
       },
@@ -12069,7 +12073,9 @@
         "transliteration": "emprosthen",
         "translations": [
           "adiante",
-          "em frente"
+          "em frente",
+          "adiante de",
+          "em frente a"
         ],
         "type": "Advérbio / Preposição"
       },
@@ -16653,7 +16659,8 @@
         "term": "ὁ λόγος σὰρξ ἐγένετο...",
         "transliteration": "ho logos sarx egeneto...",
         "translations": [
-          "o Verbo se fez carne..."
+          "o Verbo se fez carne...",
+          "a Palavra se tornou carne..."
         ],
         "type": "Frase",
         "syntax_type": "Oração Copulativa Pontual no 2º Aoristo com Predicativo da 3ª Declinação (§ 11)",
@@ -18182,7 +18189,8 @@
           "supor",
           "imaginar",
           "considerar",
-          "parecer"
+          "parecer",
+          "crer"
         ],
         "type": "Verbo"
       },
@@ -19846,7 +19854,9 @@
         "term": "πόλις, -εως, ἡ",
         "transliteration": "polis",
         "translations": [
-          "cidade"
+          "cidade",
+          "povoado",
+          "vila"
         ],
         "type": "Substantivo (f)"
       },
@@ -25747,7 +25757,8 @@
         "term": "Ὃ ἦν ἀπ᾽ ἀρχῆς, ὃ ἀκηκόαμεν, ὃ ἑωράκαμεν τοῖς ὀφθαλμοῖς ἡμῶν, ὃ ἐθεασάμεθα, καὶ αἱ χεῖρες ἡμῶν ἐψηλάφησαν περὶ τοῦ λόγου τῆς ζωῆς... ἀπαγγέλλομεν ὑμῖν.",
         "transliteration": "Ho ēn ap’ archēs, ho akēkoamen, ho heōrakamen tois ophthalmois hēmōn, ho etheasametha, kai hai cheires hēmōn epsēlaphēsan peri tou logou tēs zōēs... apangellomen hymin.",
         "translations": [
-          "O que era desde o princípio, o que ouvimos, o que vimos com os nossos olhos, o que contemplamos e as nossas mãos apalparam a respeito do Verbo da vida... isso vos anunciamos."
+          "O que era desde o princípio, o que ouvimos, o que vimos com os nossos olhos, o que contemplamos e as nossas mãos apalparam a respeito do Verbo da vida... isso vos anunciamos.",
+          "O que era desde o princípio, o que ouvimos, o que vimos com os nossos olhos, o que contemplamos e as nossas mãos apalparam a respeito da Palavra da vida... isso vos anunciamos."
         ],
         "type": "Frase",
         "syntax_type": "Período Solene com Séries de Orações Relativas nos Tempos Perfeito, Aoristo e Imperfeito (§ 17)",
@@ -28642,7 +28653,10 @@
         "translations": [
           "operar",
           "realizar",
-          "dar a capacidade para fazer"
+          "dar a capacidade para fazer",
+          "atuar",
+          "fazer",
+          "produzir"
         ],
         "type": "Verbo"
       },
@@ -28684,7 +28698,8 @@
           "testar",
           "examinar",
           "pôr à prova",
-          "tentar"
+          "tentar",
+          "provar"
         ],
         "type": "Verbo"
       },
@@ -28791,7 +28806,10 @@
         "translations": [
           "bem-aventurado",
           "abençoado",
-          "feliz"
+          "feliz",
+          "afortunado",
+          "bendito",
+          "privilegiado"
         ],
         "type": "Adjetivo"
       },
@@ -28800,7 +28818,8 @@
         "transliteration": "mesos",
         "translations": [
           "que está no meio",
-          "do meio"
+          "do meio",
+          "no meio"
         ],
         "type": "Adjetivo"
       },
@@ -30141,7 +30160,8 @@
           "entender",
           "compreender",
           "perceber",
-          "ter juízo"
+          "ter juízo",
+          "ser sensato"
         ],
         "type": "Verbo em -μι"
       },
@@ -30161,7 +30181,8 @@
           "mostrar",
           "demonstrar",
           "exibir",
-          "explicar"
+          "explicar",
+          "dar a conhecer"
         ],
         "type": "Verbo em -μι"
       },

@@ -2,7 +2,7 @@
 /**
  * Gamida Data Bundle - Offline & Standalone Fallback
  * Gerado automaticamente via scripts/build-bundle.js
- * Data: 2026-12-23T22:51:08.652Z
+ * Data: 2026-12-23T22:51:29.860Z
  */
 window.GAMIDA_DEFAULT_DATA = {
   hebrew: [
@@ -27464,7 +27464,8 @@ window.GAMIDA_DEFAULT_DATA = {
         "term": "σύ",
         "transliteration": "sy",
         "translations": [
-          "tu"
+          "tu",
+          "você"
         ],
         "type": "Pronome Pessoal"
       },
@@ -27489,7 +27490,8 @@ window.GAMIDA_DEFAULT_DATA = {
         "term": "ὑμεῖς",
         "transliteration": "hymeis",
         "translations": [
-          "vós"
+          "vós",
+          "vocês"
         ],
         "type": "Pronome Pessoal"
       },
@@ -27673,7 +27675,8 @@ window.GAMIDA_DEFAULT_DATA = {
           "algum",
           "alguma coisa",
           "qualquer um",
-          "alguns"
+          "alguns",
+          "algo"
         ],
         "type": "Pronome Indefinido"
       },
@@ -28955,7 +28958,8 @@ window.GAMIDA_DEFAULT_DATA = {
         "translations": [
           "pois",
           "portanto",
-          "certamente"
+          "certamente",
+          "porque"
         ],
         "type": "Conjunção"
       },
@@ -38789,7 +38793,9 @@ window.GAMIDA_DEFAULT_DATA = {
         "transliteration": "emprosthen",
         "translations": [
           "adiante",
-          "em frente"
+          "em frente",
+          "adiante de",
+          "em frente a"
         ],
         "type": "Advérbio / Preposição"
       },
@@ -43373,7 +43379,8 @@ window.GAMIDA_DEFAULT_DATA = {
         "term": "ὁ λόγος σὰρξ ἐγένετο...",
         "transliteration": "ho logos sarx egeneto...",
         "translations": [
-          "o Verbo se fez carne..."
+          "o Verbo se fez carne...",
+          "a Palavra se tornou carne..."
         ],
         "type": "Frase",
         "syntax_type": "Oração Copulativa Pontual no 2º Aoristo com Predicativo da 3ª Declinação (§ 11)",
@@ -44902,7 +44909,8 @@ window.GAMIDA_DEFAULT_DATA = {
           "supor",
           "imaginar",
           "considerar",
-          "parecer"
+          "parecer",
+          "crer"
         ],
         "type": "Verbo"
       },
@@ -46566,7 +46574,9 @@ window.GAMIDA_DEFAULT_DATA = {
         "term": "πόλις, -εως, ἡ",
         "transliteration": "polis",
         "translations": [
-          "cidade"
+          "cidade",
+          "povoado",
+          "vila"
         ],
         "type": "Substantivo (f)"
       },
@@ -52467,7 +52477,8 @@ window.GAMIDA_DEFAULT_DATA = {
         "term": "Ὃ ἦν ἀπ᾽ ἀρχῆς, ὃ ἀκηκόαμεν, ὃ ἑωράκαμεν τοῖς ὀφθαλμοῖς ἡμῶν, ὃ ἐθεασάμεθα, καὶ αἱ χεῖρες ἡμῶν ἐψηλάφησαν περὶ τοῦ λόγου τῆς ζωῆς... ἀπαγγέλλομεν ὑμῖν.",
         "transliteration": "Ho ēn ap’ archēs, ho akēkoamen, ho heōrakamen tois ophthalmois hēmōn, ho etheasametha, kai hai cheires hēmōn epsēlaphēsan peri tou logou tēs zōēs... apangellomen hymin.",
         "translations": [
-          "O que era desde o princípio, o que ouvimos, o que vimos com os nossos olhos, o que contemplamos e as nossas mãos apalparam a respeito do Verbo da vida... isso vos anunciamos."
+          "O que era desde o princípio, o que ouvimos, o que vimos com os nossos olhos, o que contemplamos e as nossas mãos apalparam a respeito do Verbo da vida... isso vos anunciamos.",
+          "O que era desde o princípio, o que ouvimos, o que vimos com os nossos olhos, o que contemplamos e as nossas mãos apalparam a respeito da Palavra da vida... isso vos anunciamos."
         ],
         "type": "Frase",
         "syntax_type": "Período Solene com Séries de Orações Relativas nos Tempos Perfeito, Aoristo e Imperfeito (§ 17)",
@@ -55362,7 +55373,10 @@ window.GAMIDA_DEFAULT_DATA = {
         "translations": [
           "operar",
           "realizar",
-          "dar a capacidade para fazer"
+          "dar a capacidade para fazer",
+          "atuar",
+          "fazer",
+          "produzir"
         ],
         "type": "Verbo"
       },
@@ -55404,7 +55418,8 @@ window.GAMIDA_DEFAULT_DATA = {
           "testar",
           "examinar",
           "pôr à prova",
-          "tentar"
+          "tentar",
+          "provar"
         ],
         "type": "Verbo"
       },
@@ -55511,7 +55526,10 @@ window.GAMIDA_DEFAULT_DATA = {
         "translations": [
           "bem-aventurado",
           "abençoado",
-          "feliz"
+          "feliz",
+          "afortunado",
+          "bendito",
+          "privilegiado"
         ],
         "type": "Adjetivo"
       },
@@ -55520,7 +55538,8 @@ window.GAMIDA_DEFAULT_DATA = {
         "transliteration": "mesos",
         "translations": [
           "que está no meio",
-          "do meio"
+          "do meio",
+          "no meio"
         ],
         "type": "Adjetivo"
       },
@@ -56861,7 +56880,8 @@ window.GAMIDA_DEFAULT_DATA = {
           "entender",
           "compreender",
           "perceber",
-          "ter juízo"
+          "ter juízo",
+          "ser sensato"
         ],
         "type": "Verbo em -μι"
       },
@@ -56881,7 +56901,8 @@ window.GAMIDA_DEFAULT_DATA = {
           "mostrar",
           "demonstrar",
           "exibir",
-          "explicar"
+          "explicar",
+          "dar a conhecer"
         ],
         "type": "Verbo em -μι"
       },
