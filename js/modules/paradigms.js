@@ -49,6 +49,26 @@ function isBlankCell(cellText) {
 }
 
 /**
+ * Ficha ou espaço que também responde ao teclado: Tab chega nele, Enter e Espaço fazem o mesmo que o toque
+ * @param {HTMLElement} el
+ * @param {string} [label] descrição para o leitor de tela
+ */
+function makeKeyboardButton(el, label) {
+  if (!el || typeof el.setAttribute !== "function") return;
+  el.setAttribute("tabindex", "0");
+  el.setAttribute("role", "button");
+  if (label) el.setAttribute("aria-label", label);
+  el.onkeydown = (e) => {
+    if (e.target !== el || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    el.click();
+    // Mudar a ficha de lugar tira o foco dela
+    if (document.activeElement !== el) el.focus();
+  };
+}
+
+/**
  * Controla a visibilidade da aba de paradigmas na barra de navegação
  */
 /**
@@ -210,6 +230,7 @@ function renderTableView(paradigm, container) {
           dropZone.ondragleave = onDragLeave;
           dropZone.ondrop = onDropToZone;
           dropZone.onclick = onZoneClick;
+          makeKeyboardButton(dropZone, `Espaço: ${row[0]}, ${(paradigm.headers || [])[cellIdx] || `coluna ${cellIdx + 1}`}`);
         }
       }
       tr.appendChild(td);
@@ -235,7 +256,7 @@ function renderTableView(paradigm, container) {
     <button type="button" data-on-click="checkParadigmAnswers()" class="px-8 py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm rounded-xl transition shadow-lg shadow-brand-600/30">
       Verificar Estrutura ➔
     </button>
-    <div id="paradigm-feedback" class="hidden mt-4 text-sm font-bold"></div>
+    <div id="paradigm-feedback" role="status" class="hidden mt-4 text-sm font-bold"></div>
   `;
 
   const deck = document.getElementById("paradigm-deck");
@@ -257,6 +278,7 @@ function renderTableView(paradigm, container) {
       chip.ondragstart = onDragStart;
       chip.ondragend = onDragEnd;
       chip.onclick = onChipClick;
+      makeKeyboardButton(chip);
       deck.appendChild(chip);
     });
   }
@@ -370,8 +392,8 @@ function renderDiagramView(paradigm, container) {
     const coords = layoutMap[item.term] || { x: 50, y: 50 };
     zonesHtml += `
       <div class="group absolute flex flex-col items-center justify-center transform -translate-x-1/2 -translate-y-1/2 z-10" style="left: ${coords.x}%; top: ${coords.y}%;">
-        <span class="text-[10px] text-slate-300 font-bold mb-1 bg-slate-900/90 px-1.5 py-0.5 rounded shadow-sm whitespace-nowrap border border-slate-700/60 transition-transform group-hover:scale-105 pointer-events-none">${item.desc}</span>
-        <div class="drop-zone border-2 border-dashed border-slate-700 hover:border-brand-500 rounded-lg min-w-[56px] px-2 h-[34px] flex items-center justify-center transition-colors bg-slate-900/80 shadow-sm cursor-pointer" data-expected="${item.term}" data-answer="${item.term}">
+        <span class="text-[10px] text-slate-300 font-bold mb-1 bg-slate-900/90 px-1.5 py-0.5 rounded shadow-sm whitespace-nowrap border border-slate-700/60 transition-transform group-hover:scale-105 pointer-events-none">${escapeHTML(item.desc)}</span>
+        <div class="drop-zone border-2 border-dashed border-slate-700 hover:border-brand-500 rounded-lg min-w-[56px] px-2 h-[34px] flex items-center justify-center transition-colors bg-slate-900/80 shadow-sm cursor-pointer" data-expected="${escapeHTML(item.term)}" data-answer="${escapeHTML(item.term)}" data-place="${escapeHTML(item.desc)}">
         </div>
       </div>
     `;
@@ -386,6 +408,7 @@ function renderDiagramView(paradigm, container) {
     dz.ondragleave = onDragLeave;
     dz.ondrop = onDropToZone;
     dz.onclick = onZoneClick;
+    makeKeyboardButton(dz, `Espaço: ${dz.getAttribute("data-place")}`);
   });
 
   let btnContainer = document.getElementById("paradigm-action-container");
@@ -400,7 +423,7 @@ function renderDiagramView(paradigm, container) {
     <button type="button" data-on-click="checkParadigmAnswers()" class="px-8 py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm rounded-xl transition shadow-lg shadow-brand-600/30">
       Verificar grafo ➔
     </button>
-    <div id="paradigm-feedback" class="hidden mt-4 text-sm font-bold"></div>
+    <div id="paradigm-feedback" role="status" class="hidden mt-4 text-sm font-bold"></div>
   `;
 
   const deck = document.getElementById("paradigm-deck");
@@ -422,6 +445,7 @@ function renderDiagramView(paradigm, container) {
       chip.ondragstart = onDragStart;
       chip.ondragend = onDragEnd;
       chip.onclick = onChipClick;
+      makeKeyboardButton(chip);
       deck.appendChild(chip);
     });
   }
@@ -553,7 +577,7 @@ function getStaticDiagramHTML(paradigm) {
 
   let html = `
     <div class="w-full max-w-4xl mx-auto flex flex-col items-center my-6 p-6 bg-slate-900 border border-slate-800 rounded-3xl">
-      <h4 class="text-slate-300 font-bold text-sm ${uppercaseClass(paradigm.title)} tracking-widest mb-6">${paradigm.title}</h4>
+      <h4 class="text-slate-300 font-bold text-sm ${uppercaseClass(paradigm.title)} tracking-widest mb-6">${escapeHTML(paradigm.title)}</h4>
       <div class="relative w-full pb-[75%] md:pb-[60%] bg-slate-950 rounded-2xl shadow-inner border border-slate-800/80 overflow-hidden">
         <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -602,7 +626,7 @@ function getStaticDiagramHTML(paradigm) {
     const desc = descMap[term] || data.desc;
     html += `
        <div class="absolute flex flex-col items-center justify-center transform -translate-x-1/2 -translate-y-1/2" style="left: ${data.x}%; top: ${data.y}%;">
-          <span class="text-[10px] text-slate-400 font-bold mb-1 bg-slate-900/90 px-1.5 py-0.5 rounded shadow-sm whitespace-nowrap border border-slate-700/50">${desc}</span>
+          <span class="text-[10px] text-slate-400 font-bold mb-1 bg-slate-900/90 px-1.5 py-0.5 rounded shadow-sm whitespace-nowrap border border-slate-700/50">${escapeHTML(desc)}</span>
           <div class="${textClass} flex items-center justify-center min-w-[50px] px-3 h-[32px] rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-bold text-sm shadow-md">
                ${term}
           </div>

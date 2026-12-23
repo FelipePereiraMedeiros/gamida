@@ -70,4 +70,26 @@ module.exports = [
       await context.close();
     },
   },
+  {
+    name: "Tabelas: dá para montar e conferir só com o teclado",
+    fn: async (env) => {
+      const { page, context, errors } = await openApp(env, { storage: { gamida_lastChap_hebrew: "kelley_07" } });
+      await page.evaluate(() => switchTab("paradigms"));
+      await page.selectOption("#paradigm-select", "0");
+      const answers = await page.$$eval("#paradigm-board .drop-zone", (zones) => zones.map((z) => z.dataset.expected));
+      env.assert.ok(answers.length > 3);
+      for (let i = 0; i < answers.length; i++) {
+        await page.evaluate((text) => [...document.querySelectorAll("#paradigm-deck .drag-chip")].find((c) => c.textContent === text).focus(), answers[i]);
+        await page.keyboard.press("Enter");
+        await page.evaluate((n) => document.querySelectorAll("#paradigm-board .drop-zone")[n].focus(), i);
+        await page.keyboard.press(i % 2 ? "Enter" : " ");
+      }
+      await page.focus("#paradigm-action-container button");
+      await page.keyboard.press("Enter");
+      env.assert.match(await page.textContent("#paradigm-feedback"), /Perfeito/);
+      env.assert.match(await page.getAttribute("#paradigm-board .drop-zone", "aria-label"), /^Espaço: Singular, Masculino$/);
+      env.assert.deepStrictEqual(errors, []);
+      await context.close();
+    },
+  },
 ];

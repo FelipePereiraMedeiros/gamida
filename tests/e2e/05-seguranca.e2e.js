@@ -76,7 +76,15 @@ module.exports = [
             return v;
           };
           const base = AppState.chapters.find((c) => (c.sentences || []).length >= 2 && (c.items || []).length >= 6);
-          const ch = poison(JSON.parse(JSON.stringify(base)), "");
+          const copy = JSON.parse(JSON.stringify(base));
+          // Uma tabela e um grafo: o de preposições só existe numa lição do grego
+          copy.paradigms = [
+            { type: "table", title: "Tabela", headers: ["Caso", "Forma"], rows: [["Nominativo", "ος"]] },
+            { title: "Grafo", concept: "Preposições", elements: [{ term: "ἐν", spatial_relation: "dentro" }] },
+          ];
+          const ch = poison(copy, "");
+          ch.paradigms[1].type = "diagram";
+          ch.paradigms[0].type = "table";
           ch.id = "capitulo_veneno";
           ch._custom = true;
           return JSON.stringify(ch);
@@ -118,6 +126,10 @@ module.exports = [
         await check("dicionário");
         await page.evaluate(() => switchTab("paradigms"));
         await check("tabelas");
+        for (const [index, kind] of [["0", "tabela"], ["1", "grafo"]]) {
+          await page.selectOption("#paradigm-select", index);
+          await check(`exercício: ${kind}`);
+        }
         await page.evaluate(() => { switchTab("assessment"); openSimuladoConfig(); startSimulado(); });
         await check("simulado");
         await page.evaluate(() => { resetToDashboard(); openMasteryPath(); });
