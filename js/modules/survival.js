@@ -242,6 +242,8 @@ function submitSurvivalAnswer() {
   const flash = document.getElementById("survival-flash");
 
   if (evalResult.status === "correct" || evalResult.status === "typo") {
+    // Acerto digitado conta para o domínio, como na prática e nos outros jogos
+    if (typeof window !== "undefined" && typeof window.recordMasteryHit === "function") window.recordMasteryHit(survCurrent);
     survStreak++;
     if (survStreak > survMaxStreak) {
       survMaxStreak = survStreak;

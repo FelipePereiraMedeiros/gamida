@@ -80,4 +80,27 @@ module.exports = [
       await context.close();
     },
   },
+  {
+    name: "Todos os modos alimentam a mesma conta: Morte Súbita soma domínio, Caminho do domínio manda o erro para a lista",
+    fn: async (env) => {
+      const { page, context, errors } = await openApp(env, { storage: { gamida_lastChap_hebrew: "kelley_03" } });
+      await page.evaluate(() => { switchTab("play"); startSurvival(); });
+      const term = await page.evaluate(() => getTerm(SurvivalModule.getSurvCurrent()));
+      await page.fill("#survival-input", await page.evaluate(() => SurvivalModule.getSurvCurrent().translations[0]));
+      await page.press("#survival-input", "Enter");
+      env.assert.strictEqual(await page.evaluate((t) => AppState.mastery[SRSModule.getSRSKey(t)], term), 1);
+
+      await page.evaluate(() => { switchTab("review"); openMasteryPath(); startMasteryPathChapter("kelley_03"); });
+      const missed = await page.evaluate(() => getTerm(MasteryPathModule.getSession().queue[0]));
+      await page.fill("#path-input", "resposta errada");
+      await page.press("#path-input", "Enter");
+      env.assert.deepStrictEqual(await page.evaluate(() => getErrorCards().map((c) => getTerm(c))), [missed]);
+
+      // O aviso explica o jeito que de fato limpa a lista
+      const hint = await page.evaluate(() => document.getElementById("review-due-card").textContent);
+      env.assert.ok(/^1 palavra errada/.test(hint) && /Remover/.test(hint) && !/Lembrei/.test(hint), hint);
+      env.assert.deepStrictEqual(errors, []);
+      await context.close();
+    },
+  },
 ];

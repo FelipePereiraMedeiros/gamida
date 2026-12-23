@@ -586,6 +586,9 @@ function updateMasteryStats() {
   });
 }
 
+// Acertar não tira da lista de erros (regra do srs.js): só o "Remover" da prática
+const HOW_TO_CLEAR = "Para tirar uma palavra da lista, use “Remover” em Estudar, modo Erros.";
+
 function updateReviewDueBadge() {
   if (typeof document === "undefined") return;
   updateMasteryStats();
@@ -599,10 +602,10 @@ function updateReviewDueBadge() {
     badge.textContent = errors > 99 ? "99+" : String(errors);
     badge.classList.toggle("hidden", errors === 0);
     badge.setAttribute("aria-label", label);
-    badge.title = `${label}. Abra Avaliar e use a Revisão de Erros para limpar.`;
+    badge.title = `${label}. ${HOW_TO_CLEAR}`;
   }
   if (cardStat) {
-    cardStat.textContent = `${label}. Marque “Lembrei” ou “Fácil” para limpar o aviso.`;
+    cardStat.textContent = `${label}. ${HOW_TO_CLEAR}`;
     cardStat.classList.toggle("hidden", errors === 0);
   }
   const due = typeof window !== "undefined" && typeof window.getDueCards === "function" ? window.getDueCards().length : 0;

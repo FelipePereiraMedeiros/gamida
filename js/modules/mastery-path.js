@@ -346,6 +346,10 @@ function submitMasteryPathAnswer(e) {
   const item = session.queue[session.index];
   const result = answerSession(session, userAnswer);
   if (!result) return;
+  // Erro em qualquer modo manda a palavra para a lista de erros
+  if (result.status === "incorrect" && typeof window !== "undefined" && typeof window.recordSRSError === "function") {
+    window.recordSRSError(getTerm(item));
+  }
 
   if (input) input.disabled = true;
   const submitBtn = el("path-btn-submit");
