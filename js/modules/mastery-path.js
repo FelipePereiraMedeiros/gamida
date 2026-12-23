@@ -18,6 +18,7 @@ const AppState = (typeof window !== "undefined" && window.AppState) || _stateMod
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
+const glossText = (typeof window !== "undefined" && window.glossText) || _evalModule.glossText;
 const isAlphabetChapter = (typeof window !== "undefined" && window.isAlphabetChapter) || _stateModule.isAlphabetChapter;
 
 /* ================= LÓGICA (sem DOM) ================= */
@@ -360,7 +361,7 @@ function submitMasteryPathAnswer(e) {
   const titleEl = el("path-feedback-title");
   const detail = el("path-feedback-detail");
   const nextBtn = el("path-btn-next");
-  const accepted = (item.translations || []).join('" / "');
+  const accepted = glossText(item.translations, '" / "');
   const isLast = session.index === session.queue.length - 1;
 
   if (banner) banner.className = `path-feedback is-${result.status}`;

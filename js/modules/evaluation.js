@@ -78,6 +78,11 @@ function getDisplayTranslations(acceptedList) {
   return shown.length > 0 ? shown : list;
 }
 
+/** Traduções num texto só, para a tela: "irmão", e não "irmao / irmão" */
+function glossText(translations, separator = " / ") {
+  return getDisplayTranslations(translations).join(separator);
+}
+
 /** Pronomes-sujeito que o português dispensa ("ele guardou" = "guardou") */
 const SUBJECT_PRONOUN_RE = /^(ele|ela|eles|elas|eu|tu|nos|vos) (?=\S)/;
 /** Preposições de regência que fecham uma glosa ("fora de", "estar prestes a") */
@@ -415,9 +420,10 @@ if (typeof window !== "undefined") {
   window.evaluateAnswer = evaluateAnswer;
   window.isUntranslatableParticle = isUntranslatableParticle;
   window.compareSentenceWords = compareSentenceWords;
-  window.EvaluationModule = { escapeHTML, normalizeText, getEditDistance, isUntranslatableParticle, compareSentenceWords, getDisplayTranslations, evaluateAnswer };
+  window.glossText = glossText;
+  window.EvaluationModule = { escapeHTML, normalizeText, getEditDistance, isUntranslatableParticle, compareSentenceWords, getDisplayTranslations, glossText, evaluateAnswer };
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { escapeHTML, normalizeText, getEditDistance, isUntranslatableParticle, compareSentenceWords, getDisplayTranslations, evaluateAnswer };
+  module.exports = { escapeHTML, normalizeText, getEditDistance, isUntranslatableParticle, compareSentenceWords, getDisplayTranslations, glossText, evaluateAnswer };
 }
 })();

@@ -24,6 +24,7 @@ const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _
 const buildChoiceOptions = (typeof window !== "undefined" && window.buildChoiceOptions) || _stateModule.buildChoiceOptions;
 const preferredGloss = (typeof window !== "undefined" && window.preferredGloss) || _stateModule.preferredGloss;
 const normalizeText = (typeof window !== "undefined" && window.normalizeText) || _evalModule.normalizeText;
+const glossText = (typeof window !== "undefined" && window.glossText) || _evalModule.glossText;
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
 const compareSentenceWords = (typeof window !== "undefined" && window.compareSentenceWords) || _evalModule.compareSentenceWords;
 
@@ -1377,7 +1378,7 @@ function askMob() {
   const typed = first && typedNow();
   cmd.innerHTML = `<div class="sc-prompt">${first
     ? `<div class="sc-q">Ataque: o que significa?</div><div class="sc-prompt__term ${termClass()}">${esc(B.mon.term)}</div>`
-    : `<div class="sc-q">Golpe final: qual é a palavra para</div><div class="sc-prompt__pt">${esc(word.item.translations.join(" / "))}</div>`}</div>
+    : `<div class="sc-q">Golpe final: qual é a palavra para</div><div class="sc-prompt__pt">${esc(glossText(word.item.translations))}</div>`}</div>
     <div class="sc-timer" id="sc-timer" title="Responda antes da barra acabar: golpe crítico. Se ela acabar, a criatura ataca"><i></i></div>
     ${typed ? typedForm("Digite a tradução…") : optionButtons(B.opts.map((o) => o.text), { asTerm: !first, translits: B.opts.map((o) => o.transliteration) })}`;
   if (typed) bindTyped(answerMobTyped);
@@ -1421,7 +1422,7 @@ function fleeMob() {
   save();
   sfx("wall");
   if (B.full && !B.rematch) B.escaped.push(mon.word);
-  log(`A criatura veloz fugiu com a palavra: ${orig(mon.term)} = ${esc(mon.word.item.translations.join(" / "))}. ${B.full && !B.rematch ? "Ela volta no fim da caçada." : "Ela foi para a Masmorra."}`, "bad");
+  log(`A criatura veloz fugiu com a palavra: ${orig(mon.term)} = ${esc(glossText(mon.word.item.translations))}. ${B.full && !B.rematch ? "Ela volta no fim da caçada." : "Ela foi para a Masmorra."}`, "bad");
   setTimeout(() => {
     if (!B) return;
     B.mi++;
@@ -1441,7 +1442,7 @@ function answerMob(k) {
     buttons[k].classList.add("is-bad");
     buttons[k].disabled = true;
     revealTranslits();
-    const wrongGloss = esc((option.translations || []).join(" / "));
+    const wrongGloss = esc(glossText(option.translations));
     mobMiss(B.dir === "forward"
       ? `Errou! “${esc(option.text)}” é ${orig(option.term)}. A criatura contra-ataca.`
       : `Errou! ${orig(option.term)} é “${wrongGloss}”. A criatura contra-ataca.`);
@@ -1458,7 +1459,7 @@ function answerMobTyped(value, input) {
   }
   // Depois do erro a resposta aparece: digitá-la é o que fixa
   input.value = "";
-  mobMiss(`Errou! Não é “${esc(value)}”. ${orig(term)} = ${esc(word.item.translations.join(" / "))}. Digite para continuar.`);
+  mobMiss(`Errou! Não é “${esc(value)}”. ${orig(term)} = ${esc(glossText(word.item.translations))}. Digite para continuar.`);
 }
 
 function mobHit() {
@@ -1473,7 +1474,7 @@ function mobHit() {
   heroStrike(crit ? 24 : 12, crit);
   sfx("hit", crit ? 4 : 1);
   updateBars();
-  log(`${crit ? "Golpe crítico!" : "Acertou!"} ${orig(term)} = ${esc(word.item.translations.join(" / "))}`, "ok");
+  log(`${crit ? "Golpe crítico!" : "Acertou!"} ${orig(term)} = ${esc(glossText(word.item.translations))}`, "ok");
   setTimeout(() => {
     if (!B || !B.mon) return;
     if (B.mon.hp <= 0) killMob(crit);
@@ -1546,7 +1547,7 @@ function killMob(crit) {
     }
     save();
   }
-  log(`Criatura vencida: ${orig(B.mon.term)} = ${esc(B.mon.word.item.translations.join(" / "))} · +${xp} XP.${drop}${fullNote}`, "ok");
+  log(`Criatura vencida: ${orig(B.mon.term)} = ${esc(glossText(B.mon.word.item.translations))} · +${xp} XP.${drop}${fullNote}`, "ok");
   setTimeout(() => {
     if (!B) return;
     B.mi++;
@@ -2042,7 +2043,7 @@ function rushTurn() {
   const item = B.rush[B.ri];
   B.opts = buildChoiceOptions(item, AppState.chapters, { direction: "reverse" });
   cmd.innerHTML = `<div class="sc-prompt"><div class="sc-q">Rajada do guardião: qual é a palavra para</div>
-    <div class="sc-prompt__pt">${esc(item.translations.join(" / "))}</div></div>${TIMER_BAR}${optionButtons(B.opts.map((o) => o.text), { asTerm: true })}`;
+    <div class="sc-prompt__pt">${esc(glossText(item.translations))}</div></div>${TIMER_BAR}${optionButtons(B.opts.map((o) => o.text), { asTerm: true })}`;
   startTimer(bossWindow(false), { crit: false });
   bindOptions((k) => {
     if (!B || B.lock || !B.opts[k]) return;
@@ -2058,7 +2059,7 @@ function rushTurn() {
       heroStrike(15, false);
       sfx("hit", 2);
       updateBars();
-      log(`Certo: ${orig(term)} = ${esc(item.translations.join(" / "))}`, "ok");
+      log(`Certo: ${orig(term)} = ${esc(glossText(item.translations))}`, "ok");
       setTimeout(() => {
         if (!B) return;
         B.ri++;
@@ -2070,7 +2071,7 @@ function rushTurn() {
       buttons[k].disabled = true;
       recordAnswer(term, false);
       stat(term, false);
-      log(`${esc(B.meta.boss)} revida! ${orig(B.opts[k].term)} é “${esc((B.opts[k].translations || []).join(" / "))}”.`, "bad");
+      log(`${esc(B.meta.boss)} revida! ${orig(B.opts[k].term)} é “${esc(glossText(B.opts[k].translations))}”.`, "bad");
       hurt(bossDamage(B.index, B.total, B.meta));
     }
   });

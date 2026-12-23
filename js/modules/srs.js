@@ -11,6 +11,8 @@ const AppState = (typeof window !== "undefined" && window.AppState) || _stateMod
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 
+const glossText = (typeof window !== "undefined" && window.glossText) || require("./evaluation.js").glossText;
+
 let ankiQueue = [];
 let ankiCurrentCard = null;
 let ankiStats = { hard: 0, good: 0, easy: 0 };
@@ -459,7 +461,7 @@ function renderAnkiCard() {
   }
   const translation = document.getElementById("anki-translation");
   if (translation) {
-    translation.textContent = ankiCurrentCard.translations.join(" / ");
+    translation.textContent = glossText(ankiCurrentCard.translations);
   }
 
   const cardKey = getSRSKey(ankiCurrentCard);

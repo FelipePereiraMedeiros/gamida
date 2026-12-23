@@ -29,6 +29,10 @@ const escapeHTML =
   _stateModule.escapeHTML ||
   ((s) => String(s ?? ""));
 
+const glossText =
+  (typeof window !== "undefined" && window.glossText) ||
+  ((list) => (list || []).join(" / "));
+
 /* ================= MOBILE MENU RETRACT / REVEAL ================= */
 let isMobileMenuExpanded = false;
 
@@ -1048,7 +1052,7 @@ function toggleItemFavorite(item) {
           const normFn = normalizeSearch;
           const translitText = item.transliteration || "-";
           const typeText = item.type || "Geral";
-          let translationsText = Array.isArray(item.translations) ? item.translations.join(" / ") : item.translations || "";
+          let translationsText = Array.isArray(item.translations) ? glossText(item.translations) : item.translations || "";
           r.setAttribute("data-search", normFn(`${targetTerm} ${translitText} ${translationsText} ${typeText} ${Array.isArray(item.tokens) ? "" : item.notes || ""} ${item.favorite ? "favorito favorita estrela star" : ""}`));
         }
       });
@@ -1156,7 +1160,7 @@ function renderVocabTable() {
         ? window.AssimilationModule.getSecondAoristStem(item.type)
         : null;
       let translationsText = Array.isArray(item.translations)
-        ? item.translations.join(" / ")
+        ? glossText(item.translations)
         : item.translations || "Tradução ausente";
 
       // Cache de busca no atributo data-search para evitar layout thrashing ao digitar

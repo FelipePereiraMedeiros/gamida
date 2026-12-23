@@ -226,6 +226,20 @@ suite.test('No aplicativo, o vocabulário aberto decide o que é outra palavra; 
   }
 });
 
+suite.test('As telas mostram "irmão", nunca "irmao / irmão"', () => {
+  const { glossText } = require('../js/modules/evaluation.js');
+  assert.equal(glossText(['irmao', 'irmão']), 'irmão');
+  assert.equal(glossText(['falar', 'dizer'], ', '), 'falar, dizer');
+  assert.equal(glossText(undefined), '');
+  // Nenhuma tela junta a lista crua (a prova usa o gabarito que já vem tratado da correção)
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.join(__dirname, '..', 'js');
+  const files = ['modules', 'screens'].flatMap((dir) => fs.readdirSync(path.join(root, dir)).map((f) => path.join(root, dir, f)));
+  const raw = files.flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => /translations(?: \|\| \[\]\))?\.join\(/.test(l) && !/evalResult\.expected/.test(l)).map((l) => `${path.basename(f)}: ${l.trim().slice(0, 80)}`));
+  assert.deepEqual(raw, []);
+});
+
 module.exports = suite;
 if (require.main === module) {
   suite.run();

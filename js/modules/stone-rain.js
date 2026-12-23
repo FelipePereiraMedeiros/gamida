@@ -18,6 +18,8 @@ const preferredGloss = (typeof window !== "undefined" && window.preferredGloss) 
 const _evalModule = (typeof require !== "undefined") ? require("./evaluation.js") : {};
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
 
+const glossText = (typeof window !== "undefined" && window.glossText) || _evalModule.glossText;
+
 const LIVES = 5;
 const WALL_HEIGHT = 46;
 // Acertos seguidos para o multiplicador subir, e teto do multiplicador
@@ -532,7 +534,7 @@ function announceTarget(stone) {
     return;
   }
   node.textContent = prefs.reverse
-    ? `Pedra: ${stone.word.item.translations.join(" / ")}. Qual é a palavra?`
+    ? `Pedra: ${glossText(stone.word.item.translations)}. Qual é a palavra?`
     : `Pedra: ${stone.word.term}. O que significa?`;
 }
 
@@ -609,7 +611,7 @@ function typedFeedback(word, ok) {
   const term = document.createElement("span");
   term.className = isHebrew() ? "hebrew-text" : "greek-text";
   term.textContent = word.head;
-  node.append(term, ` = ${word.item.translations.join(" / ")}`);
+  node.append(term, ` = ${glossText(word.item.translations)}`);
 }
 
 function submitTyped() {
@@ -908,7 +910,7 @@ function gameOver() {
       term.className = `sr-missed__term ${isHebrew() ? "hebrew-text" : "greek-text"}`;
       term.textContent = word.term;
       const meaning = document.createElement("td");
-      meaning.textContent = word.item.translations.join(" / ");
+      meaning.textContent = glossText(word.item.translations);
       const lesson = document.createElement("td");
       lesson.className = "sr-missed__lesson";
       lesson.textContent = word.chapterLabel;

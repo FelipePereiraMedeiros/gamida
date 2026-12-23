@@ -420,7 +420,7 @@ function showRoundSummary() {
     term.textContent = getTerm(item);
     const meaning = document.createElement("span");
     meaning.className = "round-summary__meaning";
-    meaning.textContent = (item.translations || []).join(", ");
+    meaning.textContent = glossText(item.translations, ", ");
     li.append(term, meaning);
     list.appendChild(li);
   });
@@ -604,7 +604,7 @@ function renderCurrentQuestion() {
   if (DOM.hebPrompt) {
     // Na escolha inversa a pergunta é a tradução e as alternativas são os termos originais
     const promptText = showsGloss
-      ? AppState.currentQuestion.translations.join(" / ")
+      ? glossText(AppState.currentQuestion.translations)
       : getTerm(AppState.currentQuestion);
     DOM.hebPrompt.textContent = promptText;
     DOM.hebPrompt.classList.toggle("is-gloss", showsGloss);
@@ -1015,7 +1015,7 @@ function checkPracticeAnswer(userAnswer, pickedOption) {
     detail.textContent = `Traduções aceitas: "${evalResult.expected}" (Você respondeu: "${userAnswer || "em branco"}")`;
     if (pickedOption) {
       // Dizer o que a alternativa escolhida significa ensina mais do que só apontar a certa
-      const pickedGloss = (pickedOption.translations || []).join('" / "');
+      const pickedGloss = glossText(pickedOption.translations, '" / "');
       detail.textContent = isReverse
         ? `A resposta é ${questionTerm}. Você escolheu ${pickedOption.term}, que significa "${pickedGloss}".`
         : `Traduções aceitas: "${allTranslations}". Você escolheu "${userAnswer}", que traduz ${pickedOption.term}.`;

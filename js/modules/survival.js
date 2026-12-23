@@ -14,6 +14,7 @@ const AppState = (typeof window !== "undefined" && window.AppState) || _stateMod
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
+const glossText = (typeof window !== "undefined" && window.glossText) || _evalModule.glossText;
 const recordSRSError = (typeof window !== "undefined" && window.recordSRSError) || _srsModule.recordSRSError;
 const isAlphabetChapter = (typeof window !== "undefined" && window.isAlphabetChapter) || _stateModule.isAlphabetChapter;
 
@@ -284,7 +285,7 @@ function submitSurvivalAnswer() {
     const lastHeb = document.getElementById("surv-last-heb");
     if (lastHeb) lastHeb.textContent = getTerm(survCurrent);
     const lastCor = document.getElementById("surv-last-cor");
-    if (lastCor) lastCor.textContent = survCurrent.translations.join(" / ");
+    if (lastCor) lastCor.textContent = glossText(survCurrent.translations);
     safeToggle("surv-correction-box", true);
 
     if (flash) {
