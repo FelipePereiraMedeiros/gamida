@@ -10,6 +10,8 @@ const _stateModule = (typeof require !== "undefined") ? require("./state.js") : 
 const AppState = (typeof window !== "undefined" && window.AppState) || _stateModule.AppState;
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
+const canonicalTerm = (typeof window !== "undefined" && window.canonicalTerm) || _stateModule.canonicalTerm;
+const unifyTermKeys = (typeof window !== "undefined" && window.unifyTermKeys) || _stateModule.unifyTermKeys;
 
 const glossText = (typeof window !== "undefined" && window.glossText) || require("./evaluation.js").glossText;
 
@@ -23,6 +25,38 @@ let ankiMode = "normal";
 const MASTERY_GOAL = 3;
 
 /**
+ * Junta dois registros da mesma palavra, gravados sob grafias diferentes.
+ * O erro pendente prevalece; sem erro, vale o intervalo mais longo. A revisão fica na data mais próxima.
+ */
+function mergeRecords(a, b) {
+  if (!a || typeof a !== "object") return b;
+  if (!b || typeof b !== "object") return a;
+  const pending = a.pendingError ? a : b.pendingError ? b : null;
+  const base = pending || ((b.interval || 0) > (a.interval || 0) ? b : a);
+  return {
+    ...base,
+    fails: (a.fails || 0) + (b.fails || 0),
+    nextReview: Math.min(a.nextReview || 0, b.nextReview || 0),
+  };
+}
+
+/**
+ * Leva um progresso gravado (aparelho, perfil ou backup) para as chaves atuais
+ * @param {Object} srs
+ * @param {Object} mastery
+ * @returns {{ srs: Object, mastery: Object }}
+ */
+function migrateRetention(srs, mastery) {
+  const records = unifyTermKeys(srs, mergeRecords);
+  const hits = unifyTermKeys(mastery, (a, b) => Math.max(Number(a) || 0, Number(b) || 0)).map;
+  // Palavra que estava dominada numa grafia e com erro na outra não segue dominada
+  records.merged.forEach((key) => {
+    if (records.map[key] && records.map[key].pendingError) delete hits[key];
+  });
+  return { srs: records.map, mastery: hits };
+}
+
+/**
  * Carrega os registros de SRS e pontuação máxima do localStorage
  */
 function loadSRS() {
@@ -31,13 +65,7 @@ function loadSRS() {
   if (stored) {
     try {
       const parsed = JSON.parse(stored);
-      AppState.srs = {};
-      if (parsed && typeof parsed === "object") {
-        for (const [k, v] of Object.entries(parsed)) {
-          const normKey = (k || "").trim().normalize("NFC");
-          AppState.srs[normKey] = v;
-        }
-      }
+      AppState.srs = parsed && typeof parsed === "object" ? parsed : {};
     } catch (e) {
       AppState.srs = {};
     }
@@ -52,6 +80,9 @@ function loadSRS() {
   } catch (e) {
     AppState.mastery = {};
   }
+  const migrated = migrateRetention(AppState.srs, AppState.mastery);
+  AppState.srs = migrated.srs;
+  AppState.mastery = migrated.mastery;
 
   const high = localStorage.getItem(`gamida_${AppState.language}_survival_high`);
   const parsedHigh = high ? parseInt(high, 10) : 0;
@@ -92,14 +123,14 @@ function saveMastery() {
 }
 
 /**
- * Retorna a chave estável normalizada (Unicode NFC) para indexação no SRS
+ * Retorna a chave estável do termo (NFC e apóstrofo único, ver canonicalTerm) para indexação no SRS
  * @param {string|Object} termOrItem
  * @returns {string}
  */
 function getSRSKey(termOrItem) {
   if (!termOrItem) return "";
   const raw = typeof termOrItem === "string" ? termOrItem : getTerm(termOrItem);
-  return (raw || "").trim().normalize("NFC");
+  return canonicalTerm(raw);
 }
 
 /**
@@ -600,6 +631,7 @@ if (typeof window !== "undefined") {
   window.openCurrentAnkiSentenceAnalysis = openCurrentAnkiSentenceAnalysis;
   window.SRSModule = {
     getSRSKey,
+    migrateRetention,
     loadSRS,
     saveSRS,
     recordSRSError,
@@ -627,6 +659,7 @@ if (typeof window !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     getSRSKey,
+    migrateRetention,
     loadSRS,
     saveSRS,
     recordSRSError,

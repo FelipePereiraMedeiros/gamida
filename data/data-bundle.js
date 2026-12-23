@@ -2,7 +2,7 @@
 /**
  * Gamida Data Bundle - Offline & Standalone Fallback
  * Gerado automaticamente via scripts/build-bundle.js
- * Data: 2026-12-10T12:20:10.148Z
+ * Data: 2026-12-23T22:49:15.022Z
  */
 window.GAMIDA_DEFAULT_DATA = {
   hebrew: [
@@ -26995,7 +26995,6 @@ window.GAMIDA_DEFAULT_DATA = {
         "transliteration": "t",
         "translations": [
           "tau",
-          "tau",
           "taf",
           "letra tau"
         ],
@@ -29914,7 +29913,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Substantivo"
       },
       {
-        "term": "δέ (δ')",
+        "term": "δέ (δ᾽)",
         "transliteration": "de",
         "translations": [
           "mas",
@@ -29954,7 +29953,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Preposição"
       },
       {
-        "term": "ἀπό (ἀπ᾽, ἀφ᾿)",
+        "term": "ἀπό (ἀπ᾽, ἀφ᾽)",
         "transliteration": "apo",
         "translations": [
           "de",
@@ -29965,7 +29964,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Preposição"
       },
       {
-        "term": "διά (δι')",
+        "term": "διά (δι᾽)",
         "transliteration": "dia",
         "translations": [
           "por",
@@ -29977,7 +29976,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Preposição"
       },
       {
-        "term": "ἐπί (ἐπ᾽, ἐφ᾿)",
+        "term": "ἐπί (ἐπ᾽, ἐφ᾽)",
         "transliteration": "epi",
         "translations": [
           "sobre",
@@ -29991,7 +29990,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Preposição"
       },
       {
-        "term": "κατά (κατ', καθ')",
+        "term": "κατά (κατ᾽, καθ᾽)",
         "transliteration": "kata",
         "translations": [
           "sobre",
@@ -30004,7 +30003,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Preposição"
       },
       {
-        "term": "παρά (παρ')",
+        "term": "παρά (παρ᾽)",
         "transliteration": "para",
         "translations": [
           "de",
@@ -31477,7 +31476,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Conjunção"
       },
       {
-        "term": "μετά (μετ΄, μεθ')",
+        "term": "μετά (μετ᾽, μεθ᾽)",
         "transliteration": "meta",
         "translations": [
           "com",
@@ -31998,7 +31997,7 @@ window.GAMIDA_DEFAULT_DATA = {
       {
         "id": "sent_05_05",
         "favorite": false,
-        "term": "Καὶ λέγει αὐτῷ, Ἀμὴν ἀμὴν λέγω ὑμῖν, ἀπ᾿ ἄρτι ὄψεσθε τὸν οὐρανὸν ἀνεῳγότα, καὶ τοὺς ἀγγέλους τοῦ Θεοῦ ἀναβαίνοντας καὶ καταβαίνοντας ἐπὶ τὸν υἱὸν τοῦ ἀνθρώπου.",
+        "term": "Καὶ λέγει αὐτῷ, Ἀμὴν ἀμὴν λέγω ὑμῖν, ἀπ᾽ ἄρτι ὄψεσθε τὸν οὐρανὸν ἀνεῳγότα, καὶ τοὺς ἀγγέλους τοῦ Θεοῦ ἀναβαίνοντας καὶ καταβαίνοντας ἐπὶ τὸν υἱὸν τοῦ ἀνθρώπου.",
         "transliteration": "Kai legei autō, Amēn amēn legō hymin, ap’ arti opsesthe ton ouranon aneōgota, kai tous angelous tou Theou anabainontas kai katabainontas epi ton huion tou anthrōpou.",
         "translations": [
           "E lhe diz: Em verdade, em verdade digo a vocês: de agora em diante verão o céu aberto, e os anjos de Deus subindo e descendo sobre o Filho do Homem.",
@@ -32073,7 +32072,7 @@ window.GAMIDA_DEFAULT_DATA = {
           },
           {
             "index": 8,
-            "text": "ἀπ᾿",
+            "text": "ἀπ᾽",
             "transliteration": "Ap’",
             "lemma": "ἀπό",
             "composite": false,
@@ -32088,7 +32087,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "ἄρτι",
             "composite": false,
             "word_class": "Advérbio de tempo",
-            "syntax_role": "Termo regido por ἀπ᾿ ('agora' -> ἀπ᾿ ἄρτι = 'de agora em diante')."
+            "syntax_role": "Termo regido por ἀπ᾽ ('agora' -> ἀπ᾽ ἄρτι = 'de agora em diante')."
           },
           {
             "index": 10,
@@ -37214,7 +37213,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "notes": "c/ gen.: em lugar de, em vez de; em troca de; por; como prefixo: em oposição a, contra"
       },
       {
-        "term": "ἀπό (ἀπ᾽, ἀφ᾿)",
+        "term": "ἀπό (ἀπ᾽, ἀφ᾽)",
         "transliteration": "apo",
         "translations": [
           "de",
@@ -37225,7 +37224,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "notes": "c/ gen. abl.: de; desde; da parte de"
       },
       {
-        "term": "διά (δι')",
+        "term": "διά (δι᾽)",
         "transliteration": "dia",
         "translations": [
           "por",
@@ -37297,7 +37296,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "notes": "c/ gen., dat. loc., ac.: sobre, em, em cima de; acima; no tempo de, durante; para"
       },
       {
-        "term": "κατά (κατ', καθ΄)",
+        "term": "κατά (κατ᾽, καθ᾽)",
         "transliteration": "kata",
         "translations": [
           "sobre",
@@ -37311,7 +37310,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "notes": "c/ gen.: sobre; por; c/ gen. abl.: para baixo; contra; por; c/ ac.: segundo, conforme; por"
       },
       {
-        "term": "μετά (μετ΄, μεθ')",
+        "term": "μετά (μετ᾽, μεθ᾽)",
         "transliteration": "meta",
         "translations": [
           "com",
@@ -37324,7 +37323,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "notes": "c/ gen.: com, junto a; entre; c/ ac.: depois de, após; μετὰ τό + inf. ≈ depois de"
       },
       {
-        "term": "παρά (παρ΄)",
+        "term": "παρά (παρ᾽)",
         "transliteration": "para",
         "translations": [
           "de",
@@ -60640,7 +60639,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "type": "Advérbio"
       },
       {
-        "term": "μηδέ (μηδ’)",
+        "term": "μηδέ (μηδ᾽)",
         "transliteration": "mēde",
         "translations": [
           "nem",

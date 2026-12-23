@@ -284,12 +284,15 @@ function saveChapterFromJSON() {
         const langCurrent = AppState.language === "greek" ? "Grego" : "Hebraico";
         throw new Error(`Este backup pertence ao idioma '${langTarget}', mas o sistema está atualmente em '${langCurrent}'. Alterne o idioma antes de importar.`);
       }
+      // Backup de versão antiga pode trazer a mesma palavra com outro apóstrofo na chave
+      const srsModule = typeof window !== "undefined" ? window.SRSModule : null;
+      const retention = srsModule ? srsModule.migrateRetention(parsed.srs, parsed.mastery) : parsed;
       if (parsed.srs && typeof parsed.srs === "object") {
-        AppState.srs = { ...AppState.srs, ...parsed.srs };
+        AppState.srs = { ...AppState.srs, ...retention.srs };
         saveSRS();
       }
       if (parsed.mastery && typeof parsed.mastery === "object") {
-        AppState.mastery = { ...AppState.mastery, ...parsed.mastery };
+        AppState.mastery = { ...AppState.mastery, ...retention.mastery };
         if (typeof localStorage !== "undefined") {
           try {
             localStorage.setItem(`gamida_${AppState.language}_mastery`, JSON.stringify(AppState.mastery));

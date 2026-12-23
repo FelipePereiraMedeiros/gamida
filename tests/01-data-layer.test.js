@@ -227,6 +227,33 @@ suite.test('Favoritas passam para o capítulo padrão atualizado', () => {
   assert.isTrue(chap.sentences[0].favorite === true && !chap.sentences[1].favorite);
 });
 
+suite.test('Troca de apóstrofo no padrão não perde a favorita nem repete a palavra', () => {
+  const loader = require('../js/data-loader.js');
+  const old = { term: "διά (δι')", translations: ['minha tradução'], favorite: true };
+  const current = { term: 'διά (δι\u1FBD)', translations: ['por'] };
+  const carried = loader.carryFavorites({ items: [{ ...current }] }, { items: [{ ...old }] });
+  assert.isTrue(carried.items[0].favorite === true, 'a favorita se perdeu');
+  const { items } = loader.syncItemClassification({ items: [{ ...old }] }, { items: [{ ...current }] });
+  assert.equal(items.length, 1, 'a palavra apareceu duas vezes no capítulo editado');
+  assert.equal(items[0].term, current.term);
+  assert.deepEqual(items[0].translations, ['minha tradução']);
+});
+
+suite.test('Termos do grego usam um apóstrofo só e o progresso os encontra', () => {
+  const { canonicalTerm } = require('../js/modules/state.js');
+  greekData.forEach((chap) => {
+    [...(chap.items || []), ...(chap.sentences || [])].forEach((item) => {
+      assert.equal(item.term, canonicalTerm(item.term), `${chap.id}: ${item.term}`);
+    });
+  });
+});
+
+suite.test('Nenhuma palavra repete a mesma tradução', () => {
+  greekData.forEach((chap) => (chap.items || []).forEach((item) => {
+    assert.equal(new Set(item.translations).size, item.translations.length, `${chap.id}: ${item.term}`);
+  }));
+});
+
 suite.test('Favoritar uma palavra não congela o capítulo na versão antiga', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'modules', 'ui.js'), 'utf8');
   const fn = src.slice(src.indexOf('function toggleItemFavorite'), src.indexOf('// Persiste no storage unificado', src.indexOf('function toggleItemFavorite')));

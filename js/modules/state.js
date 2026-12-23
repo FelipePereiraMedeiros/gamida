@@ -8,7 +8,7 @@
 (function () {
 const APP_VERSION =
   (typeof window !== "undefined" && (window.APP_VERSION || (window.DataLoader && window.DataLoader.VERSION))) ||
-  "2.66.0";
+  "2.67.0";
 
 /**
  * Sanitiza texto contra XSS (injeção de tags e entidades HTML)
@@ -65,6 +65,40 @@ const SimConfig = {
 function getTerm(item) {
   if (!item) return "";
   return item.term || item.hebrew || "";
+}
+
+// Sinais usados no lugar do apóstrofo grego (᾽, U+1FBD): aspas retas e curvas, coronis, tonos, agudo
+const GREEK_APOSTROPHES = /(?<=\p{Script=Greek})['’ʼ᾿΄´]/gu;
+
+/**
+ * Grafia única de um termo: Unicode NFC e um só apóstrofo no grego.
+ * É a chave do progresso, para "ἐπί (ἐπ᾽, ἐφ᾿)" e "ἐπί (ἐπ᾽, ἐφ᾽)" serem a mesma palavra.
+ * @param {string} term
+ * @returns {string}
+ */
+function canonicalTerm(term) {
+  return String(term || "").trim().normalize("NFC").replace(GREEK_APOSTROPHES, "\u1FBD");
+}
+
+/**
+ * Leva um mapa gravado por termo para a grafia única, juntando os registros da mesma palavra
+ * @param {Object} map
+ * @param {(a: any, b: any) => any} merge junta dois registros que eram de grafias diferentes
+ * @returns {{ map: Object, merged: Array<string> }} merged: chaves que tinham mais de um registro
+ */
+function unifyTermKeys(map, merge) {
+  const out = {};
+  const merged = [];
+  Object.entries(map && typeof map === "object" ? map : {}).forEach(([key, value]) => {
+    const unified = canonicalTerm(key);
+    if (Object.prototype.hasOwnProperty.call(out, unified)) {
+      out[unified] = merge(out[unified], value);
+      merged.push(unified);
+    } else {
+      out[unified] = value;
+    }
+  });
+  return { map: out, merged };
 }
 
 /**
@@ -726,6 +760,8 @@ if (typeof window !== "undefined") {
   window.getAvailablePracticeCategories = getAvailablePracticeCategories;
   window.getAvailableVocabCategories = getAvailableVocabCategories;
   window.getTerm = getTerm;
+  window.canonicalTerm = canonicalTerm;
+  window.unifyTermKeys = unifyTermKeys;
   window.isValidChapter = isValidChapter;
   window.hasUniqueChapterIds = hasUniqueChapterIds;
   window.isAlphabetChapter = isAlphabetChapter;
@@ -741,6 +777,8 @@ if (typeof window !== "undefined") {
   window.startNewRound = startNewRound;
   window.updateStatsUI = updateStatsUI;
   window.StateModule = {
+    canonicalTerm,
+    unifyTermKeys,
     APP_VERSION,
     escapeHTML,
     AppState,
@@ -789,6 +827,8 @@ if (typeof module !== "undefined" && module.exports) {
     getAvailablePracticeCategories,
     getAvailableVocabCategories,
     getTerm,
+    canonicalTerm,
+    unifyTermKeys,
     isValidChapter,
     hasUniqueChapterIds,
     isAlphabetChapter,

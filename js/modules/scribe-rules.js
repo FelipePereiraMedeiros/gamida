@@ -18,6 +18,7 @@ const Lore = (typeof window !== "undefined" && window.ScribeLore) || _req("./scr
 
 const AppState = (typeof window !== "undefined" && window.AppState) || _stateModule.AppState;
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
+const unifyTermKeys = (typeof window !== "undefined" && window.unifyTermKeys) || _stateModule.unifyTermKeys;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 const buildChoiceOptions = (typeof window !== "undefined" && window.buildChoiceOptions) || _stateModule.buildChoiceOptions;
 const preferredGloss = (typeof window !== "undefined" && window.preferredGloss) || _stateModule.preferredGloss;
@@ -445,7 +446,14 @@ function sanitizeProgress(raw) {
   if (Number.isFinite(raw.potions) && raw.potions >= 0) state.potions = Math.floor(raw.potions);
   if (Number.isFinite(raw.scrolls) && raw.scrolls >= 0) state.scrolls = Math.floor(raw.scrolls);
   if (Array.isArray(raw.relics)) state.relics = raw.relics.filter((id) => RELICS.some((r) => r.id === id));
-  if (raw.stats && typeof raw.stats === "object") state.stats = raw.stats;
+  if (raw.stats && typeof raw.stats === "object") {
+    // Mesma palavra gravada com outro apóstrofo: os acertos e os erros se somam
+    state.stats = unifyTermKeys(raw.stats, (a, b) => ({
+      r: ((a && a.r) || 0) + ((b && b.r) || 0),
+      x: ((a && a.x) || 0) + ((b && b.x) || 0),
+      s: Math.min((a && a.s) || 0, (b && b.s) || 0),
+    })).map;
+  }
   // Quem já tinha herói antes de a história existir não precisa rever o prólogo à força
   state.seenIntro = !!raw.seenIntro || (!!state.cls && raw.seenIntro === undefined);
   state.seenEnding = !!raw.seenEnding;

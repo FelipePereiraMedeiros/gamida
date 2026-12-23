@@ -47,6 +47,58 @@ function calculateSRSNextReview(record, grade) {
   return updated;
 }
 
+suite.test('Preposição grega tem uma chave só, qualquer que seja o apóstrofo gravado', () => {
+  const key = 'κατά (κατ\u1FBD, καθ\u1FBD)';
+  ["κατά (κατ', καθ')", "κατά (κατ', καθ\u0384)", 'κατά (κατ\u1FBF, καθ\u2019)', key].forEach((spelling) => {
+    assert.equal(getSRSKey(spelling), key, `grafia não unificada: ${spelling}`);
+  });
+  assert.equal(getSRSKey("Pi'el"), "Pi'el", 'fora do grego, o sinal fica como está');
+});
+
+suite.test('Progresso gravado com os apóstrofos antigos é aproveitado e juntado numa palavra só', () => {
+  const { loadSRS, migrateRetention } = require('../js/modules/srs.js');
+  const lesson4 = 'ἐπί (ἐπ\u1FBD, ἐφ\u1FBF)';
+  const lesson8 = 'ἐπί (ἐπ\u1FBD, ἐφ\u1FBD)';
+  const paraOld = "παρά (παρ')";
+  const paraNew = 'παρά (παρ\u1FBD)';
+  const store = {
+    gamida_greek_srs: JSON.stringify({
+      [lesson4]: { interval: 10, ef: 2.6, nextReview: 5000, fails: 1 },
+      [lesson8]: { interval: 4, ef: 2.5, nextReview: 3000, fails: 2 },
+      [paraOld]: { interval: 7, ef: 2.5, nextReview: 9000, fails: 0 },
+      'λόγος, -ου, ὁ': { interval: 1, ef: 2.5, nextReview: 1, fails: 0 },
+    }),
+    gamida_greek_mastery: JSON.stringify({ [lesson4]: 3, [lesson8]: 1, [paraOld]: 2 }),
+  };
+  const previousStorage = global.localStorage;
+  const previousLanguage = AppState.language;
+  global.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
+  AppState.language = 'greek';
+  try {
+    loadSRS();
+    assert.deepEqual(AppState.srs[lesson8], { interval: 10, ef: 2.6, nextReview: 3000, fails: 3 });
+    assert.equal(AppState.srs[lesson4], undefined, 'a chave antiga ficou para trás');
+    assert.equal(AppState.srs[paraNew].interval, 7, 'palavra de uma chave só perdeu o progresso');
+    assert.equal(AppState.srs['λόγος, -ου, ὁ'].interval, 1);
+    assert.deepEqual(AppState.mastery, { [lesson8]: 3, [paraNew]: 2 });
+  } finally {
+    global.localStorage = previousStorage;
+    AppState.language = previousLanguage;
+    AppState.srs = {};
+    AppState.mastery = {};
+  }
+
+  const pending = migrateRetention(
+    { [lesson4]: { interval: 30, nextReview: 9, fails: 0 }, [lesson8]: { interval: 0, nextReview: 2, fails: 1, pendingError: true } },
+    { [lesson4]: 3 },
+  );
+  assert.equal(pending.srs[lesson8].interval, 0, 'o erro pendente prevalece sobre o intervalo longo');
+  assert.isTrue(pending.srs[lesson8].pendingError);
+  assert.deepEqual(pending.mastery, {}, 'palavra com erro pendente não segue dominada');
+  const again = migrateRetention(pending.srs, pending.mastery);
+  assert.deepEqual(again, pending, 'migrar de novo não muda nada');
+});
+
 suite.test('getSRSKey normaliza chaves Unicode (NFC) eliminando duplicidades por marcas diacríticas/nikkud', () => {
   // Forma composta (NFC) vs Decomposta (NFD)
   const nfcWord = "שָׁלוֹם";

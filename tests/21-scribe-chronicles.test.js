@@ -298,6 +298,15 @@ suite.test('Pedaços da montagem preferem fechar nas pausas da frase', () => {
   assert.equal(chunks[0], 'E lhe diz:', 'O primeiro pedaço termina na pausa');
 });
 
+suite.test('Desempenho gravado com apóstrofo antigo soma na mesma palavra', () => {
+  const { stats } = Scribe.sanitizeProgress({ stats: {
+    "κατά (κατ', καθ')": { r: 2, x: 1, s: 0 },
+    "κατά (κατ', καθ\u0384)": { r: 3, x: 0, s: 3 },
+    'λόγος, -ου, ὁ': { r: 1, x: 0, s: 1 },
+  } });
+  assert.deepEqual(stats, { 'κατά (κατ\u1FBD, καθ\u1FBD)': { r: 5, x: 1, s: 0 }, 'λόγος, -ου, ὁ': { r: 1, x: 0, s: 1 } });
+});
+
 suite.test('Progresso corrompido é saneado e o backup só traz avanço', () => {
   const clean = Scribe.sanitizeProgress({ cls: 'dragão', done: { kelley_03: true, kelley_05: 0 }, lvl: -3, xp: 'x', potions: 2.9, relics: ['urim', 'falsa'], stats: null });
   assert.equal(clean.cls, null);

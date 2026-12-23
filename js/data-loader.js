@@ -9,7 +9,7 @@
 
 const DataLoader = {
   get VERSION() {
-    return (typeof window !== "undefined" && window.APP_VERSION) || "2.66.0";
+    return (typeof window !== "undefined" && window.APP_VERSION) || "2.67.0";
   },
   cache: {},
 
@@ -24,6 +24,17 @@ const DataLoader = {
     }
     if (!item) return "";
     return item.term || item.hebrew || "";
+  },
+
+  /**
+   * Chave de comparação do termo: grafias com apóstrofos diferentes são a mesma palavra
+   * @param {Object} item
+   * @returns {string}
+   */
+  termKey(item) {
+    const state = (typeof window !== "undefined" && window.StateModule) || (typeof require !== "undefined" ? require("./modules/state.js") : null);
+    const term = DataLoader.getTerm(item);
+    return state && state.canonicalTerm ? state.canonicalTerm(term) : term;
   },
 
   /**
@@ -332,7 +343,7 @@ const DataLoader = {
    * - tabelas e frases novas são acrescentadas sem tocar nas existentes.
    */
   syncItemClassification(storedChap, defChap) {
-    const keyOf = (item) => item && (item.hebrew || item.term);
+    const keyOf = (item) => DataLoader.termKey(item);
     const clone = (v) => (v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v);
     const defaultsByTerm = new Map((defChap.items || []).map((item) => [keyOf(item), item]));
     const storedTerms = new Set();
@@ -340,6 +351,8 @@ const DataLoader = {
       storedTerms.add(keyOf(item));
       const defItem = defaultsByTerm.get(keyOf(item));
       if (!defItem) return;
+      // Só o apóstrofo muda: a grafia segue a do padrão
+      if (item.term && defItem.term) item.term = defItem.term;
       item.type = defItem.type;
       if (defItem.notes) item.notes = defItem.notes;
       Object.keys(defItem).forEach((key) => {
@@ -378,7 +391,7 @@ const DataLoader = {
    */
   carryFavorites(defChap, storedChap) {
     if (!storedChap) return defChap;
-    const keyOf = (item) => item && (item.hebrew || item.term);
+    const keyOf = (item) => DataLoader.termKey(item);
     const favTerms = new Set((storedChap.items || []).filter((i) => i && i.favorite).map(keyOf));
     const favSentences = new Set((storedChap.sentences || []).filter((s) => s && s.favorite).map((s) => s.id));
     (defChap.items || []).forEach((item) => {
