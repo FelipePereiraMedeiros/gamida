@@ -136,11 +136,28 @@ function keyboardActivation(event) {
   run(el.getAttribute("data-on-click"), el, event);
 }
 
+/**
+ * Tecla presa responde uma vez só. O teclado repete o Enter de quem demora a soltá-lo: a resposta
+ * era enviada, a questão seguinte abria e ia em branco, e assim por diante (erros em série na
+ * prática, Caminho do domínio recomeçado, vidas perdidas). O mesmo vale para 1 a 4 nas alternativas.
+ * O editor de capítulos fica de fora: ali Enter é quebra de linha.
+ */
+function ignoreHeldKey(event) {
+  if (!event.repeat) return;
+  const el = event.target;
+  const isField = !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || "");
+  const isAnswerKey = event.key === "Enter" ? !(el && el.id === "json-input") : !isField && /^[1-4]$/.test(event.key);
+  if (!isAnswerKey) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 let installed = false;
 function install() {
   if (installed || typeof document === "undefined") return;
   installed = true;
   EVENTS.forEach((type) => document.addEventListener(type, handle, type === "scroll"));
+  document.addEventListener("keydown", ignoreHeldKey, true);
   document.addEventListener("keydown", keyboardActivation);
 }
 
