@@ -119,6 +119,9 @@ function recordSRSError(termStr) {
   AppState.srs[key].fails = (AppState.srs[key].fails || 0) + 1;
   AppState.srs[key].pendingError = true;
   AppState.srs[key].nextReview = Date.now();
+  // Quem esqueceu recomeça do intervalo curto, como em "Errei": sem isto, um "Lembrei" logo
+  // depois do erro multiplicava o intervalo antigo e a palavra só voltava meses mais tarde
+  AppState.srs[key].interval = 0;
   saveSRS();
   clearMastery(key);
   refreshReviewBadge();
@@ -292,6 +295,26 @@ const safeAlert = (typeof window !== "undefined" && window.safeAlert) || _stateM
   else console.warn("[Gamida Alert]:", msg);
 };
 
+/** Cartão já agendado que ainda não venceu */
+const isEarlyReview = (record, now = Date.now()) => (Number(record.interval) || 0) > 0 && (record.nextReview || 0) > now;
+
+/**
+ * Próximo intervalo, em dias, para "Lembrei" e "Fácil".
+ * Cartão revisto antes de vencer (o modo Erros repete a lista quantas vezes o aluno quiser)
+ * mantém o intervalo: lembrar de novo no mesmo dia não prova que a palavra dura semanas.
+ * @param {{interval: number, ef: number, nextReview: number}} record
+ * @param {'good'|'easy'} grade
+ * @param {number} [now]
+ * @returns {number}
+ */
+function nextInterval(record, grade, now = Date.now()) {
+  const interval = Number(record.interval) || 0;
+  const ef = Number(record.ef) || 2.5;
+  if (interval === 0) return grade === "easy" ? 4 : 1;
+  if (isEarlyReview(record, now)) return interval;
+  return Math.round(grade === "easy" ? interval * (ef + 0.15) * 1.3 : interval * ef);
+}
+
 function openAnkiSession(queue) {
   ankiQueue = queue;
   ankiTotalCards = ankiQueue.length;
@@ -446,12 +469,8 @@ function renderAnkiCard() {
     ef: 2.5,
     nextReview: 0,
   };
-  const goodInt =
-    record.interval === 0 ? 1 : Math.round(record.interval * record.ef);
-  const easyInt =
-    record.interval === 0
-      ? 4
-      : Math.round(record.interval * (record.ef + 0.15) * 1.3);
+  const goodInt = nextInterval(record, "good");
+  const easyInt = nextInterval(record, "easy");
 
   const goodEl = document.getElementById("anki-next-good");
   if (goodEl) {
@@ -519,7 +538,7 @@ function answerAnki(grade) {
 
   if (grade === "hard") {
     record.interval = 0;
-    record.ef = Math.max(1.3, record.ef - 0.2);
+    record.ef = Math.max(1.3, (Number(record.ef) || 2.5) - 0.2);
     record.nextReview = Date.now() + 60 * 1000;
     record.fails = (record.fails || 0) + 1;
     record.pendingError = true;
@@ -528,16 +547,13 @@ function answerAnki(grade) {
     ankiTotalCards++;
   } else if (grade === "good") {
     // A lista de erros só é limpa pelo botão "Remover" do Praticar
-    record.interval =
-      record.interval === 0 ? 1 : Math.round(record.interval * record.ef);
+    record.interval = nextInterval(record, "good");
     record.nextReview =
       Date.now() + record.interval * 24 * 60 * 60 * 1000;
   } else if (grade === "easy") {
-    record.ef += 0.15;
-    record.interval =
-      record.interval === 0
-        ? 4
-        : Math.round(record.interval * record.ef * 1.3);
+    const early = isEarlyReview(record);
+    record.interval = nextInterval(record, "easy");
+    record.ef = (Number(record.ef) || 2.5) + (early ? 0 : 0.15);
     record.nextReview =
       Date.now() + record.interval * 24 * 60 * 60 * 1000;
   }

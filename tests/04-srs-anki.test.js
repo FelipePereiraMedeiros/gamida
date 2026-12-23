@@ -261,6 +261,56 @@ suite.test('Modo Erros reúne erros de todos os capítulos e só sai da lista pe
   assert.equal(srsModule.getErrorCards().length, 1, 'Novo erro volta a ficar pendente');
 });
 
+/** Revê um único termo no modo Erros com a nota dada e devolve o registro dele */
+function reviewError(srsModule, term, grade) {
+  srsModule.startAnki('errors');
+  assert.equal(srsModule.getAnkiCurrentCard().term, term);
+  srsModule.answerAnki(grade);
+  return AppState.srs[term];
+}
+
+function withSingleTerm(record, fn) {
+  const chap = { id: 'x', title: 'X', items: [{ term: 'um', translations: ['1'] }] };
+  AppState.chapters = [chap];
+  AppState.currentChapter = chap;
+  AppState.selectedChapterIds = ['x'];
+  AppState.srs = record ? { um: record } : {};
+  fn(require('../js/modules/srs.js'));
+}
+
+suite.test('Errar uma palavra já bem agendada recomeça do intervalo curto', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  withSingleTerm({ interval: 60, ef: 2.5, nextReview: Date.now() + 40 * DAY, fails: 0 }, (srsModule) => {
+    srsModule.recordSRSError('um');
+    const record = reviewError(srsModule, 'um', 'good');
+    assert.equal(record.interval, 1, `voltaria só em ${record.interval} dias`);
+  });
+  // Desfazer o erro ("Contar como acerto") devolve o intervalo que a palavra tinha
+  withSingleTerm({ interval: 60, ef: 2.5, nextReview: Date.now() + 40 * DAY, fails: 0 }, (srsModule) => {
+    const before = srsModule.snapshotRetention({ term: 'um' });
+    srsModule.recordSRSError('um');
+    srsModule.restoreRetention(before);
+    assert.equal(AppState.srs.um.interval, 60);
+  });
+});
+
+suite.test('Rever a lista de erros várias vezes no mesmo dia não joga a palavra para semanas depois', () => {
+  withSingleTerm(null, (srsModule) => {
+    srsModule.recordSRSError('um');
+    for (let i = 0; i < 4; i++) reviewError(srsModule, 'um', 'good');
+    assert.equal(AppState.srs.um.interval, 1);
+    for (let i = 0; i < 3; i++) reviewError(srsModule, 'um', 'easy');
+    assert.equal(AppState.srs.um.interval, 1);
+    assert.equal(AppState.srs.um.ef, 2.5, 'antes de vencer, "Fácil" também não aumenta a facilidade');
+    // Vencida, a palavra volta a crescer normalmente
+    AppState.srs.um.nextReview = Date.now() - 1;
+    assert.equal(reviewError(srsModule, 'um', 'good').interval, 3);
+    AppState.srs.um.nextReview = Date.now() - 1;
+    assert.equal(reviewError(srsModule, 'um', 'easy').interval, Math.round(3 * 2.65 * 1.3));
+    assert.equal(AppState.srs.um.ef, 2.65);
+  });
+});
+
 suite.test('Modo Normal usa apenas os capítulos ativos', () => {
   const srsModule = require('../js/modules/srs.js');
   const a = { id: 'a', title: 'A', items: [{ term: 'um', translations: ['1'] }] };
