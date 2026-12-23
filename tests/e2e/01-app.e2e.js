@@ -57,4 +57,31 @@ module.exports = [
       await context.close();
     },
   },
+  {
+    name: "Dois toques seguidos na troca de idioma, com internet lenta: o material é sempre o do idioma mostrado",
+    fn: async (env) => {
+      const { page, context, errors } = await openApp(env, { storage: { gamida_chapterOrder_hebrew: "desc" } });
+      await context.route("**/greek_chapters.json*", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        await route.continue();
+      });
+      const state = () => page.evaluate(() => ({ language: AppState.language, first: AppState.chapters[0].id, order: AppState.chapterOrder, shown: document.documentElement.dataset.lang }));
+      await page.click("#app-language-switch");
+      await page.waitForTimeout(150);
+      // Uma palavra errada enquanto o grego não chega fica na revisão do hebraico
+      await page.evaluate(() => recordSRSError("אָב"));
+      await page.click("#app-language-switch");
+      await page.waitForTimeout(1300);
+      env.assert.deepStrictEqual(await state(), { language: "hebrew", first: "kelley_01", order: "desc", shown: "hebrew" });
+      env.assert.strictEqual(await page.evaluate(() => localStorage.getItem("gamida_greek_srs")), null);
+      env.assert.ok(await page.evaluate(() => /אָב/.test(localStorage.getItem("gamida_hebrew_srs"))));
+
+      // Um toque só: troca, e a ordem das lições de um idioma não passa para o outro
+      await page.click("#app-language-switch");
+      await page.waitForFunction(() => AppState.language === "greek");
+      env.assert.deepStrictEqual(await state(), { language: "greek", first: "bergmann_01", order: "asc", shown: "greek" });
+      env.assert.deepStrictEqual(errors, []);
+      await context.close();
+    },
+  },
 ];

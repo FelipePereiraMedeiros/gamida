@@ -623,9 +623,8 @@ function setupGlobalChapterDropdown() {
   // Restaura ordenação salva por idioma
   if (typeof localStorage !== "undefined") {
     const savedOrder = localStorage.getItem(`gamida_chapterOrder_${AppState.language}`);
-    if (savedOrder === "asc" || savedOrder === "desc") {
-      AppState.chapterOrder = savedOrder;
-    }
+    // Sem ordem guardada neste idioma vale a padrão, não a do idioma que estava aberto
+    AppState.chapterOrder = savedOrder === "desc" ? "desc" : "asc";
     // Mistura das lições: guardada por idioma
     AppState.mixChapters = localStorage.getItem(`gamida_mixChapters_${AppState.language}`) === "1";
   }

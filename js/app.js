@@ -147,14 +147,25 @@ if (typeof window !== "undefined") {
   }
 }
 
-async function loadChapters() {
+async function fetchChapters(language) {
   try {
-    AppState.chapters = await DataLoader.loadChapters(AppState.language);
+    return await DataLoader.loadChapters(language);
   } catch (e) {
     console.error("Falha ao carregar capítulos:", e);
-    AppState.chapters = [];
+    return [];
   }
-  AppState.currentChapter = AppState.chapters[0] || null;
+}
+
+function setChapters(chapters) {
+  AppState.chapters = chapters;
+  AppState.currentChapter = chapters[0] || null;
+}
+
+async function loadChapters() {
+  const language = AppState.language;
+  const chapters = await fetchChapters(language);
+  // O aluno trocou de idioma enquanto o material chegava: vale o da troca
+  if (AppState.language === language) setChapters(chapters);
 }
 
 function isValidChapter(chapter) {
@@ -565,16 +576,27 @@ function recordSRSError(termStr) {
 }
 
 /* ================= LANGUAGE SWITCH ENGINE ================= */
+/** Idioma cujo material está chegando; com dois toques seguidos no botão, vale o último */
+let pendingLanguage = null;
+
 async function toggleLanguage(targetLang = null) {
   if (typeof window !== "undefined" && typeof window.confirmLeaveActiveSession === "function" && !window.confirmLeaveActiveSession()) {
     return;
   }
 
-  if (targetLang === "hebrew" || targetLang === "greek") {
-    AppState.language = targetLang;
-  } else {
-    AppState.language = AppState.language === "hebrew" ? "greek" : "hebrew";
-  }
+  const from = pendingLanguage || AppState.language;
+  const target = targetLang === "hebrew" || targetLang === "greek" ? targetLang : from === "hebrew" ? "greek" : "hebrew";
+  pendingLanguage = target;
+  const langSwitch = document.getElementById("app-language-switch");
+  if (langSwitch) langSwitch.setAttribute("aria-busy", "true");
+
+  // O material vem antes de o idioma mudar: no meio do caminho, nada do idioma antigo
+  // (capítulos, revisão espaçada) pode ser gravado nas chaves do novo
+  const chapters = await fetchChapters(target);
+  if (pendingLanguage !== target) return;
+  pendingLanguage = null;
+  if (langSwitch) langSwitch.removeAttribute("aria-busy");
+  AppState.language = target;
 
   if (typeof localStorage !== "undefined") {
     try {
@@ -589,7 +611,7 @@ async function toggleLanguage(targetLang = null) {
   AppState.isPracticeCumulative = false;
   lastRenderedVocabChapter = null;
   applyLanguageUI();
-  await loadChapters();
+  setChapters(chapters);
   loadSRS();
   buildDistractorCache();
   setupGlobalChapterDropdown();

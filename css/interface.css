@@ -247,6 +247,7 @@ body.study-panel-open .study-backdrop { display: block; }
   color: var(--text-soft);
 }
 .lang-switch:hover .lang-switch__opt { color: var(--text); }
+.lang-switch[aria-busy="true"] { opacity: .6; }
 .lang-switch__glyph { font-size: 1rem; line-height: 1; }
 :root[data-lang="hebrew"] .lang-switch .lang-switch__opt[data-lang-opt="hebrew"],
 :root[data-lang="greek"] .lang-switch .lang-switch__opt[data-lang-opt="greek"] {
