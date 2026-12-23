@@ -24,7 +24,7 @@ async function resetDefaultChapters() {
       await DataLoader.storage.removeItem(`gamida_data_version_${AppState.language}`);
       await DataLoader.storage.removeItem(`gamida_lastChap_${AppState.language}`);
       await DataLoader.storage.removeItem(`gamida_selectedChaps_${AppState.language}`);
-      await DataLoader.storage.removeItem(`gamida_chapOrder_${AppState.language}`);
+      await DataLoader.storage.removeItem(`gamida_chapterOrder_${AppState.language}`);
     }
     const defaults = await DataLoader.fetchDefaultChapters(AppState.language);
     AppState.chapters = JSON.parse(JSON.stringify(defaults));
@@ -170,18 +170,22 @@ function validateChapterJSONInput() {
       if (!parsed.title || typeof parsed.title !== "string" || !parsed.title.trim()) {
         throw new Error("Campo obrigatório 'title' ausente ou vazio.");
       }
-      const items = Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed.vocabulary) ? parsed.vocabulary : null);
+      const items = Array.isArray(parsed.items) ? parsed.items : null;
       if (!items && !Array.isArray(parsed.sentences)) {
-        throw new Error("O capítulo precisa conter a coleção 'items' (ou 'vocabulary') ou 'sentences'.");
+        throw new Error("O capítulo precisa conter a coleção 'items' ou 'sentences'.");
       }
       if (items && items.length > 0) {
         const itemInvalid = items.find((it) => {
-          const t = it && (it.hebrew || it.greek || it.term);
+          const t = it && (it.hebrew || it.term);
           return !t || !Array.isArray(it.translations) || it.translations.length === 0;
         });
         if (itemInvalid) {
           throw new Error("Um ou mais vocábulos não possuem termo principal ou traduções válidas.");
         }
+      }
+      // A mesma regra que o botão Salvar aplica: "válido" aqui não pode virar "formato inválido" lá
+      if (!isValidChapter(parsed)) {
+        throw new Error("Cada palavra ou frase precisa de 'hebrew' ou 'term' e de 'translations' em texto.");
       }
 
       const totalItems = (items || []).length;

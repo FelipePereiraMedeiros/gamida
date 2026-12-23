@@ -314,7 +314,7 @@ const DataLoader = {
       `gamida_data_version_${language}`,
       `gamida_lastChap_${language}`,
       `gamida_selectedChaps_${language}`,
-      `gamida_chapOrder_${language}`,
+      `gamida_chapterOrder_${language}`,
     ];
     for (const k of keys) {
       await this.storage.removeItem(k);

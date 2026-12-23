@@ -79,4 +79,31 @@ module.exports = [
       await context.close();
     },
   },
+  {
+    name: "Editor de capítulos: o que a conferência chama de válido, o botão Salvar aceita",
+    async fn({ browser, base, assert }) {
+      const { context, page, errors } = await openApp({ browser, base });
+      await page.evaluate(() => switchTab("manage"));
+      const word = { translations: ["pai"], type: "Substantivo" };
+      const cases = [
+        { id: "a", title: "A", items: [{ hebrew: "אָב", ...word }] },
+        { id: "b", title: "B", vocabulary: [{ hebrew: "אָב", ...word }] },
+        { id: "c", title: "C", items: [{ greek: "πατήρ", ...word }] },
+        { id: "d", title: "D", items: [], sentences: [] },
+      ];
+      for (const chapter of cases) {
+        const result = await page.evaluate((c) => {
+          document.getElementById("json-input").value = JSON.stringify(c);
+          validateChapterJSONInput();
+          const checked = document.getElementById("json-status").textContent;
+          saveChapterFromJSON();
+          return { valid: checked === "Schema Válido", saved: AppState.chapters.some((x) => x.id === c.id) };
+        }, chapter);
+        assert.equal(result.valid, result.saved, `capítulo ${chapter.id}: conferência ${result.valid}, gravado ${result.saved}`);
+        assert.equal(result.saved, chapter.id === "a");
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    },
+  },
 ];
