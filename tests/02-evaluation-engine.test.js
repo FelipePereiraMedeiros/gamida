@@ -189,6 +189,43 @@ suite.test('Interrogação e aspas esquecidas são deslize de pontuação, nunca
   assert.equal(evaluateAnswer('“palavra”', ['palavra']).status, 'correct');
 });
 
+suite.test('Tradução de outra palavra do vocabulário não passa por erro de digitação', () => {
+  const glosses = new Set(['irma', 'irmao', 'morte', 'forte', 'porque', 'por que']);
+  assert.equal(evaluateAnswer('irmã', ['irmao', 'irmão'], { glosses }).status, 'incorrect');
+  assert.equal(evaluateAnswer('forte', ['morte'], { glosses }).status, 'incorrect');
+  // Deslize que não forma outra palavra do vocabulário continua tolerado
+  assert.equal(evaluateAnswer('irmãp', ['irmão'], { glosses }).status, 'typo');
+  assert.equal(evaluateAnswer('mortr', ['morte'], { glosses }).status, 'typo');
+  // Só o espaço muda: continua deslize
+  assert.equal(evaluateAnswer('porque', ['por que', 'por quê'], { glosses }).status, 'typo');
+});
+
+suite.test('No aplicativo, o vocabulário aberto decide o que é outra palavra; toda tradução cadastrada segue aceita', () => {
+  const { hebrewData, greekData } = require('./test-utils').loadSourceFiles();
+  const { isAlphabetChapter } = require('../js/modules/state.js');
+  const hadWindow = typeof global.window !== 'undefined';
+  const before = hadWindow ? { AppState: global.window.AppState, isAlphabetChapter: global.window.isAlphabetChapter } : null;
+  if (!hadWindow) global.window = {};
+  try {
+    global.window.isAlphabetChapter = isAlphabetChapter;
+    [hebrewData, greekData].forEach((chapters) => {
+      global.window.AppState = { chapters };
+      const refused = [];
+      chapters.forEach((c) => ['items', 'sentences'].forEach((kind) => (c[kind] || []).forEach((item) => item.translations.forEach((t) => {
+        if (evaluateAnswer(t, item.translations, { isSentence: kind === 'sentences' }).status !== 'correct') refused.push(`${c.id}: ${t}`);
+      }))));
+      assert.deepEqual(refused, [], 'tradução cadastrada recusada');
+    });
+    global.window.AppState = { chapters: hebrewData };
+    assert.equal(evaluateAnswer('irmã', ['irmao', 'irmão']).status, 'incorrect');
+    global.window.AppState = { chapters: greekData };
+    assert.equal(evaluateAnswer('morto', ['morte']).status, 'incorrect', 'νεκρός não é θάνατος');
+  } finally {
+    if (hadWindow) Object.assign(global.window, before);
+    else delete global.window;
+  }
+});
+
 module.exports = suite;
 if (require.main === module) {
   suite.run();

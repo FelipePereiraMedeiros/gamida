@@ -122,6 +122,38 @@ function isGenderSwapPair(a, b) {
     ((lastX === "o" && lastY === "a") || (lastX === "a" && lastY === "o"));
 }
 
+let glossCache = { chapters: null, size: 0, glosses: null };
+
+/** Traduções de todas as palavras do idioma aberto (as letras do alfabeto ficam de fora) */
+function getVocabularyGlosses() {
+  const chapters = typeof window !== "undefined" && window.AppState ? window.AppState.chapters : null;
+  if (!Array.isArray(chapters)) return null;
+  if (glossCache.chapters === chapters && glossCache.size === chapters.length) return glossCache.glosses;
+  const isAlphabet = typeof window.isAlphabetChapter === "function" ? window.isAlphabetChapter : () => false;
+  const glosses = new Set();
+  chapters.filter((c) => c && !isAlphabet(c)).forEach((c) => (c.items || []).forEach((item) => {
+    (Array.isArray(item.translations) ? item.translations : []).forEach((t) => {
+      if (typeof t === "string") glosses.add(normalizeText(t.replace(/\(.*?\)/g, "")));
+    });
+  }));
+  glossCache = { chapters, size: chapters.length, glosses };
+  return glosses;
+}
+
+/**
+ * A resposta a uma letra de distância é a tradução de OUTRA palavra do vocabulário?
+ * "irmã" para "irmão" ou "morte" para "forte" é confusão de sentido, não deslize de digitação.
+ * Diferença só de espaço ("porque" e "por que") continua valendo como deslize.
+ * @param {string} normUser
+ * @param {string} normAccepted
+ * @param {Set<string>|null} glosses traduções conhecidas, já normalizadas
+ * @returns {boolean}
+ */
+function isAnotherWord(normUser, normAccepted, glosses) {
+  if (!glosses || !glosses.has(normUser)) return false;
+  return normUser.replace(/ /g, "") !== normAccepted.replace(/ /g, "");
+}
+
 /**
  * Em frases, tolera até dois deslizes de digitação em palavras longas distintas.
  * A distância da frase inteira só cobre um deslize, pouco para uma oração completa.
@@ -221,7 +253,7 @@ function isUntranslatableParticle(acceptedList) {
  * Suporta correspondência exata, inversão de palavras (em termos curtos), parênteses opcionais e detecção de typos.
  * @param {string} userAnswer
  * @param {Array<string>} acceptedList
- * @param {Object} [options]
+ * @param {Object} [options] isSentence, allowEmpty e glosses (traduções de outras palavras; por padrão, as do idioma aberto)
  * @returns {{status: 'correct'|'typo'|'incorrect', expected: string}}
  */
 function evaluateSingleAnswer(userAnswer, acceptedList, options = {}) {
@@ -240,6 +272,7 @@ function evaluateSingleAnswer(userAnswer, acceptedList, options = {}) {
 
   let bestMatch = { status: "incorrect", expected: allAccepted };
 
+  const glosses = (options && options.glosses) || getVocabularyGlosses();
   const looseUser = unifyReflexive(normUser);
   const userWords = normUser.split(" ").filter((w) => w.length > 0);
   const sortWords = (str) =>
@@ -318,7 +351,8 @@ function evaluateSingleAnswer(userAnswer, acceptedList, options = {}) {
         (userWords.length === accWordList.length &&
           userWords.some((w, idx) => w !== accWordList[idx] && isGenderSwapPair(w, accWordList[idx])));
 
-      if (!isGenderSwap && bestMatch.status === "incorrect") {
+      const isOtherWord = !(options && options.isSentence) && isAnotherWord(normUser, normAcceptedStripped, glosses);
+      if (!isGenderSwap && !isOtherWord && bestMatch.status === "incorrect") {
         bestMatch = { status: "typo", expected: accentedVersion };
       }
     } else if (
