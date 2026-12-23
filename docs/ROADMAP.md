@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 23/12/2026 · versão no repositório: **2.66.0** (branch local `revisao/2026-12-23`, ainda não enviada à `dev`).
+> Última atualização: 23/12/2026 · versão no repositório: **2.67.0** (branch local `revisao/2026-12-23`, ainda não enviada à `dev`).
 
 ---
 
@@ -33,7 +33,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - não mexa na `main` sem autorização.
 - **Versão a cada mudança:** `node scripts/bump-version.js X.Y.Z`. O script atualiza `package.json`, `js/boot.js`, `index.html` (rodapé), `js/modules/state.js`, `js/app.js`, `js/data-loader.js` e o teste de integridade. Também refaz o `sw.js` e o `css/tailwind.css`.
 - **Testes antes de enviar:**
-  - `npm run test:unit` (331 casos);
+  - `npm run test:unit` (339 casos);
   - `npm run test:py` (5);
   - `npm run e2e` (53, Playwright), sempre que mexer em telas, jogos ou perfis;
   - o CI (`.github/workflows/testes.yml`) roda tudo e também `npm run build`.
@@ -135,12 +135,18 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 7. **Opcionais, aguardando o Felipe:**
    - **"não indexar"**: tirar o site das buscas;
    - tirar do ambiente das sessões o host liberado, se não for mais útil.
-8. **Dados para o Felipe conferir com a gramática** (achados na revisão de 23/12; nada foi alterado):
-   - `licao_26`, itens 1 (טָמֵא) e 5 (קָדַשׁ): a tradução "ele foi" parece cortada ("ele foi impuro", "ele foi santo"); hoje "foi" é aceito como certo.
-   - ἐπί, κατά e παρά têm grafias diferentes nas lições 4 e 8 do grego (apóstrofos trocados). O programa as trata como palavras distintas, com progresso separado. Unificar muda a chave do progresso: decidir antes.
-   - רָעָה é "mal" na `kelley_08` e "pastorear" na `kelley_20`: com as duas lições juntas, a prática só aceita a primeira.
-   - `bergmann_01`, item 18 (τ): "tau" repetido. 36 frases do hebraico trazem "deus", "davi" etc. em minúscula na primeira tradução.
-   - Rodapé do grego, créditos das Crônicas e `CREDITOS.md` chamam o livro do Bergmann de "Gramática do Grego do Novo Testamento"; `docs/referencias.md` e o resto do app usam "Introdução ao Grego Bíblico".
+8. **Dados para o Felipe decidir** (conferência do grego com o Bergmann em 23/12; páginas do PDF):
+   - **Grafia diferente da do livro:** θλῖψις na `bergmann_13`; o livro acentua θλίψις (p. 145 e 318).
+   - **Erros de impressão do livro que o app não segue** (o professor pode cobrar a forma impressa): infinitivo do 2.º aoristo passivo (p. 129), προφήτης no plural e no vocativo (p. 81), genitivo de μαθητής (p. 87), particípio de εἰμί no genitivo plural feminino (p. 156), particípio aoristo médio feminino (p. 166), λύου (p. 202), ἀρχή (p. 194 e 310), τέταρτος e ἑνδεκάκις (p. 243), τέσσαρας (p. 245) e τηρηθείη, que a nota da p. 210 chama de presente. Em πλοῖον (p. 206 e 324) o app repete o "τὸ" com acento grave do livro; o esperado seria τό.
+   - **Sentidos aceitos que o livro não dá:** "pecador" para ἁμαρτωλός (p. 260 e 309) e "santuário" para ναός (p. 246 e 321).
+   - **Sentidos do livro que ficaram de fora:** "por causa de" e "porque" para εἰς (p. 314) e explicações longas de δικαιοσύνη, ἔθνος, κόσμος e ἐπιστρέφω.
+   - **Termos que o livro não usa:** "α puro / impuro" (lição 6 e seguintes), "polirrizo", "reduplicação ática" e "passivo divino".
+   - **Resumos dos verbos** (lições 2, 4, 11, 12, 17 e 20): infinitivo e particípio ficam nas colunas "1ª Sg." e "2ª Sg.", o que pode confundir.
+   - **Verbos depoentes no Mago:** o presente às vezes aceita só "Média" e às vezes "Média" ou "Passiva".
+   - **Tabelas do livro que faltam:** contraídos fora do presente do indicativo (§ 20.2.2 a 20.2.6), alterações do radical no futuro (§ 4.2.4 e 4.2.5) e numerais acima de 12 (§ 21.4).
+   - **Lição 6:** 12 expressões curtas (`sent_06_01` a `sent_06_12`) não são exercícios do livro; três usam palavras das lições 12, 17 e 18.
+   - **Kelley:** o rodapé e os créditos dizem "Gramática do Hebraico Bíblico"; o título é "Hebraico Bíblico: uma gramática introdutória".
+   - **Hebraico, falta o livro completo:** `licao_26`, itens 1 (טָמֵא) e 5 (קָדַשׁ): a tradução "ele foi" parece cortada ("ele foi impuro", "ele foi santo"); hoje "foi" é aceito como certo. רָעָה é "mal" na `kelley_08` e "pastorear" na `kelley_20`: com as duas lições juntas, a prática só aceita a primeira. 36 frases trazem "deus", "davi" etc. em minúscula na primeira tradução. Vocabulário das lições VIII a XIV a conferir: קָטָן ou קָטֹן (VIII), רֶגֶל (IX), מַלְכָּה (X), תֵּבָה e עַל־פְּנֵי (XI), מַלְכוּת (XIII) e פַּר (XIV).
 9. **Ideia não autorizada:** migrar os scripts para **módulos ES** (import/export). Só numa branch separada (`modulos`) e só com autorização do Felipe; ele se preocupa com quebrar o app em semana de prova.
 
 ## 6. Decisões tomadas (e por quê)
@@ -154,6 +160,11 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **2.67.0:** grego conferido item a item com o Bergmann (463 itens de vocabulário, 94 tabelas, 204 frases):
+  - *vocabulário:* nenhuma palavra das lições falta no app (diferenças de grafia na pendência 8); 19 respostas que o livro dá passaram a ser aceitas ("porque" para γάρ, "vocês" para ὑμεῖς...); preposições com um apóstrofo só, com migração do progresso;
+  - *análise das frases:* classe de οὐ, μή, ἰδού, Ἴδε, δέ, εἰ, πῶς, ὅτε, ὅπου e μηδέ conforme o livro; contração de μισεῖ; μείζων superlativo em 1Co 13.13; dativo de Gl 5.16; χωρίς;
+  - *tabelas:* radical de ἵημι;
+  - título real do livro no rodapé e nos créditos.
 - **2.66.0:** revisão geral do código, com teste de regressão para cada correção:
   - *conteúdo do aluno:* apagar o alfabeto não descarta mais capítulos próprios; dois toques na troca de idioma não misturam o material; o aviso de duas abas oferece recarregar;
   - *correção das respostas:* interrogação esquecida é deslize; tradução de outra palavra ("irmã" por "irmão") é erro; o guardião não pergunta mais o caso de preposições;
@@ -189,6 +200,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - para abrir o site publicado: `chromium.launch({ proxy: { server: process.env.HTTPS_PROXY } })`. O navegador já confia no certificado do proxy.
 - **Rede das sessões:** só alcança hosts liberados. Consultas à documentação do Google, do Cloudflare ou do GitHub falham; não invente detalhes de telas, peça print ao Felipe.
 - **Troca de idioma:** carregue o material antes de mudar `AppState.language`. As chaves gravadas usam o idioma atual; mudar antes grava o progresso de um no outro.
+- **Chave do progresso é o texto do termo.** Mudar a grafia de um `term` (vocabulário ou frase) faz o aluno perder o progresso, a não ser que `canonicalTerm` (`state.js`) leve as duas grafias à mesma chave, como faz com os apóstrofos do grego. No grego, o apóstrofo é ᾽ (U+1FBD), e um teste confere.
 - **Tolerância de digitação:** `evaluateAnswer` consulta o vocabulário aberto (`AppState.chapters`) para saber se a resposta é outra palavra. Em teste sem navegador, passe `glosses` nas opções.
 - **Lições `special`:**
   - ficam fora das Crônicas, do Caminho do domínio, da Chuva (a não ser que escolhidas) e das seleções de várias lições;
