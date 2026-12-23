@@ -858,11 +858,23 @@ function setPracticeChapterOrder(order) {
 /* ================= VOCABULARY DICTIONARY TABLE ================= */
 let lastRenderedVocabChapter = null;
 
+/**
+ * Texto para a busca do dicionário: sem acento, sem pontuação e sem os sinais do hebraico
+ * (vogais, daguesh, acentos). O teclado do celular só escreve consoantes: "דבר" acha דָּבָר.
+ */
+function normalizeSearch(text) {
+  const normFn = typeof normalizeText === "function" ? normalizeText : (str) => String(str || "").toLowerCase().trim();
+  return normFn(String(text || "").replace(/\u05BE/g, " ")).replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, "");
+}
+
 function setVocabCumulative(isCumulative) {
   if (typeof AppState !== "undefined") {
     AppState.isVocabCumulative = !!isCumulative;
     const chapters = AppState.chapters || [];
     if (chapters.length > 0 && AppState.currentChapter) {
+      // A seleção de lições é uma só: a prática acompanha, senão ela mostraria
+      // "3 capítulos" com a fila de um
+      AppState.isPracticeCumulative = !!isCumulative;
       const activeIdx = chapters.findIndex((c) => c && c.id === AppState.currentChapter.id);
       if (isCumulative) {
         const checkIsAlpha = typeof isAlphabetChapter === "function"
@@ -874,7 +886,8 @@ function setVocabCumulative(isCumulative) {
       } else {
         _resolveSetSelectedChapters([AppState.currentChapter.id], AppState);
       }
-      renderChapterSelectorLists();
+      refreshAfterChapterSelectionChange();
+      return;
     }
   }
   updateVocabScopeUI();
@@ -1032,7 +1045,7 @@ function toggleItemFavorite(item) {
             btn.className = `btn-vocab-favorite fav-btn${isFav ? " is-on" : ""}`;
             btn.title = isFav ? "Remover dos favoritos" : "Marcar como favorito";
           }
-          const normFn = typeof normalizeText === "function" ? normalizeText : (s) => String(s || "").toLowerCase().trim();
+          const normFn = normalizeSearch;
           const translitText = item.transliteration || "-";
           const typeText = item.type || "Geral";
           let translationsText = Array.isArray(item.translations) ? item.translations.join(" / ") : item.translations || "";
@@ -1114,9 +1127,7 @@ function renderVocabTable() {
 
   const hasFragment = typeof document !== "undefined" && typeof document.createDocumentFragment === "function";
   const fragment = hasFragment ? document.createDocumentFragment() : tbody;
-  const normFn = typeof normalizeText === "function"
-    ? normalizeText
-    : (str) => String(str || "").toLowerCase().trim();
+  const normFn = normalizeSearch;
 
   if (displayList.length === 0) {
     const trEmpty = document.createElement("tr");
@@ -1266,9 +1277,7 @@ function filterVocabTable(immediate = false) {
     _vocabFilterTimeout = null;
     const searchInput = document.getElementById("vocab-search");
     if (!searchInput) return;
-    const normFn = typeof normalizeText === "function"
-      ? normalizeText
-      : (str) => String(str || "").toLowerCase().trim();
+    const normFn = normalizeSearch;
     const query = normFn(searchInput.value);
 
     const rows = document.querySelectorAll("#vocab-table-body tr");

@@ -40,4 +40,18 @@ module.exports = [
       await context.close();
     },
   },
+  {
+    name: "Juntar lições no dicionário também muda a fila da prática",
+    async fn({ browser, base, assert }) {
+      const { context, page, errors } = await openApp({ browser, base }, { storage: { gamida_lastChap_hebrew: "kelley_06" } });
+      const single = (await chapterSwitches(page)).ids;
+      assert.deepEqual(single, ["kelley_06"]);
+      await page.evaluate(() => { switchTab("vocab"); setVocabCumulative(true); switchTab("practice"); });
+      assert.deepEqual((await chapterSwitches(page)).ids, ["kelley_03", "kelley_05", "kelley_06"], "a tela mostra três lições e a fila tinha uma");
+      await page.evaluate(() => { switchTab("vocab"); setVocabCumulative(false); switchTab("practice"); });
+      assert.deepEqual((await chapterSwitches(page)).ids, ["kelley_06"]);
+      assert.deepEqual(errors, []);
+      await context.close();
+    },
+  },
 ];

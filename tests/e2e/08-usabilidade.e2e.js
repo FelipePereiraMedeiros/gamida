@@ -62,4 +62,21 @@ module.exports = [
       await context.close();
     },
   },
+  {
+    name: "Dicionário: palavra digitada só com consoantes, como no teclado do celular, é encontrada",
+    async fn({ browser, base, assert }) {
+      const { context, page, errors } = await openApp({ browser, base }, { storage: { gamida_lastChap_hebrew: "kelley_03" } });
+      await page.evaluate(() => switchTab("vocab"));
+      const search = async (text) => {
+        await page.fill("#vocab-search", text);
+        await page.waitForTimeout(200);
+        return page.evaluate(() => [...document.querySelectorAll("#vocab-table-body tr.vocab-row")].filter((r) => r.style.display !== "none").map((r) => r.querySelector("td").textContent.trim()));
+      };
+      assert.ok((await search("אב")).includes("אָב"), "sem vogais");
+      assert.ok((await search("אָב")).includes("אָב"), "com vogais");
+      assert.ok((await search("pai")).includes("אָב"), "pela tradução");
+      assert.deepEqual(errors, []);
+      await context.close();
+    },
+  },
 ];
