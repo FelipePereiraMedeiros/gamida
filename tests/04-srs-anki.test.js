@@ -283,7 +283,7 @@ suite.test('startAnki, revealAnki e finishAnki operam no DOM com tolerância def
   if (oldAlert === undefined) delete global.alert; else global.alert = oldAlert;
 });
 
-suite.test('Modo Erros reúne erros de todos os capítulos e só sai da lista pelo Remover', () => {
+suite.test('Modo Erros reúne erros de todos os capítulos e rever com "Lembrei" não tira da lista', () => {
   const srsModule = require('../js/modules/srs.js');
   const a = { id: 'a', title: 'A', items: [{ term: 'um', translations: ['1'] }, { term: 'dois', translations: ['2'] }] };
   const b = { id: 'b', title: 'B', items: [{ term: 'tres', translations: ['3'] }] };
@@ -407,7 +407,36 @@ suite.test('Lista de erros: acertar na prática mantém o termo e remover tira s
   delete AppState.srs[key];
 });
 
-suite.test('Modo Erros da prática usa a lista, tem botão exclusivo e nenhuma resposta remove o termo', () => {
+suite.test('Três acertos escritos em dias diferentes tiram o termo da lista de erros', () => {
+  const at = (day, hour) => new Date(2027, 0, day, hour).getTime();
+  withSingleTerm(null, (srsModule) => {
+    const hit = (day, hour) => srsModule.recordErrorListHit('um', at(day, hour));
+    const pending = () => srsModule.isItemInErrorList('um');
+    srsModule.recordSRSError('um');
+    for (let i = 0; i < 5; i++) hit(4, 8 + i);
+    hit(5, 0);
+    assert.isTrue(pending(), 'cinco acertos no mesmo dia e um no seguinte são só dois dias');
+    // Errar no meio recomeça a conta
+    srsModule.recordSRSError('um');
+    hit(6, 10);
+    hit(7, 10);
+    assert.isTrue(pending(), 'o erro devia zerar a contagem');
+    hit(9, 10);
+    assert.isFalse(pending(), 'os dias não precisam ser seguidos');
+    assert.equal(AppState.srs.um.fails, 2, 'o histórico de falhas fica');
+    // Voltar para a lista recomeça do zero
+    srsModule.recordSRSError('um');
+    hit(10, 10);
+    assert.isTrue(pending());
+  });
+  // Acerto de termo fora da lista não cria registro
+  withSingleTerm(null, (srsModule) => {
+    srsModule.recordErrorListHit('um');
+    assert.isTrue(AppState.srs.um === undefined);
+  });
+});
+
+suite.test('Modo Erros da prática usa a lista, tem botão exclusivo e a prática não mexe na lista por conta própria', () => {
   const fs = require('fs');
   const path = require('path');
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
@@ -416,7 +445,7 @@ suite.test('Modo Erros da prática usa a lista, tem botão exclusivo e nenhuma r
   assert.includes(html, 'class="remove-error-btn hidden"', 'Botão de remover deve iniciar oculto');
   assert.includes(appJs, '.filter(isItemInErrorList)', 'Fila do modo Erros deve vir da lista');
   assert.includes(appJs, 'AppState.exerciseMode !== "errors" || practiceQueue.length === 0', 'Botão de remover é exclusivo do modo Erros');
-  assert.isFalse(appJs.includes('pendingError'), 'A prática não pode alterar a lista ao avaliar respostas');
+  assert.isFalse(appJs.includes('pendingError'), 'A regra de saída da lista fica no srs.js');
 });
 
 suite.test('Trocar de capítulo preserva os erros e só filtra o que aparece no modo Erros', () => {

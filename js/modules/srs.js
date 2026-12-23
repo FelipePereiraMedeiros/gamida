@@ -15,6 +15,9 @@ const unifyTermKeys = (typeof window !== "undefined" && window.unifyTermKeys) ||
 
 const glossText = (typeof window !== "undefined" && window.glossText) || require("./evaluation.js").glossText;
 
+/** Acertos escritos, em dias diferentes, que tiram um termo da lista de erros */
+const ERROR_EXIT_DAYS = 3;
+
 let ankiQueue = [];
 let ankiCurrentCard = null;
 let ankiStats = { hard: 0, good: 0, easy: 0 };
@@ -151,6 +154,7 @@ function recordSRSError(termStr) {
   }
   AppState.srs[key].fails = (AppState.srs[key].fails || 0) + 1;
   AppState.srs[key].pendingError = true;
+  resetErrorHits(AppState.srs[key]);
   AppState.srs[key].nextReview = Date.now();
   // Quem esqueceu recomeça do intervalo curto, como em "Errei": sem isto, um "Lembrei" logo
   // depois do erro multiplicava o intervalo antigo e a palavra só voltava meses mais tarde
@@ -168,6 +172,7 @@ function recordSRSError(termStr) {
 function recordMasteryHit(item) {
   const key = getSRSKey(item);
   if (!key) return false;
+  recordErrorListHit(item);
   const before = AppState.mastery[key] || 0;
   AppState.mastery[key] = Math.min(before + 1, MASTERY_GOAL);
   saveMastery();
@@ -242,6 +247,38 @@ function refreshReviewBadge() {
   }
 }
 
+/** Dia do calendário no aparelho do aluno (AAAA-MM-DD) */
+function localDay(now) {
+  const d = new Date(now);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function resetErrorHits(record) {
+  delete record.errorHits;
+  delete record.errorHitDay;
+}
+
+/**
+ * Conta um acerto escrito de um termo da lista de erros. Com ERROR_EXIT_DAYS acertos em dias
+ * diferentes, sem erro no meio, ele sai da lista; repetir no mesmo dia não conta de novo.
+ * @param {Object|string} item
+ * @param {number} [now]
+ */
+function recordErrorListHit(item, now = Date.now()) {
+  const key = getSRSKey(item);
+  const record = AppState.srs[key] || AppState.srs[getTerm(item)];
+  const today = localDay(now);
+  if (!isPendingError(record) || record.errorHitDay === today) return;
+  record.errorHits = (Number(record.errorHits) || 0) + 1;
+  record.errorHitDay = today;
+  if (record.errorHits >= ERROR_EXIT_DAYS) {
+    record.pendingError = false;
+    resetErrorHits(record);
+  }
+  saveSRS();
+  refreshReviewBadge();
+}
+
 /** Registros antigos não têm pendingError: quem já errou conta como pendente até revisar */
 function isPendingError(record) {
   return !!record && (record.fails || 0) > 0 && record.pendingError !== false;
@@ -261,7 +298,9 @@ function isItemInErrorList(item) {
 function removeFromErrorList(item) {
   if (!isItemInErrorList(item)) return false;
   const key = getSRSKey(item);
-  (AppState.srs[key] || AppState.srs[getTerm(item)]).pendingError = false;
+  const record = AppState.srs[key] || AppState.srs[getTerm(item)];
+  record.pendingError = false;
+  resetErrorHits(record);
   saveSRS();
   refreshReviewBadge();
   return true;
@@ -575,11 +614,12 @@ function answerAnki(grade) {
     record.nextReview = Date.now() + 60 * 1000;
     record.fails = (record.fails || 0) + 1;
     record.pendingError = true;
+    resetErrorHits(record);
     clearMastery(cardKey);
     ankiQueue.push(ankiCurrentCard);
     ankiTotalCards++;
   } else if (grade === "good") {
-    // A lista de erros só é limpa pelo botão "Remover" do Praticar
+    // "Lembrei" não tira da lista de erros: só acertos escritos (recordErrorListHit) ou "Remover"
     record.interval = nextInterval(record, "good");
     record.nextReview =
       Date.now() + record.interval * 24 * 60 * 60 * 1000;
@@ -620,6 +660,7 @@ if (typeof window !== "undefined") {
   window.loadSRS = loadSRS;
   window.saveSRS = saveSRS;
   window.recordSRSError = recordSRSError;
+  window.recordErrorListHit = recordErrorListHit;
   window.getErrorCards = getErrorCards;
   window.getDueCards = getDueCards;
   window.getMasterySummary = getMasterySummary;
@@ -638,6 +679,7 @@ if (typeof window !== "undefined") {
     getErrorCards,
     getDueCards,
     recordMasteryHit,
+    recordErrorListHit,
     isItemMastered,
     getMasterySummary,
     isItemInErrorList,
@@ -666,6 +708,7 @@ if (typeof module !== "undefined" && module.exports) {
     getErrorCards,
     getDueCards,
     recordMasteryHit,
+    recordErrorListHit,
     isItemMastered,
     getMasterySummary,
     isItemInErrorList,

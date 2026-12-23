@@ -350,6 +350,8 @@ function submitMasteryPathAnswer(e) {
   // Erro em qualquer modo manda a palavra para a lista de erros
   if (result.status === "incorrect" && typeof window !== "undefined" && typeof window.recordSRSError === "function") {
     window.recordSRSError(getTerm(item));
+  } else if (result.status !== "incorrect" && typeof window !== "undefined" && typeof window.recordErrorListHit === "function") {
+    window.recordErrorListHit(item);
   }
 
   if (input) input.disabled = true;

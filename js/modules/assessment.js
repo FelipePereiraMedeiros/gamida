@@ -16,6 +16,7 @@ const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModul
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 const escapeHTML = (typeof window !== "undefined" && window.escapeHTML) || _evalModule.escapeHTML;
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
+const recordErrorListHit = (typeof window !== "undefined" && window.recordErrorListHit) || _srsModule.recordErrorListHit;
 const recordSRSError = (typeof window !== "undefined" && window.recordSRSError) || _srsModule.recordSRSError;
 const isAlphabetChapter = (typeof window !== "undefined" && window.isAlphabetChapter) || _stateModule.isAlphabetChapter;
 
@@ -24,6 +25,7 @@ let assessIndex = 0;
 let assessAnswersMap = {};
 let assessTimerInterval = null;
 let assessTimeCount = 0;
+let assessTimerTick = null;
 
 const safeToggle = (typeof window !== "undefined" && window.safeToggle) || _stateModule.safeToggle || function safeToggle(id, isVisible) {
   if (typeof document === "undefined") return null;
@@ -343,10 +345,16 @@ function startSimulado() {
 function startAssessmentTimer() {
   if (assessTimerInterval) clearInterval(assessTimerInterval);
   const isCountdown = SimConfig.time > 0;
+  // O tempo sai do relógio do aparelho, e não da contagem de batidas: com a tela bloqueada
+  // o navegador suspende o setInterval, e a prova ganharia minutos
+  const startedAt = Date.now();
+  const initialCount = assessTimeCount;
+  let elapsed = 0;
 
-  assessTimerInterval = setInterval(() => {
+  assessTimerTick = () => {
+    elapsed = Math.max(elapsed, Math.floor((Date.now() - startedAt) / 1000));
     if (isCountdown) {
-      assessTimeCount--;
+      assessTimeCount = Math.max(0, initialCount - elapsed);
       if (assessTimeCount <= 0) {
         clearInterval(assessTimerInterval);
         assessTimerInterval = null;
@@ -355,7 +363,7 @@ function startAssessmentTimer() {
         return;
       }
     } else {
-      assessTimeCount++;
+      assessTimeCount = initialCount + elapsed;
     }
 
     if (typeof document !== "undefined") {
@@ -369,7 +377,15 @@ function startAssessmentTimer() {
         timerEl.textContent = `${mins}:${secs}`;
       }
     }
-  }, 1000);
+  };
+  assessTimerInterval = setInterval(assessTimerTick, 1000);
+}
+
+// Ao desbloquear a tela ou voltar à aba, o relógio se acerta na hora
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && assessTimerInterval && assessTimerTick) assessTimerTick();
+  });
 }
 
 /**
@@ -599,6 +615,8 @@ function finishAssessment() {
     if (ans.evalResult.status === "incorrect") {
       chapterErrors[cid].errors++;
       recordSRSError(getTerm(ans.question));
+    } else {
+      recordErrorListHit(ans.question);
     }
   });
 

@@ -103,4 +103,52 @@ module.exports = [
       await context.close();
     },
   },
+  {
+    name: "Simulado: o relógio corre com a tela bloqueada e entrega a prova quando o tempo acaba",
+    fn: async (env) => {
+      const { page, context, errors } = await openApp(env, { storage: { gamida_lastChap_hebrew: "kelley_03" } });
+      await page.evaluate(() => {
+        // Tela bloqueada: o relógio do aparelho anda, mas o navegador não dispara o setInterval
+        const realNow = Date.now.bind(Date);
+        window.__skip = 0;
+        Date.now = () => realNow() + window.__skip;
+        const realInterval = window.setInterval.bind(window);
+        window.setInterval = (fn, ms) => realInterval(fn, ms === 1000 ? 1e8 : ms);
+        window.__unlock = (minutes) => {
+          window.__skip += minutes * 60000;
+          document.dispatchEvent(new Event("visibilitychange"));
+        };
+        switchTab("assessment"); openSimuladoConfig(); setSimConfig("time", 15); startSimulado();
+      });
+      await page.evaluate(() => window.__unlock(10));
+      env.assert.ok(/^0(5:00|4:5\d)$/.test(await page.textContent("#assessment-timer")), await page.textContent("#assessment-timer"));
+      await page.evaluate(() => window.__unlock(6));
+      env.assert.ok(await page.isVisible("#assessment-results"), "o tempo acabou e a prova continuou aberta");
+      env.assert.deepStrictEqual(errors, []);
+      await context.close();
+    },
+  },
+  {
+    name: "Lista de erros: o terceiro dia de acerto escrito tira a palavra, na prática e no Caminho do domínio",
+    fn: async (env) => {
+      const { page, context, errors } = await openApp(env, { storage: { gamida_lastChap_hebrew: "kelley_03" } });
+      const twoDays = () => page.evaluate(() => { Object.values(AppState.srs).forEach((r) => { r.errorHits = 2; r.errorHitDay = "2020-01-01"; }); });
+      await page.evaluate(() => { recordSRSError(getTerm(AppState.currentQuestion)); });
+      await twoDays();
+      await page.evaluate(() => checkPracticeAnswer(AppState.currentQuestion.translations[0]));
+      env.assert.strictEqual(await page.textContent("#feedback-title"), "Saiu da lista de erros!");
+      env.assert.strictEqual(await page.evaluate(() => getErrorCards().length), 0);
+
+      await page.evaluate(() => {
+        switchTab("review"); openMasteryPath(); startMasteryPathChapter("kelley_03");
+        recordSRSError(getTerm(MasteryPathModule.getSession().queue[0]));
+      });
+      await twoDays();
+      await page.fill("#path-input", await page.evaluate(() => MasteryPathModule.getSession().queue[0].translations[0]));
+      await page.press("#path-input", "Enter");
+      env.assert.strictEqual(await page.evaluate(() => getErrorCards().length), 0);
+      env.assert.deepStrictEqual(errors, []);
+      await context.close();
+    },
+  },
 ];

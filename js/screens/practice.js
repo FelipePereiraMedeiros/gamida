@@ -845,7 +845,8 @@ function registerMasteryHit() {
   return AppState.exerciseMode !== "choice" && recordMasteryHit(AppState.currentQuestion);
 }
 
-function correctAnswerTitle(justMastered) {
+function correctAnswerTitle(justMastered, leftErrorList) {
+  if (leftErrorList) return "Saiu da lista de erros!";
   if (justMastered) return "Termo dominado!";
   if (AppState.streak > 0 && AppState.streak % 5 === 0) return `${AppState.streak} seguidas!`;
   return "Excelente! Tradução Correta!";
@@ -978,7 +979,9 @@ function checkPracticeAnswer(userAnswer, pickedOption) {
       "border-emerald-500/50",
     );
     icon.textContent = "✅";
-    title.textContent = correctAnswerTitle(registerMasteryHit());
+    const wasInErrorList = isItemInErrorList(AppState.currentQuestion);
+    const justMastered = registerMasteryHit();
+    title.textContent = correctAnswerTitle(justMastered, wasInErrorList && !isItemInErrorList(AppState.currentQuestion));
     title.className = "font-bold text-sm text-emerald-400";
     detail.textContent = isReverse
       ? `${questionTerm} significa "${allTranslations}".`

@@ -590,8 +590,8 @@ function updateMasteryStats() {
   });
 }
 
-// Acertar não tira da lista de erros (regra do srs.js): só o "Remover" da prática
-const HOW_TO_CLEAR = "Para tirar uma palavra da lista, use “Remover” em Estudar, modo Erros.";
+// Regra em recordErrorListHit (srs.js)
+const HOW_TO_CLEAR = "Uma palavra sai da lista com 3 acertos escritos em dias diferentes, ou por “Remover” em Estudar, modo Erros.";
 
 function updateReviewDueBadge() {
   if (typeof document === "undefined") return;
