@@ -1207,7 +1207,8 @@ if (typeof document !== "undefined") {
 
     if (isPracticeVisible && isStdPanelVisible && e.key === "Enter") {
       // Enter em um botão de ação do feedback aciona o botão, não a próxima questão
-      if (document.activeElement && ["btn-feedback-analysis", "btn-feedback-override"].includes(document.activeElement.id)) return;
+      const focused = document.activeElement;
+      if (focused && ["btn-feedback-analysis", "btn-feedback-override"].includes(focused.id) && !focused.classList.contains("hidden")) return;
 
       // Se a resposta já foi verificada, QUALQUER tecla Enter avança imediatamente para a próxima questão
       if (AppState.isPracticeAnswered) {
