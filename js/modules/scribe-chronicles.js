@@ -863,7 +863,7 @@ function showCredits() {
         "Caçada completa, bestiário ilustrado, mapa dos capítulos, batalha em tela cheia, interface em pixel, música e efeitos sonoros",
       ])}</section>
     </div>
-    <p class="sc-muted sc-small">Referências de estudo: Page H. Kelley, Gramática do Hebraico Bíblico; Johannes Bergmann, Gramática do Grego do Novo Testamento. A citação não indica vínculo nem endosso.</p>
+    <p class="sc-muted sc-small">Referências de estudo: Page H. Kelley, Gramática do Hebraico Bíblico; Johannes Bergmann, Introdução ao Grego Bíblico. A citação não indica vínculo nem endosso.</p>
     <div class="sc-row"><button type="button" class="sc-btn sc-btn--ghost" id="sc-back">Grimório</button></div>
   </div>`);
   on("#sc-back", showBook);

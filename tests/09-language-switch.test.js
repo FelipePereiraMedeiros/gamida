@@ -42,6 +42,11 @@ suite.test('Rodapé pedagógico referencia a gramática de Johannes Bergmann (Th
   assert.includes(html, 'Johannes Bergmann', 'Autor Johannes Bergmann ausente no HTML');
   assert.includes(html, 'Thomas Nelson', 'Editora Thomas Nelson ausente no HTML');
   assert.includes(html, 'Introdução ao Grego Bíblico', 'Título da gramática ausente no HTML');
+  const read = (...parts) => require('fs').readFileSync(require('path').join(__dirname, '..', ...parts), 'utf8');
+  [['rodapé do grego', uiJs], ['créditos das Crônicas', read('js', 'modules', 'scribe-chronicles.js')], ['CREDITOS.md', read('CREDITOS.md')]].forEach(([where, text]) => {
+    assert.includes(text, 'Introdução ao Grego Bíblico', `Título real do livro ausente: ${where}`);
+    assert.isFalse(text.includes('Gramática do Grego do Novo Testamento'), `Título errado do livro: ${where}`);
+  });
 });
 
 module.exports = suite;

@@ -1369,7 +1369,7 @@ function applyLanguageUI() {
 
     if (footnoteEl) {
       footnoteEl.innerHTML =
-        'Este sistema é uma ferramenta complementar de estudo e prática que segue a <strong class="text-slate-200 font-semibold">"Gramática do Grego do Novo Testamento"</strong> de <strong class="text-slate-200 font-semibold">Johannes Bergmann</strong> (Editora Thomas Nelson Brasil)';
+        'Este sistema é uma ferramenta complementar de estudo e prática que segue a <strong class="text-slate-200 font-semibold">"Introdução ao Grego Bíblico"</strong> de <strong class="text-slate-200 font-semibold">Johannes Bergmann</strong> (Editora Thomas Nelson Brasil)';
     }
 
     textElements.forEach((el) => {

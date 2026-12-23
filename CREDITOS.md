@@ -60,4 +60,4 @@ As letras em pixel das Crônicas usam a Pixelify Sans (The Pixelify Sans Project
 
 ## Referências
 
-As gramáticas citadas como referência de estudo (Page H. Kelley, *Gramática do Hebraico Bíblico*; Johannes Bergmann, *Gramática do Grego do Novo Testamento*) pertencem aos respectivos autores e editoras. A citação não indica vínculo nem endosso. Os textos bíblicos nos idiomas originais são de domínio público.
+As gramáticas citadas como referência de estudo (Page H. Kelley, *Gramática do Hebraico Bíblico*; Johannes Bergmann, *Introdução ao Grego Bíblico*) pertencem aos respectivos autores e editoras. A citação não indica vínculo nem endosso. Os textos bíblicos nos idiomas originais são de domínio público.
