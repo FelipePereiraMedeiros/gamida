@@ -2,7 +2,7 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 10/12/2026 · versão no repositório: **2.65.0** (branch `dev`).
+> Última atualização: 23/12/2026 · versão no repositório: **2.66.0** (branch local `revisao/2026-12-23`, ainda não enviada à `dev`).
 
 ---
 
@@ -33,9 +33,9 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - não mexa na `main` sem autorização.
 - **Versão a cada mudança:** `node scripts/bump-version.js X.Y.Z`. O script atualiza `package.json`, `js/boot.js`, `index.html` (rodapé), `js/modules/state.js`, `js/app.js`, `js/data-loader.js` e o teste de integridade. Também refaz o `sw.js` e o `css/tailwind.css`.
 - **Testes antes de enviar:**
-  - `npm run test:unit` (317 casos);
+  - `npm run test:unit` (331 casos);
   - `npm run test:py` (5);
-  - `npm run e2e` (43, Playwright), sempre que mexer em telas, jogos ou perfis;
+  - `npm run e2e` (53, Playwright), sempre que mexer em telas, jogos ou perfis;
   - o CI (`.github/workflows/testes.yml`) roda tudo e também `npm run build`.
 - **Cabeçalho de copyright** em todo arquivo novo: `node scripts/license-headers.js`.
 - **Sem CDN.** Tailwind compilado em `css/tailwind.css`, sempre com as classes escritas por extenso.
@@ -135,7 +135,13 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 7. **Opcionais, aguardando o Felipe:**
    - **"não indexar"**: tirar o site das buscas;
    - tirar do ambiente das sessões o host liberado, se não for mais útil.
-8. **Ideia não autorizada:** migrar os scripts para **módulos ES** (import/export). Só numa branch separada (`modulos`) e só com autorização do Felipe; ele se preocupa com quebrar o app em semana de prova.
+8. **Dados para o Felipe conferir com a gramática** (achados na revisão de 23/12; nada foi alterado):
+   - `licao_26`, itens 1 (טָמֵא) e 5 (קָדַשׁ): a tradução "ele foi" parece cortada ("ele foi impuro", "ele foi santo"); hoje "foi" é aceito como certo.
+   - ἐπί, κατά e παρά têm grafias diferentes nas lições 4 e 8 do grego (apóstrofos trocados). O programa as trata como palavras distintas, com progresso separado. Unificar muda a chave do progresso: decidir antes.
+   - רָעָה é "mal" na `kelley_08` e "pastorear" na `kelley_20`: com as duas lições juntas, a prática só aceita a primeira.
+   - `bergmann_01`, item 18 (τ): "tau" repetido. 36 frases do hebraico trazem "deus", "davi" etc. em minúscula na primeira tradução.
+   - Rodapé do grego, créditos das Crônicas e `CREDITOS.md` chamam o livro do Bergmann de "Gramática do Grego do Novo Testamento"; `docs/referencias.md` e o resto do app usam "Introdução ao Grego Bíblico".
+9. **Ideia não autorizada:** migrar os scripts para **módulos ES** (import/export). Só numa branch separada (`modulos`) e só com autorização do Felipe; ele se preocupa com quebrar o app em semana de prova.
 
 ## 6. Decisões tomadas (e por quê)
 
@@ -148,6 +154,12 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **2.66.0:** revisão geral do código, com teste de regressão para cada correção:
+  - *conteúdo do aluno:* apagar o alfabeto não descarta mais capítulos próprios; dois toques na troca de idioma não misturam o material; o aviso de duas abas oferece recarregar;
+  - *correção das respostas:* interrogação esquecida é deslize; tradução de outra palavra ("irmã" por "irmão") é erro; o guardião não pergunta mais o caso de preposições;
+  - *revisão espaçada:* errar recomeça do intervalo curto; rever antes de vencer não aumenta o intervalo; Morte Súbita soma domínio e o Caminho do domínio registra erros;
+  - *teclado e celular:* tecla presa responde uma vez só; busca de hebraico sem vogais; tabelas pelo teclado;
+  - *sincronização (desligada):* quatro casos de perda de progresso fechados antes de ligar o login.
 - **2.65.0:** auditoria de direitos autorais (`docs/direitos-autorais.md`): pronúncia do alfabeto grego e uma instrução de tela, copiadas do Bergmann, reescritas.
 - **2.64.8:** roadmap registra que repositório privado derruba o GitHub Pages no plano Free (aconteceu em 10/12 e foi revertido).
 - **2.64.7:** roadmap: passos 1 e 2 do Google concluídos; publicação do login em espera.
@@ -176,6 +188,8 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - para testar "sem internet", espere o service worker controlar a página (recarregar e esperar `navigator.serviceWorker.controller`) antes de `setOffline`;
   - para abrir o site publicado: `chromium.launch({ proxy: { server: process.env.HTTPS_PROXY } })`. O navegador já confia no certificado do proxy.
 - **Rede das sessões:** só alcança hosts liberados. Consultas à documentação do Google, do Cloudflare ou do GitHub falham; não invente detalhes de telas, peça print ao Felipe.
+- **Troca de idioma:** carregue o material antes de mudar `AppState.language`. As chaves gravadas usam o idioma atual; mudar antes grava o progresso de um no outro.
+- **Tolerância de digitação:** `evaluateAnswer` consulta o vocabulário aberto (`AppState.chapters`) para saber se a resposta é outra palavra. Em teste sem navegador, passe `glosses` nas opções.
 - **Lições `special`:**
   - ficam fora das Crônicas, do Caminho do domínio, da Chuva (a não ser que escolhidas) e das seleções de várias lições;
   - nos testes, use uma lição especial de mentira (`licao_especial`), não os dados reais.
