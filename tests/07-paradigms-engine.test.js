@@ -523,7 +523,7 @@ suite.test('Grego usa os resumos do livro e corrige o optativo e ἵημι', () 
   assert.isTrue(!all.some(p => p.title === 'Terminações do Modo Optativo'), 'A tabela antiga divergia do livro');
 
   const mi = all.find(p => p.title === 'Radicais Reduplicados dos Verbos em -μι');
-  assert.equal(mi.rows.find(r => r[0] === 'ἵημι')[2], 'ἥ- / ἕ-');
+  assert.equal(mi.rows.find(r => r[0] === 'ἵημι')[2], 'ἡ- / ἑ-');
   assert.equal(all.find(p => p.title === 'Artigo Definido').rows.length, 8, 'Singular e plural num quadro só');
 });
 

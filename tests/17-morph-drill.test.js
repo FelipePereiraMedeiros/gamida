@@ -68,6 +68,31 @@ suite.test('Lê a morfologia do papel sintático quando falta a flexão', () => 
   assert.deepEqual(p.genero, [M.NA], 'ἐγώ e σύ não têm gênero');
 });
 
+suite.test('Classe das palavras invariáveis segue a do vocabulário da gramática', () => {
+  const expected = {
+    'οὐ': ['Advérbio'], 'μή': ['Advérbio'],
+    'δέ': ['Conjunção', 'Partícula'], 'εἰ': ['Conjunção', 'Partícula'],
+    'ἰδού': ['Partícula'], 'πῶς': ['Advérbio', 'Partícula'],
+  };
+  const seen = new Set();
+  greekData.forEach((c) => (c.sentences || []).forEach((s) => s.tokens.forEach((t) => {
+    if (!expected[t.lemma]) return;
+    seen.add(t.lemma);
+    assert.deepEqual([...M.extractGreekMorphology(t).classe].sort(), expected[t.lemma], `${s.id} ${t.text}`);
+  })));
+  assert.equal(seen.size, Object.keys(expected).length);
+});
+
+suite.test('Ἴδε é partícula invariável, e não imperativo, em todas as frases', () => {
+  const tokens = greekData.flatMap((c) => c.sentences || []).flatMap((s) => s.tokens).filter((t) => t.text === 'Ἴδε');
+  assert.equal(tokens.length, 2);
+  tokens.forEach((t) => {
+    const e = M.extractGreekMorphology(t);
+    assert.isTrue(e.classe.includes('Partícula') && !e.classe.includes('Verbo'));
+    assert.deepEqual(e.modo, [M.NA]);
+  });
+});
+
 suite.test('Particípio declina; infinitivo não tem pessoa nem caso', () => {
   const pt = M.extractGreekMorphology(tok('Verbo (Particípio)', 'Particípio presente ativo, nominativo masculino singular'));
   assert.deepEqual(pt.modo, ['Particípio']);

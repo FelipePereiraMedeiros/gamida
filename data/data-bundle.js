@@ -2,7 +2,7 @@
 /**
  * Gamida Data Bundle - Offline & Standalone Fallback
  * Gerado automaticamente via scripts/build-bundle.js
- * Data: 2026-12-23T22:49:15.022Z
+ * Data: 2026-12-23T22:51:08.652Z
  */
 window.GAMIDA_DEFAULT_DATA = {
   hebrew: [
@@ -31045,7 +31045,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "De",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Partícula coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Estabelece contraste com o versículo anterior ('porém / no entanto')."
           },
           {
@@ -32001,7 +32001,7 @@ window.GAMIDA_DEFAULT_DATA = {
         "transliteration": "Kai legei autō, Amēn amēn legō hymin, ap’ arti opsesthe ton ouranon aneōgota, kai tous angelous tou Theou anabainontas kai katabainontas epi ton huion tou anthrōpou.",
         "translations": [
           "E lhe diz: Em verdade, em verdade digo a vocês: de agora em diante verão o céu aberto, e os anjos de Deus subindo e descendo sobre o Filho do Homem.",
-          "E diz a ele, Em verdade em verdade digo a vocês, agora verão o céu aberto, e os anjos de Deus subindo e descendo sobre o filho do homem."
+          "E diz a ele, Em verdade em verdade digo a vocês, desde agora verão o céu aberto, e os anjos de Deus subindo e descendo sobre o filho do homem."
         ],
         "type": "Frase",
         "syntax_type": "Período Composto: Discurso Direto Solene com Objeto Direto Participial",
@@ -33671,7 +33671,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "hopou",
             "lemma": "ὅπου",
             "composite": false,
-            "word_class": "Advérbio relativo de lugar",
+            "word_class": "Partícula / Advérbio relativo de lugar",
             "syntax_role": "Introduz a oração objetiva de lugar ('aonde')",
             "inflection": "Advérbio invariável",
             "context_meaning": "aonde"
@@ -33876,7 +33876,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "pōs",
             "lemma": "πῶς",
             "composite": false,
-            "word_class": "Advérbio interrogativo",
+            "word_class": "Partícula / Advérbio interrogativo",
             "syntax_role": "Modificador adverbial interrogativo de modo ('como')",
             "inflection": "Advérbio invariável",
             "context_meaning": "como"
@@ -35928,7 +35928,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ei",
             "lemma": "εἰ",
             "composite": false,
-            "word_class": "Conjunção condicional",
+            "word_class": "Partícula / Conjunção condicional",
             "syntax_role": "Introduz oração subordinada adverbial condicional ('se')",
             "inflection": "Conjunção invariável",
             "context_meaning": "se"
@@ -36024,7 +36024,7 @@ window.GAMIDA_DEFAULT_DATA = {
           "mas o maior destes é o amor."
         ],
         "type": "Frase",
-        "syntax_type": "Oração Copulativa Elíptica com Genitivo de Comparação (§ 7)",
+        "syntax_type": "Oração Copulativa Elíptica com Comparativo em Sentido Superlativo e Genitivo Partitivo (§ 7)",
         "notes": "1Co 13.13. O comparativo μείζων é usado com sentido superlativo: \"o maior destes\" (Bergmann § 7.4.2.b, que usa este versículo). τούτων funciona como genitivo partitivo (\"dentre estes\", § 6.3.B.4).",
         "favorite": false,
         "tokens": [
@@ -36057,7 +36057,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo adversativo/discursivo ('mas / porém')",
             "inflection": "Conjunção invariável",
             "context_meaning": "mas"
@@ -36253,9 +36253,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula de negação",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação requerida com modo subjuntivo ('não')",
-            "inflection": "Partícula de negação invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -37822,10 +37822,11 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "Ide",
             "lemma": "ὁράω",
             "composite": false,
-            "word_class": "Interjeição demonstrativa (Imperativo)",
-            "syntax_role": "Forma imperativa fossilizada como interjeição de chamada ('Eis / Vê')",
-            "inflection": "Imperativo 2ª pessoa singular",
-            "context_meaning": "Eis"
+            "word_class": "Partícula demonstrativa / Interjeição",
+            "syntax_role": "Chama a atenção para o que vem no nominativo ('Eis')",
+            "inflection": "Partícula invariável",
+            "context_meaning": "Eis",
+            "notes": "Na origem é o imperativo do 2º aoristo de ὁράω (rad. ἰδ-); aqui a forma está fixa, sem objeto no acusativo, e se traduz por \"eis\", como ἰδού (Bergmann, vocabulário da lição 14)."
           },
           {
             "index": 14,
@@ -38416,7 +38417,7 @@ window.GAMIDA_DEFAULT_DATA = {
         ],
         "type": "Frase",
         "syntax_type": "Oração Subordinada Causal com Preposição Imprópria (§ 8)",
-        "notes": "Jo 15.5. A preposição imprópria χωρίς ('sem / à parte de') rege genitivo de separação (a gramática não trata χωρίς; o versículo é usado na § 19.3.3.a como exemplo de infinitivo complementar de δύναμαι).",
+        "notes": "Jo 15.5. A preposição imprópria χωρίς ('sem / à parte de') rege genitivo de separação (Bergmann, vocabulário da lição 18; o versículo é usado na § 19.3.3.a como exemplo de infinitivo complementar de δύναμαι).",
         "favorite": false,
         "tokens": [
           {
@@ -38440,7 +38441,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "syntax_role": "Preposição imprópria de exclusão/separação regendo genitivo ('sem / à parte de')",
             "inflection": "Rege caso genitivo",
             "context_meaning": "sem",
-            "notes": "Preposição imprópria χωρίς com genitivo (fora do vocabulário da gramática)"
+            "notes": "Preposição imprópria χωρίς com genitivo (Bergmann, vocabulário da lição 18)"
           },
           {
             "index": 3,
@@ -38938,10 +38939,11 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "Ide",
             "lemma": "ὁράω",
             "composite": false,
-            "word_class": "Interjeição exclamativa",
-            "syntax_role": "Partícula exclamativa demonstrativa ('Eis / Vê')",
-            "inflection": "Imperativo 2ª pessoa singular",
-            "context_meaning": "Eis"
+            "word_class": "Partícula demonstrativa / Interjeição",
+            "syntax_role": "Chama a atenção para o que vem no nominativo ('Eis')",
+            "inflection": "Partícula invariável",
+            "context_meaning": "Eis",
+            "notes": "Na origem é o imperativo do 2º aoristo de ὁράω (rad. ἰδ-); aqui a forma está fixa, sem objeto no acusativo, e se traduz por \"eis\", como ἰδού (Bergmann, vocabulário da lição 14)."
           },
           {
             "index": 2,
@@ -40286,7 +40288,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "hopou",
             "lemma": "ὅπου",
             "composite": false,
-            "word_class": "Advérbio relativo de lugar",
+            "word_class": "Partícula / Advérbio relativo de lugar",
             "syntax_role": "Conectivo adverbial locativo ('onde')",
             "inflection": "Advérbio invariável",
             "context_meaning": "onde"
@@ -41172,7 +41174,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo adversativo ('Mas / Porém')",
             "inflection": "Conjunção invariável",
             "context_meaning": "Mas"
@@ -42051,7 +42053,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo de transição discursiva ('e / porém')",
             "inflection": "Conjunção invariável",
             "context_meaning": "e"
@@ -42220,7 +42222,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo de transição ('porém / e')",
             "inflection": "Conjunção invariável",
             "context_meaning": "e"
@@ -42931,7 +42933,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo de transição ('E / Porém')",
             "inflection": "Conjunção invariável",
             "context_meaning": "E"
@@ -43637,7 +43639,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo de transição discursiva ('e / porém')",
             "inflection": "Conjunção invariável",
             "context_meaning": "e"
@@ -43773,7 +43775,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo de transição narrativo ('e / enquanto')",
             "inflection": "Conjunção invariável",
             "context_meaning": "e"
@@ -43896,7 +43898,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "δίδωμι",
             "composite": false,
             "word_class": "Verbo em -μι (Particípio 2º Aoristo)",
-            "syntax_role": "Particípio 2º aoristo ativo com raiz do- (nominativo masculino singular: 'tendo dado / dando')",
+            "syntax_role": "Particípio 2º aoristo ativo com raiz δο- (nominativo masculino singular: 'tendo dado / dando')",
             "inflection": "2º aoristo do particípio ativo, nominativo masculino singular",
             "context_meaning": "dando",
             "notes": "2º aoristo de δίδωμι (Bergmann § 20.4–20.7)"
@@ -44033,7 +44035,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "Hote",
             "lemma": "ὅτε",
             "composite": false,
-            "word_class": "Advérbio / Conjunção temporal",
+            "word_class": "Partícula / Conjunção temporal",
             "syntax_role": "Conjunção temporal ('Quando')",
             "inflection": "Conjunção invariável",
             "context_meaning": "Quando"
@@ -45164,7 +45166,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo adversativo ('mas / porém')",
             "inflection": "Conjunção invariável",
             "context_meaning": "mas"
@@ -45673,7 +45675,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo de resposta ('E / Mas')",
             "inflection": "Conjunção invariável",
             "context_meaning": "E"
@@ -46091,9 +46093,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula de negação subjetiva",
+            "word_class": "Advérbio de negação subjetiva",
             "syntax_role": "Negação dependente do infinitivo compondo litotes ('não')",
-            "inflection": "Partícula de negação invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -47125,7 +47127,7 @@ window.GAMIDA_DEFAULT_DATA = {
         ],
         "type": "Frase",
         "syntax_type": "Período Misto com Oração Relativa Correlativa e Infinitivo Complementar (§ 13)",
-        "notes": "Jo 1.12. Contém ὄνομα (3ª declinação, acusativo singular neutro) e o dativo plural autois / tois pisteuousin (Bergmann § 13.2; dativo de objeto indireto: § 13.4.A.1).",
+        "notes": "Jo 1.12. Contém ὄνομα (3ª declinação, acusativo singular neutro) e o dativo plural αὐτοῖς / τοῖς πιστεύουσιν (Bergmann § 13.2; dativo de objeto indireto: § 13.4.A.1).",
         "favorite": false,
         "tokens": [
           {
@@ -47145,7 +47147,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo adversativo brando de transição ('porém / mas').",
             "inflection": "Conjunção invariável",
             "context_meaning": "mas"
@@ -47511,7 +47513,7 @@ window.GAMIDA_DEFAULT_DATA = {
         ],
         "type": "Frase",
         "syntax_type": "Período Composto com Imperativo Exortativo e Negação Enfática Subjuntiva (§ 13)",
-        "notes": "Gl 5.16. Destaca dois termos fundamentais da 3ª declinação: Πνεῦμα / Πνεύματι (neutro, dativo instrumental) e σάρξ / σαρκός (feminino em gutural, genitivo) (Bergmann § 13.2; dativo de modo: § 13.4.A.8, que cita Gl 5.16).",
+        "notes": "Gl 5.16. Destaca dois termos fundamentais da 3ª declinação: Πνεῦμα / Πνεύματι (neutro, dativo de modo/maneira) e σάρξ / σαρκός (feminino em gutural, genitivo) (Bergmann § 13.2; § 13.4.A.8, que cita Gl 5.16).",
         "favorite": false,
         "tokens": [
           {
@@ -47531,7 +47533,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo de transição discursiva ('porém / mas').",
             "inflection": "Conjunção invariável",
             "context_meaning": "porém"
@@ -47610,9 +47612,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula de negação enfática",
+            "word_class": "Advérbio de negação enfática",
             "syntax_role": "Segundo elemento da construção com subjuntivo οὐ μή denotando certeza negativa ('não').",
-            "inflection": "Partícula de negação invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -49001,9 +49003,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "idou",
             "lemma": "ἰδού",
             "composite": false,
-            "word_class": "Interjeição demonstrativa",
+            "word_class": "Partícula demonstrativa",
             "syntax_role": "Partícula exclamativa demonstrativa ('eis que / vede')",
-            "inflection": "Interjeição invariável",
+            "inflection": "Partícula invariável",
             "context_meaning": "eis que"
           },
           {
@@ -50311,9 +50313,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula de negação",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação apropriada para particípios ('não')",
-            "inflection": "Partícula de negação invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -50540,9 +50542,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula de negação",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação de particípio ('não')",
-            "inflection": "Partícula de negação invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -51512,7 +51514,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo coordenativo ('e / porém')",
             "inflection": "Conjunção invariável",
             "context_meaning": "e"
@@ -51717,7 +51719,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Conectivo discursivo ('porém / e')",
             "inflection": "Conjunção invariável",
             "context_meaning": "porém"
@@ -51891,7 +51893,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "Pōs",
             "lemma": "πῶς",
             "composite": false,
-            "word_class": "Advérbio interrogativo",
+            "word_class": "Partícula / Advérbio interrogativo",
             "syntax_role": "Modificador interrogativo de modo ('Como')",
             "inflection": "Advérbio invariável",
             "context_meaning": "Como"
@@ -52911,9 +52913,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula de negação",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação de particípio ('não')",
-            "inflection": "Partícula de negação invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -55578,9 +55580,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "Mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula negativa",
-            "syntax_role": "Partícula negativa com subjuntivo proibitivo ('não')",
-            "inflection": "Partícula negativa invariável",
+            "word_class": "Advérbio de negação",
+            "syntax_role": "Advérbio de negação com subjuntivo proibitivo ('não')",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -55688,9 +55690,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ouk",
             "lemma": "οὐ",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Advérbio de negação objetiva ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -56206,9 +56208,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ou",
             "lemma": "οὐ",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação objetiva ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -56305,9 +56307,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ou",
             "lemma": "οὐ",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação indicativa ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -57519,7 +57521,7 @@ window.GAMIDA_DEFAULT_DATA = {
         ],
         "type": "Frase",
         "syntax_type": "Proibição imperativa com apóstrofe vocativa seguida de oração subordinada com verbo contraído μισέω",
-        "notes": "1Jo 3.13. Ilustra a contração de ε + ε = ει em μισεῖ (μισέ-ει > μισεῖ).",
+        "notes": "1Jo 3.13. Ilustra a contração de ε + ει = ει em μισεῖ (μισέ-ει > μισεῖ, Bergmann § 20.1).",
         "tokens": [
           {
             "index": 1,
@@ -57527,9 +57529,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "Mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula negativa",
-            "syntax_role": "Partícula de negação volitiva ('não')",
-            "inflection": "Partícula negativa invariável",
+            "word_class": "Advérbio de negação",
+            "syntax_role": "Advérbio de negação volitiva ('não')",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -57571,7 +57573,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ei",
             "lemma": "εἰ",
             "composite": false,
-            "word_class": "Conjunção subordinativa",
+            "word_class": "Partícula / Conjunção subordinativa",
             "syntax_role": "Conjunção condicional/explicativa com tom de fato ('se, pelo fato de que')",
             "inflection": "Conjunção subordinativa invariável",
             "context_meaning": "se, pelo fato de que"
@@ -57907,9 +57909,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação condicional ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -57984,9 +57986,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ou",
             "lemma": "οὐ",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação objetiva ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -58251,9 +58253,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação com particípio ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -58376,9 +58378,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação volitiva com subjuntivo exortativo ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -58409,7 +58411,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mēde",
             "lemma": "μηδέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa negativa",
+            "word_class": "Partícula / Conjunção coordenativa negativa",
             "syntax_role": "Conjunção aditiva negativa ('nem, tampouco')",
             "inflection": "Conjunção coordenativa negativa invariável",
             "context_meaning": "nem, tampouco"
@@ -58660,7 +58662,7 @@ window.GAMIDA_DEFAULT_DATA = {
           [
             "ἵημι",
             "enviar, soltar",
-            "ἥ- / ἕ-",
+            "ἡ- / ἑ-",
             "ἱη- / ἱε-"
           ],
           [
@@ -59883,7 +59885,7 @@ window.GAMIDA_DEFAULT_DATA = {
           "Agora, pois, permanecem a fé, a esperança e o amor, estas três coisas; mas a maior delas é o amor."
         ],
         "type": "Frase",
-        "syntax_type": "Assíndeto triplo com aposto numeral neutro (τὰ τρία ταῦτα) seguido de oração comparativa com adjetivo comparativo irregular e genitivo de comparação",
+        "syntax_type": "Assíndeto triplo com aposto numeral neutro (τὰ τρία ταῦτα) seguido de oração com o comparativo irregular μείζων em sentido superlativo e genitivo partitivo",
         "notes": "1Co 13.13. Exemplo marcante do numeral 3 (τρία) e do comparativo irregular μείζων usado com sentido superlativo (Bergmann § 7.4.2.b), seguido do genitivo τούτων (\"o maior destes\", tradução da própria gramática).",
         "tokens": [
           {
@@ -59903,7 +59905,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa continuativa",
+            "word_class": "Partícula / Conjunção coordenativa continuativa",
             "syntax_role": "Conjunção pós-positiva adversativa branda ('mas, pois')",
             "inflection": "Conjunção coordenativa continuativa invariável",
             "context_meaning": "mas, pois"
@@ -60002,7 +60004,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa",
+            "word_class": "Partícula / Conjunção coordenativa adversativa",
             "syntax_role": "Conjunção pós-positiva adversativa ('porém, mas')",
             "inflection": "Conjunção coordenativa adversativa invariável",
             "context_meaning": "porém, mas"
@@ -60014,9 +60016,10 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "οὗτος",
             "composite": false,
             "word_class": "Pronome demonstrativo",
-            "syntax_role": "Genitivo neutro plural de comparação ('destas coisas, deles')",
+            "syntax_role": "Genitivo partitivo dependente de μείζων em sentido superlativo (genitivo neutro plural: 'destas coisas, deles')",
             "inflection": "Genitivo neutro plural",
-            "context_meaning": "destas coisas, deles"
+            "context_meaning": "destas coisas, deles",
+            "notes": "Genitivo partitivo (Bergmann § 6.3.B.4; § 7.4.2.b)"
           },
           {
             "index": 13,
@@ -60071,7 +60074,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa",
+            "word_class": "Partícula / Conjunção coordenativa",
             "syntax_role": "Conjunção continuativa/adversativa ('mas, porém')",
             "inflection": "Conjunção coordenativa invariável",
             "context_meaning": "mas, porém"
@@ -60192,9 +60195,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ouk",
             "lemma": "οὐ",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -60725,7 +60728,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ei",
             "lemma": "εἰ",
             "composite": false,
-            "word_class": "Conjunção condicional",
+            "word_class": "Partícula / Conjunção condicional",
             "syntax_role": "Conjunção condicional de 1ª classe — condição real ou realizável ('se')",
             "inflection": "Conjunção condicional",
             "context_meaning": "se"
@@ -60959,7 +60962,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ei",
             "lemma": "εἰ",
             "composite": false,
-            "word_class": "Conjunção condicional",
+            "word_class": "Partícula / Conjunção condicional",
             "syntax_role": "Conjunção condicional de oração irreal do passado ('se')",
             "inflection": "Conjunção condicional",
             "context_meaning": "se"
@@ -60992,9 +60995,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ouk",
             "lemma": "οὐ",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação com apódose ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -61072,7 +61075,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "Ei",
             "lemma": "εἰ",
             "composite": false,
-            "word_class": "Conjunção condicional",
+            "word_class": "Partícula / Conjunção condicional",
             "syntax_role": "Conjunção condicional de 2ª classe irreal do presente ('se')",
             "inflection": "Conjunção condicional",
             "context_meaning": "se"
@@ -61138,9 +61141,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "ouk",
             "lemma": "οὐ",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação ('não')",
-            "inflection": "Partícula negativa invariável",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -61734,7 +61737,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa",
+            "word_class": "Partícula / Conjunção coordenativa adversativa",
             "syntax_role": "Conjunção adversativa pós-positiva ('porém, e')",
             "inflection": "Conjunção adversativa",
             "context_meaning": "porém, e"
@@ -61745,9 +61748,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação condicional ('não')",
-            "inflection": "Partícula negativa",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -61844,7 +61847,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção adversativa",
+            "word_class": "Partícula / Conjunção adversativa",
             "syntax_role": "Conjunção adversativa pós-positiva ('porém, e')",
             "inflection": "Conjunção adversativa",
             "context_meaning": "porém, e"
@@ -61855,9 +61858,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação com subjuntivo ('não')",
-            "inflection": "Partícula negativa",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
@@ -62235,7 +62238,7 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "de",
             "lemma": "δέ",
             "composite": false,
-            "word_class": "Conjunção coordenativa adversativa pospositiva",
+            "word_class": "Partícula / Conjunção coordenativa adversativa pospositiva",
             "syntax_role": "Estabelece o paralelo com a oração anterior ('mas')",
             "inflection": "Conjunção invariável",
             "context_meaning": "mas"
@@ -62513,9 +62516,9 @@ window.GAMIDA_DEFAULT_DATA = {
             "transliteration": "mē",
             "lemma": "μή",
             "composite": false,
-            "word_class": "Partícula negativa",
+            "word_class": "Advérbio de negação",
             "syntax_role": "Negação com subjuntivo ('não')",
-            "inflection": "Partícula negativa",
+            "inflection": "Advérbio de negação invariável",
             "context_meaning": "não"
           },
           {
