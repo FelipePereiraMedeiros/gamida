@@ -14,6 +14,7 @@
 (function () {
 const _req = (path) => (typeof require !== "undefined" ? require(path) : null);
 const State = () => (typeof window !== "undefined" && window.StateModule) || _req("./state.js");
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || _req("./progress-store.js");
 const LANGUAGES = ["hebrew", "greek"];
 const storageKey = (language) => `gamida_${language}_favorites`;
 // Do aparelho, não do perfil (ver SYSTEM_KEYS em profiles.js)
@@ -23,7 +24,7 @@ const keyOf = (item) => State().canonicalTerm(State().getTerm(item));
 
 function load(language) {
   try {
-    const list = JSON.parse(localStorage.getItem(storageKey(language)) || "[]");
+    const list = JSON.parse(ProgressStore.getItem(storageKey(language)) || "[]");
     return Array.isArray(list) ? list.filter((t) => typeof t === "string" && t) : [];
   } catch (_) {
     return [];
@@ -31,12 +32,7 @@ function load(language) {
 }
 
 function save(language, terms) {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(storageKey(language), JSON.stringify([...new Set(terms)]));
-  } catch (err) {
-    console.warn("Aviso ao salvar as favoritas:", err);
-  }
+  ProgressStore.setItem(storageKey(language), JSON.stringify([...new Set(terms)]));
 }
 
 function set(language, item, on) {

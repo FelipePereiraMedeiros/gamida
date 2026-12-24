@@ -89,6 +89,36 @@ suite.test('Arquivo de perfil: leva só o perfil, é validado e restaura tudo', 
   assert.equal(st.getItem('gamida_greek_chapters'), '[]', 'Material intacto');
 });
 
+suite.test('Perfil que não cabe no aparelho: a troca e o arquivo voltam atrás por inteiro', () => {
+  // Cota pela soma, como no navegador; a do teste cabe tudo menos o que cada caso acrescenta
+  const limited = (initial, limit) => {
+    const st = memoryStorage(initial);
+    const { setItem } = st;
+    st.setItem = (k, v) => {
+      const total = Object.entries({ ...st.dump(), [k]: String(v) }).reduce((n, [a, b]) => n + a.length + b.length, 0);
+      if (total > limit) throw new Error('cota');
+      setItem(k, v);
+    };
+    Profiles._setEnvironment({ storage: st, reload: () => {} });
+    return st;
+  };
+  const registry = JSON.stringify({ version: 1, active: 'p_a', profiles: [{ id: 'p_a', name: 'Ana', color: '#e2683c', createdAt: 1 }, { id: 'p_b', name: 'Beto', color: '#3b82f6', createdAt: 1 }] });
+  const stored = {
+    gamida_profiles: registry,
+    gamida_hebrew_srs: JSON.stringify({ a: 'x'.repeat(100) }),
+    gamida_language: 'hebrew',
+    // O pacote do Beto é bem maior: cabe guardado, mas não aberto junto com a cópia da Ana
+    gamida_profile_store_p_b: JSON.stringify({ gamida_greek_srs: 'y'.repeat(3000), gamida_language: 'greek' }),
+  };
+  const size = Object.entries(stored).reduce((n, [a, b]) => n + a.length + b.length, 0);
+  const st = limited(stored, size + 1000);
+  let message = '';
+  try { Profiles.switchProfile('p_b'); } catch (err) { message = err.message; }
+  assert.includes(message, 'Não há espaço');
+  assert.deepEqual(Object.entries(st.dump()).sort(), Object.entries(stored).sort(), 'a troca ficou pela metade');
+  assert.equal(Profiles.getActiveProfile().id, 'p_a');
+});
+
 suite.test('Configuração gravada ao abrir o app não conta como progresso; substituir guarda cópia', () => {
   const { st } = setup({ gamida_language: 'hebrew', gamida_lastChap_hebrew: 'kelley_03', gamida_hebrew_srs: '{}' });
   assert.isTrue(!Profiles.hasProgress(), 'Só configurações e SRS vazio');

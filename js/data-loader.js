@@ -333,7 +333,8 @@ const DataLoader = {
     const scope = grammarRegistry().scope(language, grammar);
     const v = version || ((typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : this.VERSION);
     const saved = await this.storage.setItem(`gamida_${scope}_chapters`, JSON.stringify(chapters));
-    await this.storage.setItem(`gamida_data_version_${scope}`, v);
+    // Sem os capítulos, a versão nova não pode ser marcada: a cópia velha passaria por atualizada
+    if (saved !== false) await this.storage.setItem(`gamida_data_version_${scope}`, v);
     return saved !== false;
   },
 

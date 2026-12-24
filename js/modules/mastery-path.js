@@ -44,6 +44,8 @@ function getChapterTerms(chapter) {
   return terms;
 }
 
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || require("./progress-store.js");
+
 /** O caminho é da gramática: a ordem e as lições são as dela */
 function storageKey(language) {
   const grammars = (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
@@ -54,7 +56,7 @@ function storageKey(language) {
 function loadCompleted(language) {
   if (typeof localStorage === "undefined") return [];
   try {
-    const raw = localStorage.getItem(storageKey(language));
+    const raw = ProgressStore.getItem(storageKey(language));
     const parsed = raw ? JSON.parse(raw) : null;
     return parsed && Array.isArray(parsed.completed) ? parsed.completed : [];
   } catch (_) {
@@ -63,12 +65,7 @@ function loadCompleted(language) {
 }
 
 function saveCompleted(language, completed) {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(storageKey(language), JSON.stringify({ completed }));
-  } catch (err) {
-    console.warn("Aviso ao salvar o Caminho do domínio:", err);
-  }
+  ProgressStore.setItem(storageKey(language), JSON.stringify({ completed }));
 }
 
 /**

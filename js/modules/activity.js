@@ -9,6 +9,7 @@
  */
 
 (function () {
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || require("./progress-store.js");
 const STORAGE_KEY = "gamida_activity";
 const GOAL_KEY = "gamida_daily_goal";
 // Respostas por dia para a meta contar como cumprida, até o aluno definir a própria
@@ -61,7 +62,7 @@ function parseGoal(value) {
 function getDailyGoal() {
   if (typeof localStorage === "undefined") return DAILY_GOAL;
   try {
-    return parseGoal(localStorage.getItem(GOAL_KEY)) || DAILY_GOAL;
+    return parseGoal(ProgressStore.getItem(GOAL_KEY)) || DAILY_GOAL;
   } catch (_) {
     return DAILY_GOAL;
   }
@@ -75,13 +76,7 @@ function getDailyGoal() {
 function setDailyGoal(value) {
   const goal = parseGoal(value);
   if (goal === null) return null;
-  if (typeof localStorage !== "undefined") {
-    try {
-      localStorage.setItem(GOAL_KEY, String(goal));
-    } catch (err) {
-      console.warn("Aviso ao salvar a meta diária no localStorage:", err);
-    }
-  }
+  ProgressStore.setItem(GOAL_KEY, goal);
   updateActivityUI();
   return goal;
 }
@@ -93,28 +88,23 @@ function setDailyGoal(value) {
 function adoptDailyGoal(value) {
   if (typeof localStorage === "undefined") return;
   try {
-    if (parseGoal(localStorage.getItem(GOAL_KEY)) === null) setDailyGoal(value);
+    if (parseGoal(ProgressStore.getItem(GOAL_KEY)) === null) setDailyGoal(value);
   } catch (_) {}
 }
 
 function loadDays() {
   if (typeof localStorage === "undefined") return {};
   try {
-    return sanitizeDays(JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
+    return sanitizeDays(JSON.parse(ProgressStore.getItem(STORAGE_KEY) || "{}"));
   } catch (_) {
     return {};
   }
 }
 
 function saveDays(days) {
-  if (typeof localStorage === "undefined") return;
   const kept = {};
   Object.keys(days).sort().slice(-MAX_DAYS_KEPT).forEach((key) => { kept[key] = days[key]; });
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(kept));
-  } catch (err) {
-    console.warn("Aviso ao salvar a constância de estudo no localStorage:", err);
-  }
+  ProgressStore.setItem(STORAGE_KEY, JSON.stringify(kept));
 }
 
 /**

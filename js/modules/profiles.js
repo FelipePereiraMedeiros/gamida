@@ -20,6 +20,7 @@
  */
 
 (function () {
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || require("./progress-store.js");
 const REGISTRY_KEY = "gamida_profiles";
 const STORE_PREFIX = "gamida_profile_store_";
 const FILE_FORMAT = "gamida-profile";
@@ -154,12 +155,18 @@ function updateProfile(id, fields) {
 
 /* ---------------- pacote de dados do perfil ---------------- */
 
-/** Todas as chaves do perfil ativo, com o valor guardado */
+/** Valor atual de uma chave do perfil, mesmo que não tenha cabido no aparelho (progress-store.js) */
+function read(key) {
+  const unsaved = ProgressStore.unsaved();
+  return unsaved.has(key) ? unsaved.get(key) : storage ? storage.getItem(key) : null;
+}
+
+/** Todas as chaves do perfil ativo, com o valor atual */
 function snapshot() {
   const data = {};
   if (!storage) return data;
-  keysOf(storage).filter(isProfileKey).sort().forEach((key) => {
-    data[key] = storage.getItem(key);
+  [...new Set([...keysOf(storage), ...ProgressStore.unsaved().keys()])].filter(isProfileKey).sort().forEach((key) => {
+    data[key] = read(key);
   });
   return data;
 }
@@ -205,7 +212,7 @@ function keepFavorites(data) {
   const out = { ...data };
   ["hebrew", "greek"].forEach((language) => {
     const key = `gamida_${language}_favorites`;
-    const current = storage ? storage.getItem(key) : null;
+    const current = read(key);
     if (!(key in out) && current) out[key] = current;
   });
   return out;
@@ -222,15 +229,29 @@ function restoreBackup({ reload = true } = {}) {
   return true;
 }
 
-/** Troca as chaves do perfil ativo pelas do pacote */
-function applySnapshot(data) {
+/**
+ * Troca as chaves do perfil ativo pelas do pacote. Se não couberem, lança erro e o perfil
+ * fica como estava; com keepUnsaved, o que não couber fica na memória, com o aviso na tela.
+ */
+function applySnapshot(data, { keepUnsaved = false } = {}) {
   if (!storage) return;
   suppress++;
-  try {
+  const replace = (values, set) => {
     keysOf(storage).filter(isProfileKey).forEach((key) => rawRemove(key));
-    Object.keys(data || {}).forEach((key) => {
-      if (isProfileKey(key) && typeof data[key] === "string") rawSet(key, data[key]);
+    Object.keys(values || {}).forEach((key) => {
+      if (isProfileKey(key) && typeof values[key] === "string") set(key, values[key]);
     });
+  };
+  const saved = Object.fromEntries(keysOf(storage).filter(isProfileKey).map((key) => [key, storage.getItem(key)]));
+  const unsaved = ProgressStore.unsaved();
+  ProgressStore.reset();
+  try {
+    replace(data, keepUnsaved ? ProgressStore.setItem : rawSet);
+  } catch (err) {
+    console.warn("Aviso ao trocar os dados do perfil:", err);
+    replace(saved, rawSet);
+    ProgressStore.reset(unsaved);
+    throw new Error("Não há espaço neste aparelho para guardar este perfil. Nada foi alterado.");
   } finally {
     suppress--;
     remember();
@@ -270,13 +291,18 @@ function addToAllProfiles(data) {
   }
 }
 
-/** Troca de perfil: guarda o atual, restaura o escolhido e recarrega a página */
+/** Troca de perfil: guarda o atual, restaura o escolhido e recarrega a página. Sem espaço, lança erro e nada muda. */
 function switchProfile(id, { reload = true } = {}) {
   const reg = loadRegistry();
   if (!reg.profiles.some((p) => p.id === id)) return false;
   if (reg.active === id) return true;
-  rawSet(STORE_PREFIX + reg.active, JSON.stringify(snapshot()));
-  applySnapshot(readStore(id));
+  try {
+    rawSet(STORE_PREFIX + reg.active, JSON.stringify(snapshot()));
+    applySnapshot(readStore(id));
+  } catch (_) {
+    rawRemove(STORE_PREFIX + reg.active);
+    throw new Error("Não há espaço neste aparelho para trocar de perfil. Nada foi alterado.");
+  }
   rawRemove(STORE_PREFIX + id);
   reg.active = id;
   saveRegistry(reg);
@@ -296,7 +322,13 @@ function createProfile(name, { switchTo = true, reload = true, google = null } =
   }, reg.profiles.length);
   reg.profiles.push(profile);
   saveRegistry(reg);
-  if (switchTo) switchProfile(profile.id, { reload });
+  try {
+    // false: o registro com o perfil novo não coube, e ele não existe
+    if (switchTo && !switchProfile(profile.id, { reload })) throw new Error("Não há espaço neste aparelho para criar um perfil. Nada foi alterado.");
+  } catch (err) {
+    deleteProfile(profile.id);
+    throw err;
+  }
   return profile;
 }
 
@@ -505,7 +537,7 @@ function flushChangeMark() {
 
 function readJSON(key, fallback) {
   try {
-    const raw = storage ? storage.getItem(key) : null;
+    const raw = read(key);
     return raw ? JSON.parse(raw) : fallback;
   } catch (_) {
     return fallback;
@@ -523,7 +555,7 @@ function languageSummary(language) {
   const stones = readJSON(`gamida_${scope}_stone_rain`, {}) || {};
   const scribe = readJSON(`gamida_${scope}_scribe`, {}) || {};
   const records = Object.values(srs).filter((r) => r && typeof r === "object");
-  const high = parseInt((storage && storage.getItem(`gamida_${language}_survival_high`)) || "0", 10);
+  const high = parseInt(read(`gamida_${language}_survival_high`) || "0", 10);
   return {
     studied: records.length,
     mastered: Object.values(mastery).filter((n) => Number(n) >= 3).length,
@@ -698,6 +730,14 @@ function renderProfileTab() {
 
 function bindProfileTab() {
   const $ = (id) => document.getElementById(id);
+  const orExplain = (fn) => {
+    try {
+      fn();
+    } catch (err) {
+      alert(err.message);
+      renderProfileTab();
+    }
+  };
   const active = getActiveProfile();
   const rename = $("profile-rename");
   if (rename) rename.onclick = () => {
@@ -705,7 +745,7 @@ function bindProfileTab() {
     if (name && renameProfile(active.id, name)) renderProfileTab();
   };
   document.querySelectorAll("[data-profile-switch]").forEach((btn) => {
-    btn.onclick = () => switchProfile(btn.dataset.profileSwitch);
+    btn.onclick = () => orExplain(() => switchProfile(btn.dataset.profileSwitch));
   });
   document.querySelectorAll("[data-profile-delete]").forEach((btn) => {
     btn.onclick = () => {
@@ -719,11 +759,11 @@ function bindProfileTab() {
   const form = $("profile-new-form");
   if (form) form.onsubmit = (e) => {
     e.preventDefault();
-    createProfile($("profile-new-name").value);
+    orExplain(() => createProfile($("profile-new-name").value));
   };
   const undo = $("profile-undo");
   if (undo) undo.onclick = () => {
-    if (confirm("Voltar este perfil a como estava antes da última substituição? O estado atual será perdido.")) restoreBackup();
+    if (confirm("Voltar este perfil a como estava antes da última substituição? O estado atual será perdido.")) orExplain(() => restoreBackup());
   };
   const manage = $("profile-manage");
   if (manage) manage.onclick = () => window.switchTab("manage");

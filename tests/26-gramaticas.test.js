@@ -304,6 +304,37 @@ suite.test('Sem espaço no aparelho, a importação falha inteira', () => onDevi
   assert.equal(Grammars.list('greek').length, 1);
 }, { limit: 1000 }));
 
+suite.test('Capítulos que não couberam não marcam a versão nova: a cópia velha não passa por atualizada', () => onDevice({ gamida_data_version_greek: '2.68.0' }, async (st) => {
+  assert.equal(await DataLoader.saveChapters('greek', greekData), false);
+  assert.equal(st.getItem('gamida_data_version_greek'), '2.68.0');
+}, { limit: 4000 }));
+
+suite.test('Progresso que não coube continua valendo na memória e é gravado na próxima vez que couber', () => {
+  let full = true;
+  return onDevice({ gamida_activity: '{"2026-12-20":4}' }, async (st) => {
+    const Store = require('../js/modules/progress-store.js');
+    const { setItem } = st;
+    st.setItem = (k, v) => { if (full) throw new Error('cota'); setItem(k, v); };
+    try {
+      assert.equal(Store.setItem('gamida_greek_survival_high', 12), false);
+      Path.saveCompleted('greek', ['bergmann_02']);
+      Favorites.save('greek', ['λόγος']);
+      assert.deepEqual([Path.loadCompleted('greek'), Favorites.load('greek')], [['bergmann_02'], ['λόγος']]);
+      const file = Profiles.buildProfileFile();
+      assert.equal(file.data.gamida_greek_survival_high, '12', 'o arquivo de perfil saiu sem o que não coube');
+      assert.equal(file.data.gamida_activity, '{"2026-12-20":4}');
+      assert.deepEqual(Object.keys(st.dump()).filter((k) => k.startsWith('gamida_greek')), []);
+      full = false;
+      // Gravar outra coisa qualquer do progresso leva junto o que faltava
+      assert.isTrue(Store.setItem('gamida_activity', '{"2026-12-20":5}'));
+      assert.equal(Store.unsaved().size, 0);
+      assert.deepEqual([st.getItem('gamida_greek_survival_high'), st.getItem('gamida_greek_favorites')], ['12', '["λόγος"]']);
+    } finally {
+      Store.reset();
+    }
+  });
+});
+
 suite.test('Arquivo de perfil leva a gramática escolhida e o pacote; outro aparelho abre igual', async () => {
   const file = await onDevice({ gamida_greek_mastery: '{"λόγος, -ου, ὁ":3}' }, async () => {
     await installExample();

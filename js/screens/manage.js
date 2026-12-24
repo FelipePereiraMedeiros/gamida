@@ -277,7 +277,7 @@ function applyBackupProgress(backup) {
   SRSModule.saveMastery();
   if (Number.isFinite(backup.survivalHighScore) && backup.survivalHighScore > (AppState.survivalHighScore || 0)) {
     AppState.survivalHighScore = Math.floor(backup.survivalHighScore);
-    localStorage.setItem(`gamida_${language}_survival_high`, AppState.survivalHighScore);
+    ProgressStore.setItem(`gamida_${language}_survival_high`, AppState.survivalHighScore);
   }
   if (backup.activity) ActivityModule.mergeActivity(backup.activity);
   if (backup.dailyGoal !== undefined) ActivityModule.adoptDailyGoal(backup.dailyGoal);
@@ -287,9 +287,8 @@ function applyBackupProgress(backup) {
   }
   const pathAdded = Array.isArray(backup.masteryPath) ? MasteryPathModule.mergeCompleted(language, backup.masteryPath) : 0;
   MasteryPathModule.updatePathDashboardStat();
-  // Os módulos só avisam no console quando não há espaço; aqui a restauração precisa ser inteira ou nenhuma
-  if (localStorage.getItem(`gamida_${language}_srs`) !== JSON.stringify(AppState.srs) ||
-      localStorage.getItem(`gamida_${language}_mastery`) !== JSON.stringify(AppState.mastery)) {
+  // Sem espaço, o progresso fica só na memória; aqui a restauração precisa ser inteira ou nenhuma
+  if (ProgressStore.unsaved().size) {
     throw new Error("Não há espaço neste aparelho para guardar o backup. Nada foi alterado.");
   }
   return pathAdded;
@@ -297,7 +296,7 @@ function applyBackupProgress(backup) {
 
 /** Devolve as chaves do perfil a como estavam e relê o progresso delas */
 function undoBackupProgress(before) {
-  ProfilesModule.applySnapshot(before);
+  ProfilesModule.applySnapshot(before, { keepUnsaved: true });
   loadSRS();
 }
 

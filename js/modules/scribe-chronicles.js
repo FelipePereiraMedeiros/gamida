@@ -95,15 +95,11 @@ const {
 
 /* ============================ Progresso ============================ */
 
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || require("./progress-store.js");
 let S = FRESH();
 
 function save() {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(storageKey(), JSON.stringify(S));
-  } catch (err) {
-    console.warn("Aviso ao salvar o progresso das Crônicas do Escriba:", err);
-  }
+  ProgressStore.setItem(storageKey(), JSON.stringify(S));
 }
 
 /**
@@ -116,13 +112,7 @@ function mergeProgress(language, incoming) {
   const imported = sanitizeProgress(incoming);
   const local = loadProgress(language);
   if (doneCount(imported) < doneCount(local) || (doneCount(imported) === doneCount(local) && imported.lvl <= local.lvl)) return false;
-  if (typeof localStorage !== "undefined") {
-    try {
-      localStorage.setItem(storageKey(language), JSON.stringify(imported));
-    } catch (_) {
-      return false;
-    }
-  }
+  ProgressStore.setItem(storageKey(language), JSON.stringify(imported));
   if (language === AppState.language) S = imported;
   return true;
 }

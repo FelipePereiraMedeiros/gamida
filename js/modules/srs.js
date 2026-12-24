@@ -13,6 +13,7 @@ const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _
 const canonicalTerm = (typeof window !== "undefined" && window.canonicalTerm) || _stateModule.canonicalTerm;
 const unifyTermKeys = (typeof window !== "undefined" && window.unifyTermKeys) || _stateModule.unifyTermKeys;
 
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || require("./progress-store.js");
 const glossText = (typeof window !== "undefined" && window.glossText) || require("./evaluation.js").glossText;
 
 /** Acertos escritos, em dias diferentes, que tiram um termo da lista de erros */
@@ -125,7 +126,7 @@ function migrateRetention(srs, mastery) {
  */
 function loadSRS() {
   if (typeof localStorage === "undefined") return;
-  const stored = localStorage.getItem(`gamida_${AppState.language}_srs`);
+  const stored = ProgressStore.getItem(`gamida_${AppState.language}_srs`);
   if (stored) {
     try {
       const parsed = JSON.parse(stored);
@@ -139,7 +140,7 @@ function loadSRS() {
 
   AppState.mastery = {};
   try {
-    const parsedMastery = JSON.parse(localStorage.getItem(`gamida_${AppState.language}_mastery`) || "{}");
+    const parsedMastery = JSON.parse(ProgressStore.getItem(`gamida_${AppState.language}_mastery`) || "{}");
     if (parsedMastery && typeof parsedMastery === "object") AppState.mastery = parsedMastery;
   } catch (e) {
     AppState.mastery = {};
@@ -148,7 +149,7 @@ function loadSRS() {
   AppState.srs = migrated.srs;
   AppState.mastery = migrated.mastery;
 
-  const high = localStorage.getItem(`gamida_${AppState.language}_survival_high`);
+  const high = ProgressStore.getItem(`gamida_${AppState.language}_survival_high`);
   const parsedHigh = high ? parseInt(high, 10) : 0;
   AppState.survivalHighScore = Number.isFinite(parsedHigh) ? parsedHigh : 0;
   if (typeof document !== "undefined") {
@@ -160,30 +161,17 @@ function loadSRS() {
 }
 
 /**
- * Salva os registros de SRS no localStorage
+ * Salva os registros de SRS (sem espaço, ficam na memória e um aviso aparece: progress-store.js)
  */
 function saveSRS() {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(
-      `gamida_${AppState.language}_srs`,
-      JSON.stringify(AppState.srs),
-    );
-  } catch (err) {
-    console.warn("Aviso ao salvar SRS no localStorage (cota excedida ou storage inacessível):", err);
-  }
+  ProgressStore.setItem(`gamida_${AppState.language}_srs`, JSON.stringify(AppState.srs));
 }
 
 /**
  * Salva o domínio à parte do SRS: um registro de SRS tiraria o termo dos cartões novos da revisão
  */
 function saveMastery() {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(`gamida_${AppState.language}_mastery`, JSON.stringify(AppState.mastery));
-  } catch (err) {
-    console.warn("Aviso ao salvar domínio no localStorage:", err);
-  }
+  ProgressStore.setItem(`gamida_${AppState.language}_mastery`, JSON.stringify(AppState.mastery));
 }
 
 /**

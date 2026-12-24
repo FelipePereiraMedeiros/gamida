@@ -16,6 +16,7 @@ const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _
 const uniqueByTerm = (typeof window !== "undefined" && window.uniqueByTerm) || _stateModule.uniqueByTerm;
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
 const glossText = (typeof window !== "undefined" && window.glossText) || _evalModule.glossText;
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || require("./progress-store.js");
 const recordSRSError = (typeof window !== "undefined" && window.recordSRSError) || _srsModule.recordSRSError;
 const isAlphabetChapter = (typeof window !== "undefined" && window.isAlphabetChapter) || _stateModule.isAlphabetChapter;
 
@@ -32,7 +33,7 @@ let survCurrent = null;
 function loadSurvivalHighScore() {
   if (typeof localStorage === "undefined") return AppState.survivalHighScore || 0;
   try {
-    const high = localStorage.getItem(`gamida_${AppState.language}_survival_high`);
+    const high = ProgressStore.getItem(`gamida_${AppState.language}_survival_high`);
     const parsedHigh = high ? parseInt(high, 10) : 0;
     if (Number.isFinite(parsedHigh) && parsedHigh > (AppState.survivalHighScore || 0)) {
       AppState.survivalHighScore = parsedHigh;
@@ -43,19 +44,9 @@ function loadSurvivalHighScore() {
   return AppState.survivalHighScore || 0;
 }
 
-/**
- * Persiste o recorde de sobrevivência no localStorage
- */
+/** Persiste o recorde de sobrevivência */
 function saveSurvivalHighScore() {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(
-      `gamida_${AppState.language}_survival_high`,
-      AppState.survivalHighScore || 0,
-    );
-  } catch (err) {
-    console.warn("Aviso ao salvar recorde de sobrevivência no localStorage:", err);
-  }
+  ProgressStore.setItem(`gamida_${AppState.language}_survival_high`, AppState.survivalHighScore || 0);
 }
 
 /**

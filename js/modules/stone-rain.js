@@ -173,6 +173,7 @@ function phaseAfterClear(phaseIndex, totalPhases) {
 
 /* ============================ Preferências ============================ */
 
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || require("./progress-store.js");
 // Lições escolhidas e recorde: da gramática em uso
 const storageKey = () => `gamida_${((typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js")).scope(AppState.language)}_stone_rain`;
 let prefs = { best: 0, chapterIds: null, onlyErrors: false, reverse: false };
@@ -181,7 +182,7 @@ function loadPrefs() {
   prefs = { best: 0, chapterIds: null, onlyErrors: false, reverse: false };
   if (typeof localStorage === "undefined") return;
   try {
-    const stored = JSON.parse(localStorage.getItem(storageKey()) || "null");
+    const stored = JSON.parse(ProgressStore.getItem(storageKey()) || "null");
     if (stored && typeof stored === "object") {
       prefs.best = Number.isFinite(stored.best) ? stored.best : 0;
       prefs.chapterIds = Array.isArray(stored.chapterIds) ? stored.chapterIds : null;
@@ -192,10 +193,7 @@ function loadPrefs() {
 }
 
 function savePrefs() {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(storageKey(), JSON.stringify(prefs));
-  } catch (_) {}
+  ProgressStore.setItem(storageKey(), JSON.stringify(prefs));
 }
 
 // A escolha entre tocar e digitar vale para os dois jogos

@@ -486,10 +486,12 @@ function sanitizeProgress(raw) {
   return state;
 }
 
+const ProgressStore = (typeof window !== "undefined" && window.ProgressStore) || require("./progress-store.js");
+
 function loadProgress(language) {
   if (typeof localStorage === "undefined") return FRESH();
   try {
-    return sanitizeProgress(JSON.parse(localStorage.getItem(storageKey(language)) || "null"));
+    return sanitizeProgress(JSON.parse(ProgressStore.getItem(storageKey(language)) || "null"));
   } catch (_) {
     return FRESH();
   }

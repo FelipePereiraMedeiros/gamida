@@ -74,6 +74,7 @@ const PRECACHE = [
   "js/modules/new-home.js",
   "js/modules/paradigms.js",
   "js/modules/profiles.js",
+  "js/modules/progress-store.js",
   "js/modules/pwa.js",
   "js/modules/scribe-bosses.js",
   "js/modules/scribe-campaign.js",

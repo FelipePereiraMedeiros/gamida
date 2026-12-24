@@ -1714,3 +1714,12 @@ body.is-alphabet-practice .app-stat--mastery { display: none; }
 .cloud-reconnect__text { margin: 0; max-width: 60rem; }
 .cloud-reconnect__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .cloud-reconnect__row .answer-btn { min-height: 2.5rem; font-size: 0.875rem; }
+
+/* ---------- Progresso que não coube no aparelho (progress-store.js) ---------- */
+.unsaved-warning { position: sticky; top: 0; z-index: 140; padding: 0.625rem 1rem; border-bottom: 1px solid #f59e0b; background: #2a1d0b; color: var(--text); font-size: 0.875rem; line-height: 1.5; }
+.unsaved-warning summary { cursor: pointer; color: #fcd34d; }
+.unsaved-warning p { margin: 0.375rem 0 0; max-width: 60rem; }
+.unsaved-warning__status:empty { display: none; }
+.unsaved-warning__row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
+.unsaved-warning__row .answer-btn { min-height: 2.5rem; font-size: 0.875rem; }
+.unsaved-warning.is-saved { border-bottom-color: #10b981; background: #0c2a20; }
