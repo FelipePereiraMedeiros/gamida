@@ -1723,3 +1723,38 @@ body.is-alphabet-practice .app-stat--mastery { display: none; }
 .unsaved-warning__row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
 .unsaved-warning__row .answer-btn { min-height: 2.5rem; font-size: 0.875rem; }
 .unsaved-warning.is-saved { border-bottom-color: #10b981; background: #0c2a20; }
+
+/* ---------- Editor de gramática (js/screens/grammar-editor.js) ---------- */
+.grammar-item--draft { border-color: rgb(var(--brand-500)); }
+.grammar-item--draft.hidden { display: none; }
+.grammar-item__actions { flex-wrap: wrap; }
+.ge-field { display: grid; gap: 0.25rem; min-width: 0; }
+.ge-input { width: 100%; min-height: 2.75rem; font-size: 1rem; }
+textarea.ge-input { padding: 0.5rem 0.625rem; line-height: 1.5; resize: vertical; }
+.ge-input.hebrew-text, .ge-input.greek-text { font-size: 1.375rem; }
+.ge-input[aria-invalid="true"] { border-color: #f43f5e; }
+.ge-input:disabled { opacity: 0.7; }
+.ge-form { display: grid; gap: 0.75rem; }
+.ge-form--line { padding-top: 0.75rem; border-top: 1px solid var(--line); justify-items: start; }
+.ge-form--line .ge-field { width: 100%; }
+.ge-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 0.75rem; }
+.ge-actions, .ge-kinds, .ge-item__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ge-kinds .is-active { border-color: rgb(var(--brand-500)); background: rgb(var(--brand-600) / 0.35); }
+.ge-list { display: grid; gap: 0.5rem; }
+.ge-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.625rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.ge-item--edit { display: block; border-color: rgb(var(--brand-500)); }
+.ge-item__text { flex: 1 1 12rem; min-width: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-soft); overflow-wrap: anywhere; }
+.ge-item__text b { display: block; font-size: 0.9375rem; color: var(--text-strong); }
+.ge-item__text bdi { font-size: 1.25rem; }
+.ge-item__text small { font-weight: 400; color: var(--text-soft); }
+.ge-item__actions { gap: 0.375rem; }
+.ge-item__actions button { padding-inline: 0.625rem; }
+.ge-item__actions .ge-icon { min-width: 2.5rem; padding-inline: 0; }
+.ge-icon:disabled { opacity: 0.35; cursor: default; }
+.ge-problems { display: grid; gap: 0.5rem; padding: 0.75rem; border: 1px solid rgba(244, 63, 94, 0.45); border-radius: var(--radius-md); font-size: 0.875rem; line-height: 1.5; }
+.ge-problems ul { display: grid; gap: 0.25rem; padding-left: 1.125rem; list-style: disc; }
+.ge-problems .link-btn { text-align: left; }
+.ge-problems .ge-renames { padding-left: 0; list-style: none; }
+.ge-renames label { display: flex; align-items: center; gap: 0.625rem; min-height: 2.5rem; cursor: pointer; }
+.ge-renames input { flex: none; width: 1.25rem; height: 1.25rem; }
+.ge-renames bdi { font-size: 1.25rem; }

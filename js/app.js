@@ -221,13 +221,13 @@ function buildDistractorCache() {
  * Revisar e Jogar são os dois lados do mesmo painel (#tab-assessment): o lado
  * escolhe quais grupos de modos aparecem. "assessment" vale como Revisar.
  */
-const TAB_SECTIONS = ["practice", "assessment", "vocab", "manage", "paradigms", "profile"];
+const TAB_SECTIONS = ["practice", "assessment", "vocab", "manage", "grammar-editor", "paradigms", "profile"];
 const NAV_ITEMS = ["practice", "review", "play", "consult", "profile"];
 
 function navItemFor(section, hub) {
   if (section === "assessment") return hub === "play" ? "play" : "review";
   if (section === "vocab" || section === "paradigms") return "consult";
-  if (section === "manage") return "profile";
+  if (section === "manage" || section === "grammar-editor") return "profile";
   return section;
 }
 
@@ -301,7 +301,10 @@ function switchTab(tabName) {
   if (typeof window !== "undefined" && typeof window.scrollTo === "function") window.scrollTo(0, 0);
   if (section === "vocab" && typeof renderVocabTable === "function") renderVocabTable();
   if (section === "practice" && typeof window !== "undefined" && window.TodayModule) window.TodayModule.render();
-  if (section === "manage" && typeof renderGrammarList === "function") renderGrammarList();
+  if (section === "manage" && typeof renderGrammarList === "function") {
+    renderGrammarList();
+    renderGrammarDraftNotice();
+  }
   if (section === "profile" && typeof window !== "undefined" && window.ProfilesModule) window.ProfilesModule.renderProfileTab();
   if (section === "assessment" && typeof window !== "undefined" && window.MasteryPathModule) {
     window.MasteryPathModule.updatePathDashboardStat();

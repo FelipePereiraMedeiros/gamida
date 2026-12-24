@@ -349,9 +349,10 @@ async function getContent(id) {
 
 /**
  * Guarda um pacote já conferido. Mesmo id: substitui o que havia; as lições que o
- * aluno editou continuam como ele deixou (ver DataLoader.loadChapters).
+ * aluno editou continuam como ele deixou (ver DataLoader.loadChapters), a não ser com
+ * replaceEdits: o pacote do editor em formulário já as traz dentro dele.
  */
-async function install(pack) {
+async function install(pack, { replaceEdits = false } = {}) {
   const saved = { ...pack, importedAt: pack.importedAt || Date.now() };
   const { storage } = loader();
   const previous = contents.get(saved.id);
@@ -369,6 +370,7 @@ async function install(pack) {
   Grammars.reload();
   const scope = Grammars.scope(saved.language, saved);
   loader().clearCache(scope);
+  if (replaceEdits) await storage.removeItem(`gamida_${scope}_chapters`);
   // Sem a versão guardada, as lições são remontadas a partir do pacote novo na próxima abertura
   await storage.removeItem(`gamida_data_version_${scope}`);
   return Grammars.get(saved.id);
@@ -415,7 +417,7 @@ function missingFrom(packs) {
   });
 }
 
-const GrammarPacks = { FORMAT, FORMAT_VERSION, MAX_BYTES, validate, describe, parse, load, getContent, install, remove, forProfile, problemIn, missingFrom };
+const GrammarPacks = { FORMAT, FORMAT_VERSION, MAX_BYTES, SCRIPT, validate, describe, parse, load, getContent, install, remove, forProfile, problemIn, missingFrom };
 
 // Suporte universal (Browser Global / Node CommonJS)
 if (typeof window !== "undefined") window.GrammarPacks = GrammarPacks;

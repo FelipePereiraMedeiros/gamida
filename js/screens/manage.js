@@ -51,11 +51,13 @@ function exportChaptersJSON() {
     dailyGoal: typeof window !== "undefined" && window.ActivityModule ? window.ActivityModule.getDailyGoal() : undefined,
     scribe: typeof window !== "undefined" && window.ScribeModule ? window.ScribeModule.loadProgress(AppState.language) : undefined,
   };
-  const jsonStr = JSON.stringify(backupData, null, 2);
-  const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
   const languageName = AppState.language === "hebrew" ? "hebraico" : "grego";
-  const fileName = `gamida_${languageName}${grammar.imported ? `_${grammar.id}` : ""}_capitulos.json`;
+  downloadTextFile(JSON.stringify(backupData, null, 2), `gamida_${languageName}${grammar.imported ? `_${grammar.id}` : ""}_capitulos.json`);
+}
+
+/** Baixa um texto JSON como arquivo */
+function downloadTextFile(content, fileName) {
+  const url = URL.createObjectURL(new Blob([content], { type: "application/json;charset=utf-8" }));
   const downloadAnchor = document.createElement("a");
   downloadAnchor.setAttribute("href", url);
   downloadAnchor.setAttribute("download", fileName);
@@ -427,12 +429,16 @@ function renderGrammarList() {
       </div>
       ${g.imported || !inUse ? `<div class="grammar-item__actions">
         ${inUse ? "" : `<button type="button" class="btn-secondary" data-grammar-open="${escapeHTML(g.id)}" aria-label="Estudar por ${escapeHTML(g.title)}">Estudar</button>`}
-        ${g.imported ? `<button type="button" class="btn-danger" data-grammar-remove="${escapeHTML(g.id)}" aria-label="Excluir ${escapeHTML(g.title)}">Excluir</button>` : ""}
+        ${g.imported ? `<button type="button" class="btn-secondary" data-grammar-edit="${escapeHTML(g.id)}" aria-label="Editar ${escapeHTML(g.title)}">Editar</button>
+        <button type="button" class="btn-danger" data-grammar-remove="${escapeHTML(g.id)}" aria-label="Excluir ${escapeHTML(g.title)}">Excluir</button>` : ""}
       </div>` : ""}
     </li>`;
   }).join("");
   root.querySelectorAll("[data-grammar-open]").forEach((btn) => {
     btn.onclick = () => selectGrammar(btn.dataset.grammarOpen);
+  });
+  root.querySelectorAll("[data-grammar-edit]").forEach((btn) => {
+    btn.onclick = () => editGrammar(btn.dataset.grammarEdit);
   });
   root.querySelectorAll("[data-grammar-remove]").forEach((btn) => {
     btn.onclick = () => removeGrammar(btn.dataset.grammarRemove);

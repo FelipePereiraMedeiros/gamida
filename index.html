@@ -1791,12 +1791,16 @@
         <button type="button" class="back-link" data-on-click="switchTab('profile')">← Perfil</button>
         <div class="page-head">
           <h2 class="page-head__title">Gerenciar conteúdo</h2>
-          <p class="page-head__text">Importe uma gramática, adicione ou edite capítulos em JSON e faça backup do seu material.</p>
+          <p class="page-head__text">Crie ou importe uma gramática, adicione ou edite capítulos em JSON e faça backup do seu material.</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
           <h3 class="font-semibold text-sm text-white">Gramáticas</h3>
-          <p class="profile-note">Você pode estudar por outra gramática importando um arquivo .json com as lições dela. Importe só conteúdo seu ou que você tenha autorização para usar. O arquivo fica neste aparelho e no seu arquivo de perfil.</p>
-          <label class="btn-secondary cursor-pointer grammar-import">Importar gramática<input type="file" id="grammar-import" accept="application/json,.json" class="sr-only" data-on-change="importGrammarFile(this)" /></label>
+          <p class="profile-note">Você pode estudar por outra gramática: crie a sua aqui, lição por lição, ou importe um arquivo .json. Use só conteúdo seu ou que você tenha autorização para usar. Ela fica neste aparelho e no seu arquivo de perfil.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn-secondary" id="grammar-create" data-on-click="createGrammar()">Criar gramática</button>
+            <label class="btn-secondary cursor-pointer grammar-import">Importar gramática<input type="file" id="grammar-import" accept="application/json,.json" class="sr-only" data-on-change="importGrammarFile(this)" /></label>
+          </div>
+          <div id="grammar-draft-notice" class="grammar-item grammar-item--draft hidden"></div>
           <p id="grammar-status" class="profile-note" role="status"></p>
           <ul id="grammar-list" class="grammar-list" aria-label="Gramáticas neste aparelho"></ul>
         </div>
@@ -1864,6 +1868,17 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- Editor de gramática em formulário (js/screens/grammar-editor.js), aberto por Gerenciar conteúdo -->
+      <section id="tab-grammar-editor" class="hidden space-y-4" aria-labelledby="grammar-editor-title">
+        <button type="button" class="back-link" data-on-click="switchTab('manage')">← Gerenciar conteúdo</button>
+        <div class="page-head">
+          <h2 class="page-head__title" id="grammar-editor-title">Editor de gramática</h2>
+          <p class="page-head__text" id="grammar-editor-saved"></p>
+        </div>
+        <p id="grammar-editor-status" class="profile-note" role="status"></p>
+        <div id="grammar-editor" class="space-y-4"></div>
       </section>
     </main>
 
@@ -2007,6 +2022,7 @@
     <script src="js/modules/evaluation.js"></script>
     <script src="js/modules/state.js"></script>
     <script src="js/modules/grammar-packs.js"></script>
+    <script src="js/modules/grammar-draft.js"></script>
     <script src="js/modules/favorites.js"></script>
     <script src="js/modules/alphabet.js"></script>
     <script src="js/modules/srs.js"></script>
@@ -2037,6 +2053,7 @@
     <script src="js/screens/review.js"></script>
     <script src="js/screens/consult.js"></script>
     <script src="js/screens/manage.js"></script>
+    <script src="js/screens/grammar-editor.js"></script>
     <script src="js/app.js"></script>
     <script src="js/modules/pwa.js"></script>
     <!-- Aviso de endereço novo (desligado até NEW_HOME_URL ser preenchido) -->

@@ -39,6 +39,7 @@ const modules = [
   { id: 25, name: 'Referências Bíblicas', file: './tests/25-bible-refs.test.js' },
   { id: 26, name: 'Gramáticas e Restauração', file: './tests/26-gramaticas.test.js' },
   { id: 27, name: 'Produção', file: './tests/27-producao.test.js' },
+  { id: 28, name: 'Rascunho de Gramática', file: './tests/28-rascunho-gramatica.test.js' },
 ];
 
 async function run() {

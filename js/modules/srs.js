@@ -121,33 +121,47 @@ function migrateRetention(srs, mastery) {
   return { srs: records.map, mastery: hits };
 }
 
+/** Progresso gravado de um idioma, com as chaves atuais */
+function readRetention(language) {
+  const read = (name) => {
+    try {
+      const parsed = JSON.parse(ProgressStore.getItem(`gamida_${language}_${name}`) || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  };
+  return migrateRetention(read("srs"), read("mastery"));
+}
+
+/** Progresso de um idioma, esteja ele aberto ou não */
+const retentionOf = (language) => (language === AppState.language ? { srs: AppState.srs, mastery: AppState.mastery } : readRetention(language));
+
+/**
+ * Leva o progresso de palavras que mudaram de grafia para a chave nova. A antiga fica com o dela:
+ * outra gramática do idioma pode usá-la. Se a nova já tinha progresso, vale a união dos dois.
+ * @param {string} language
+ * @param {Array<{from: string, to: string}>} pairs
+ */
+function copyRetention(language, pairs) {
+  const local = retentionOf(language);
+  const incoming = { srs: {}, mastery: {} };
+  pairs.forEach(({ from, to }) => {
+    if (local.srs[from]) incoming.srs[to] = local.srs[from];
+    if (local.mastery[from]) incoming.mastery[to] = local.mastery[from];
+  });
+  const merged = mergeRetention(local, incoming);
+  if (language === AppState.language) Object.assign(AppState, merged);
+  ProgressStore.setItem(`gamida_${language}_srs`, JSON.stringify(merged.srs));
+  ProgressStore.setItem(`gamida_${language}_mastery`, JSON.stringify(merged.mastery));
+}
+
 /**
  * Carrega os registros de SRS e pontuação máxima do localStorage
  */
 function loadSRS() {
   if (typeof localStorage === "undefined") return;
-  const stored = ProgressStore.getItem(`gamida_${AppState.language}_srs`);
-  if (stored) {
-    try {
-      const parsed = JSON.parse(stored);
-      AppState.srs = parsed && typeof parsed === "object" ? parsed : {};
-    } catch (e) {
-      AppState.srs = {};
-    }
-  } else {
-    AppState.srs = {};
-  }
-
-  AppState.mastery = {};
-  try {
-    const parsedMastery = JSON.parse(ProgressStore.getItem(`gamida_${AppState.language}_mastery`) || "{}");
-    if (parsedMastery && typeof parsedMastery === "object") AppState.mastery = parsedMastery;
-  } catch (e) {
-    AppState.mastery = {};
-  }
-  const migrated = migrateRetention(AppState.srs, AppState.mastery);
-  AppState.srs = migrated.srs;
-  AppState.mastery = migrated.mastery;
+  Object.assign(AppState, readRetention(AppState.language));
 
   const high = ProgressStore.getItem(`gamida_${AppState.language}_survival_high`);
   const parsedHigh = high ? parseInt(high, 10) : 0;
@@ -732,6 +746,8 @@ if (typeof window !== "undefined") {
     getSRSKey,
     migrateRetention,
     mergeRetention,
+    retentionOf,
+    copyRetention,
     saveMastery,
     loadSRS,
     saveSRS,
@@ -763,6 +779,8 @@ if (typeof module !== "undefined" && module.exports) {
     getSRSKey,
     migrateRetention,
     mergeRetention,
+    retentionOf,
+    copyRetention,
     saveMastery,
     loadSRS,
     saveSRS,
