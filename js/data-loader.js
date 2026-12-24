@@ -12,7 +12,7 @@ const grammarRegistry = () => (typeof window !== "undefined" && window.GamidaGra
 
 const DataLoader = {
   get VERSION() {
-    return (typeof window !== "undefined" && window.APP_VERSION) || "3.0.0";
+    return (typeof window !== "undefined" && window.APP_VERSION) || "3.1.0";
   },
   cache: {},
 
