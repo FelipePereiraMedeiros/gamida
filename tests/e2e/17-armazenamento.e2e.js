@@ -39,7 +39,7 @@ module.exports = [
       await page.fill("#input-answer", "resposta errada de propósito");
       await page.click("#btn-submit-typing");
       await page.waitForSelector("#gamida-unsaved");
-      assert.match(await page.textContent("#gamida-unsaved"), /não está sendo salvo.*baixe o arquivo de perfil/s);
+      assert.match(await page.textContent("#gamida-unsaved"), /não está sendo salvo.*Baixe o arquivo de perfil/s);
       assert.equal(await page.getAttribute("#gamida-unsaved", "role"), "alert");
       await page.evaluate((list) => {
         recordSRSError(list[1]);

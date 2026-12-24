@@ -2,13 +2,13 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 24/12/2026 · versão proposta: **3.0.0** (branch local `proposta/3.0`, criada da `revisao/2026-12-23`, que está na 2.68.0). Nenhuma das duas foi enviada à `dev`; a 3.0.0 espera a avaliação do Felipe.
+> Última atualização: 24/12/2026 · versão publicada: **2.68.0** (foi para a `dev` em 24/12/2026) · versão proposta: **3.1.0**, na branch `proposta/3.0`, que espera a conferência manual do Felipe.
 
 ---
 
 ## 1. O que é o Gamida
 
-Treinador de **hebraico bíblico** (lições do Kelley) e **grego koiné** (lições do Bergmann); desde a 3.0.0, também de outra gramática que o aluno importe. Tem:
+Treinador de **hebraico bíblico** (lições do Kelley) e **grego koiné** (lições do Bergmann); desde a 3.0.0, também de outra gramática que o aluno importe ou, desde a 3.1.0, crie. Tem:
 
 - prática de vocabulário e frases (digitação, escolha, cartões);
 - revisão espaçada;
@@ -33,9 +33,9 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - não mexa na `main` sem autorização.
 - **Versão a cada mudança:** `node scripts/bump-version.js X.Y.Z`. O script atualiza `package.json`, `js/boot.js`, `index.html` (rodapé), `js/modules/state.js`, `js/app.js`, `js/data-loader.js` e o teste de integridade. Também refaz o `sw.js` e o `css/tailwind.css`.
 - **Testes antes de enviar:**
-  - `npm run test:unit` (364 casos);
+  - `npm run test:unit` (378 casos);
   - `npm run test:py` (5);
-  - `npm run e2e` (65, Playwright), sempre que mexer em telas, jogos ou perfis;
+  - `npm run e2e` (70, Playwright), sempre que mexer em telas, jogos ou perfis;
   - o CI (`.github/workflows/testes.yml`) roda tudo e também `npm run build`.
 - **Cabeçalho de copyright** em todo arquivo novo: `node scripts/license-headers.js`.
 - **Sem CDN.** Tailwind compilado em `css/tailwind.css`, sempre com as classes escritas por extenso.
@@ -59,6 +59,8 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 | `js/modules/state.js` | Estado, seleção de lições (inclui a regra de lição `special` sozinha: `standaloneSpecial`) |
 | `js/modules/grammars.js` | **Registro único das gramáticas**: arquivo de dados, lição do alfabeto, marcos gramaticais, história das Crônicas, qual está em uso e a chave de armazenamento de cada uma (`scope`) |
 | `js/modules/grammar-packs.js` | Pacotes importados: conferência, instalação, exclusão. Formato em `docs/gramaticas.md` |
+| `js/modules/grammar-draft.js`, `js/screens/grammar-editor.js` | Editor de gramática em formulário: regras do rascunho e tela |
+| `js/modules/progress-store.js` | Gravação do progresso: o que não couber fica na memória, com aviso e nova tentativa |
 | `js/modules/favorites.js` | Favoritas por perfil e a migração das antigas |
 | `js/data-loader.js` | Carrega as lições da gramática em uso (`data/*_chapters.json` ou o pacote); migra dados do aparelho; tira do aparelho lições `special` que saíram do padrão |
 | `data/hebrew_chapters.json`, `data/greek_chapters.json` | Material (29 lições de hebraico, 22 de grego); `data/data-bundle.js` só serve para abrir do disco (`npm run build:bundle`) |
@@ -78,7 +80,20 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 4. Estado atual
 
-### Proposta 3.0.0 (24/12/2026, só na branch local `proposta/3.0`)
+### Proposta 3.1.0 (24/12/2026, na branch `proposta/3.0`)
+
+- **Data da última revisão** gravada em cada registro (`reviewedAt`) e usada na união do backup. Registros antigos valem com a data deduzida; arquivo novo abre na 2.68.0.
+- **Sem espaço no aparelho**, o progresso fica na memória, um aviso leva ao arquivo de perfil e cada resposta tenta gravar de novo. Trocar de perfil ou carregar arquivo sem espaço não muda nada (antes, podia parar no meio e perder dados).
+- **Editor de gramática em formulário** (Perfil › Gerenciar conteúdo): criar, editar uma importada, reordenar, excluir, exportar. Rascunho sobrevive à recarga.
+- Conferido abrindo as versões 2.68.0 e 3.0.0 de verdade, estudando nelas e atualizando pelo aviso do app: nenhuma chave do perfil mudou. O caminho de volta (perfil e backup da 3.1.0 na 2.68.0 e na 3.0.0, estudar lá e voltar) também.
+
+**Aguardando validação do Felipe** (conteúdo que o revisor recomendou, só nesta proposta):
+
+- [ ] εἰς aceita também "por causa de" e "porque" (Bergmann, p. 314 do PDF), nas lições 2 e 8.
+- [ ] No Mago da Morfologia, os 18 verbos depoentes no presente e no imperfeito aceitam "Média" e "Passiva"; eram 11 só com Média, 1 só com Passiva e 6 com as duas. A análise dessas 12 frases passou a dizer "médio/passivo". Base: a § 10.4 trata as formas dos depoentes como médias ou passivas, sem distinguir, e a tabela do imperfeito dá uma forma só para as duas vozes.
+- [ ] Título do Kelley: "Hebraico Bíblico: uma gramática introdutória" (registro, rodapé, seletor e `CREDITOS.md`).
+
+### Proposta 3.0.0 (24/12/2026, na mesma branch)
 
 - Gramática virou uma unidade: Kelley e Bergmann são duas entradas do registro, e o resto do código pergunta à gramática em uso.
 - O aluno ou o professor importa uma gramática em arquivo (Perfil › Gerenciar conteúdo) e escolhe no seletor, junto do idioma. Com uma só no idioma, o seletor não aparece.
@@ -127,13 +142,13 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 5. Pendências (em ordem)
 
-**Antes de tudo, a 3.0.0:** o Felipe avalia a proposta. Aprovada, vai para a `dev` depois da semana de prova; de preferência a `revisao/2026-12-23` (2.68.0) sobe antes, sozinha, para um problema numa não se confundir com a outra.
+**Antes de tudo, a 3.x:** o Felipe confere à mão a proposta (3.0.0 e 3.1.0, na `proposta/3.0`) e valida os três pontos de conteúdo da seção 4. Aprovada, vai para a `dev` depois da semana de prova. A 2.68.0 já está lá desde 24/12/2026.
 
-**Próximos passos de evolução depois da 3.0.0** (sugestão, a decidir):
+**Próximos passos de evolução depois da 3.1.0** (sugestão, a decidir):
 
-1. **Reconhecer a palavra pela forma de dicionário:** hoje a palavra é o termo escrito igual (`λόγος, -ου, ὁ` e `λόγος` são duas). Uma chave pela forma de dicionário, com migração, faria o progresso valer mesmo com verbetes escritos de outro jeito.
-2. **Data da última revisão no registro de cada palavra** (`reviewedAt`): hoje ela é deduzida. Com a data, a restauração e a sincronização ficam exatas, e o Drive pode unir em vez de perguntar "qual manter?".
-3. **Editor de lições em formulário:** hoje o professor monta o pacote em JSON.
+1. **Reconhecer a palavra com outra grafia:** análise medida em `docs/palavra-entre-gramaticas.md`. Proposta: sugerir e copiar, com confirmação, sem trocar as chaves gravadas.
+2. **Unir em vez de substituir** ao carregar um arquivo de perfil e na sincronização com o Drive, agora que cada registro tem data. Hoje os dois substituem o perfil inteiro.
+3. **Editor de gramática:** tabelas, notas e análise das frases, se os professores pedirem.
 4. **Dividir `scribe-chronicles.js` e `sentence-analysis.js`** (cerca de 115 e 120 mil caracteres): na análise, o hebraico e o grego repetem boa parte do código das janelas.
 5. **Módulos ES** (item 9), quando o Felipe autorizar.
 
@@ -164,13 +179,11 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
    - **Grafia diferente da do livro:** θλῖψις na `bergmann_13`; o livro acentua θλίψις (p. 145 e 318).
    - **Erros de impressão do livro que o app não segue** (o professor pode cobrar a forma impressa): infinitivo do 2.º aoristo passivo (p. 129), προφήτης no plural e no vocativo (p. 81), genitivo de μαθητής (p. 87), particípio de εἰμί no genitivo plural feminino (p. 156), particípio aoristo médio feminino (p. 166), λύου (p. 202), ἀρχή (p. 194 e 310), τέταρτος e ἑνδεκάκις (p. 243), τέσσαρας (p. 245) e τηρηθείη, que a nota da p. 210 chama de presente. Em πλοῖον (p. 206 e 324) o app repete o "τὸ" com acento grave do livro; o esperado seria τό.
    - **Sentidos aceitos que o livro não dá:** "pecador" para ἁμαρτωλός (p. 260 e 309) e "santuário" para ναός (p. 246 e 321).
-   - **Sentidos do livro que ficaram de fora:** "por causa de" e "porque" para εἰς (p. 314) e explicações longas de δικαιοσύνη, ἔθνος, κόσμος e ἐπιστρέφω.
+   - **Sentidos do livro que ficaram de fora:** explicações longas de δικαιοσύνη, ἔθνος, κόσμος e ἐπιστρέφω.
    - **Termos que o livro não usa:** "α puro / impuro" (lição 6 e seguintes), "polirrizo", "reduplicação ática" e "passivo divino".
    - **Resumos dos verbos** (lições 2, 4, 11, 12, 17 e 20): infinitivo e particípio ficam nas colunas "1ª Sg." e "2ª Sg.", o que pode confundir.
-   - **Verbos depoentes no Mago:** o presente às vezes aceita só "Média" e às vezes "Média" ou "Passiva".
    - **Tabelas do livro que faltam:** contraídos fora do presente do indicativo (§ 20.2.2 a 20.2.6), alterações do radical no futuro (§ 4.2.4 e 4.2.5) e numerais acima de 12 (§ 21.4).
    - **Lição 6:** 12 expressões curtas (`sent_06_01` a `sent_06_12`) não são exercícios do livro; três usam palavras das lições 12, 17 e 18.
-   - **Kelley:** o rodapé e os créditos dizem "Gramática do Hebraico Bíblico"; o título é "Hebraico Bíblico: uma gramática introdutória". Desde a 3.0.0 é uma linha só (`title` em `js/modules/grammars.js`).
    - **Hebraico, falta o livro completo:** `licao_26`, itens 1 (טָמֵא) e 5 (קָדַשׁ): a tradução "ele foi" parece cortada ("ele foi impuro", "ele foi santo"); hoje "foi" é aceito como certo. 36 frases trazem "deus", "davi" etc. em minúscula na primeira tradução. Vocabulário das lições VIII a XIV a conferir: קָטָן ou קָטֹן (VIII), רֶגֶל (IX), מַלְכָּה (X), תֵּבָה e עַל־פְּנֵי (XI), מַלְכוּת (XIII) e פַּר (XIV).
 9. **Ideia não autorizada:** migrar os scripts para **módulos ES** (import/export). Só numa branch separada (`modulos`) e só com autorização do Felipe; ele se preocupa com quebrar o app em semana de prova.
 
@@ -183,6 +196,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - excluir um pacote não apaga o progresso feito nele: importando de novo, ele volta;
   - a história das Crônicas não entra em pacote e não foi reescrita: sem história própria, a aventura é genérica e diz isso ao aluno;
   - as dicas do Gamida continuam numa gramática importada, sem citar a seção do Kelley ou do Bergmann.
+- **Editor de gramática (3.1.0):** só "Salvar gramática" muda o que se estuda; até lá é rascunho, um por vez. Mudar a grafia de uma palavra copia o progresso, com confirmação, e deixa o da antiga: outra gramática do idioma pode usá-la.
 - **Backup:** ao restaurar, vale o registro mais recente de cada palavra, e um erro pendente só some se o outro lado já o tinha resolvido.
 - **Hospedagem:** Cloudflare (Worker com arquivos estáticos, porque o painel atual cria Workers no lugar de Pages). O GitHub Pages sai quando o repositório ficar privado.
 - **Contas:** sem servidor nem banco de dados próprio. A conta do aluno é a conta Google dele, e o perfil fica num arquivo na pasta oculta do **Drive do próprio aluno** (permissão `drive.appdata`). Login OAuth no navegador (fluxo de token), sem bibliotecas externas.
@@ -193,6 +207,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **3.1.0 (proposta):** data da última revisão no registro; aviso e memória quando falta espaço; editor de gramática em formulário; três ajustes de conteúdo a validar.
 - **3.0.0 (proposta):** gramática como unidade encapsulada e importável; restauração de backup por palavra e atômica; favoritas por perfil; sentidos de todas as lições abertas na mesma palavra (8 palavras com sentidos diferentes entre lições, como רָעָה "mal" e "pastorear").
 - **2.68.0:** decisões do Felipe em 23/12/2026:
   - o relógio do simulado corre com a tela bloqueada ou a aba em segundo plano;
@@ -233,6 +248,8 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - chave nova do que é da gramática usa `GamidaGrammars.scope(idioma)`; do que é da palavra, o idioma. Errar aqui mistura o progresso de duas gramáticas;
   - lista de palavras de várias lições: monte com `uniqueByTerm` ou `withSenses` (`state.js`), senão a palavra repetida aceita só um dos sentidos;
   - `item.favorite` é reflexo da lista do perfil: gravar nele sem `FavoritesModule.set` não guarda nada.
+- **Progresso só pelo `ProgressStore`:** `localStorage.setItem` direto perde o que não couber, e `getItem` direto não enxerga o que ficou na memória.
+- **Ação `data-on-click`** só encontra função declarada com `function`: `const nome = () =>` num script comum não vira propriedade de `window`.
 - **Arquivos sem ponto e vírgula:** uma linha que começa com `[` ou `(` gruda na anterior (ASI). Já causou erro em teste.
 - **Cloudflare:**
   - por padrão, redireciona `x.html` → `x` (307). O service worker **recusa resposta redirecionada** na navegação, o que quebraria o app instalado e sem internet. Por isso o `wrangler.jsonc` tem `html_handling: "none"`, e o `_redirects` tem `/ /index.html 200`;
@@ -256,6 +273,6 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 Diga, por exemplo: **"Leia docs/ROADMAP.md e vamos continuar a produção a partir da pendência N"**. Antes de mexer:
 
-1. `git fetch origin && git status`: confirme que está na `dev` e em dia (a proposta 3.0.0 está na `proposta/3.0`).
+1. `git fetch origin && git status`: confirme que está na `dev` e em dia (a proposta 3.1.0 está na `proposta/3.0`).
 2. Leia a pendência e as seções 2 e 8 deste arquivo.
 3. Ao terminar: versão nova, testes, commit, envio para a `dev`, conferência no ar e **atualização deste roadmap**.

@@ -1,6 +1,18 @@
 # Gramáticas
 
-O Gamida ensina por uma gramática de cada vez em cada idioma. Vêm com ele a de Page H. Kelley (hebraico) e a de Johannes Bergmann (grego). Outras entram de dois jeitos: **importadas** pelo aluno ou pelo professor, em um arquivo, ou **embutidas** por quem desenvolve o Gamida.
+O Gamida ensina por uma gramática de cada vez em cada idioma. Vêm com ele a de Page H. Kelley (hebraico) e a de Johannes Bergmann (grego). Outras entram de três jeitos: **criadas** no próprio Gamida, em formulário; **importadas** em um arquivo; ou **embutidas** por quem desenvolve o Gamida.
+
+## Criar ou editar uma gramática no Gamida
+
+1. Abra **Perfil › Gerenciar conteúdo › Criar gramática**.
+2. Preencha idioma, título, autor e origem do conteúdo. A origem é obrigatória, como na importação.
+3. Dê um título à primeira lição e acrescente as palavras: o termo, as traduções (uma por linha; a primeira é a que aparece nas alternativas), a transliteração e a classe. Na aba **Frases**, o mesmo para frases simples.
+4. As setas mudam a ordem, **Editar** abre a palavra no lugar dela e **Excluir** pergunta antes.
+5. **Salvar gramática** a deixa pronta para estudar neste aparelho; **Exportar arquivo** gera o pacote que os alunos importam.
+
+Tudo o que se escreve fica guardado como rascunho e continua lá ao recarregar a página; há um rascunho por vez. Para mudar uma gramática importada, toque em **Editar** na lista. O formulário mostra as lições como o aluno as vê, inclusive as que ele editou em JSON. Tabelas, grafos, análise das frases, notas, marcos e lição do alfabeto não aparecem no formulário, mas continuam no pacote; só a análise é apagada, com aviso, quando o texto da frase muda.
+
+**Mudar a grafia de uma palavra** faz dela outra palavra. Se você já a estuda, o Gamida pergunta ao salvar se leva o progresso para a grafia nova. Vale para o seu perfil: quem já estuda pela mesma gramática em outro aparelho recomeça nessa palavra.
 
 ## Importar uma gramática
 
@@ -21,7 +33,7 @@ O Gamida ensina por uma gramática de cada vez em cada idioma. Vêm com ele a de
 
 A palavra é reconhecida pelo termo escrito igual. `λόγος, -ου, ὁ` e `λόγος` contam como duas palavras: para aproveitar o que o aluno já sabe, escreva o termo como o Gamida escreve.
 
-Importar de novo um pacote com o mesmo `id` troca o conteúdo e mantém o progresso e as lições que o aluno editou. Excluir o pacote tira o conteúdo do aparelho e mantém o progresso.
+Importar de novo um pacote com o mesmo `id` (o arquivo exportado pelo editor mantém o da gramática aberta) troca o conteúdo e mantém o progresso e as lições que o aluno editou. Excluir o pacote tira o conteúdo do aparelho e mantém o progresso.
 
 ## Formato do pacote
 

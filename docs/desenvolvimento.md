@@ -27,6 +27,8 @@ Para rodar só um arquivo, passe parte do nome: `npm run e2e -- cronicas`.
 - **Crônicas do Escriba:** um capítulo inteiro no hebraico e no grego (criaturas, guardião, frases, progresso), o mapa de cada livro, o ataque quando o tempo acaba e a caçada completa com a palavra errada voltando no fim.
 - **Perfis:** cada perfil com o próprio progresso. A sincronização com o Google desligada por padrão e, no modo de teste, com o Google simulado: subir o perfil, outro aparelho receber e perguntar qual versão manter.
 - **Gramáticas:** importar, trocar e voltar sem mudar nada; pacote inválido, malicioso e sem alfabeto, frases ou marcos; perfil e backup com pacote; troca com internet lenta; abertura de dados das versões 2.65.0 e 2.68.0; restauração de backup antigo; favoritas por perfil.
+- **Editor de gramática:** criar do zero em 320 px e pelo teclado, com recarga no meio; exportar e importar noutro aparelho; editar a importada em uso, com troca de grafia; rascunho trocado, sem espaço e com HTML malicioso.
+- **Armazenamento cheio:** o localStorage é preenchido até a cota; o progresso fica na memória, sai no arquivo de perfil e é gravado quando volta a caber; trocar de perfil não deixa nada pela metade.
 - **Chuva de Pedras:** jogar, pausar, terminar e mandar os erros para a revisão.
 - **Uso sem internet:** depois da primeira visita o app abre e funciona sem conexão nos dois idiomas (fontes incluídas); aberto direto do disco (file://), usa o pacote de dados; num servidor normal, o pacote de 1,5 MB não é baixado.
 - **Prática com várias lições:** na ordem das lições, a fila vai lição por lição; com "Misturadas", as palavras (ou frases) de todas as lições selecionadas vêm embaralhadas juntas.
@@ -148,7 +150,15 @@ O formato do pacote e o passo a passo estão em `docs/gramaticas.md`. No código
   - *Do idioma (da palavra):* revisão, domínio, lista de erros, favoritas e recorde da Morte Súbita.
 - **Conteúdo do pacote** no IndexedDB, sem cópia no localStorage: ele tem cerca de 5 MB para tudo, e sem espaço a revisão do aluno deixaria de ser gravada. Só a ficha (`gamida_grammar_packs`) fica no localStorage, porque o registro é lido antes de o banco abrir.
 - **Mesma palavra em duas lições abertas:** `collectSenses` e `withSenses` (`state.js`) juntam os sentidos. Quem monta uma lista de palavras de várias lições usa `uniqueByTerm`.
-- **Restaurar backup:** `SRSModule.mergeRetention` decide palavra por palavra. Não há data gravada no registro; "mais recente" é a próxima revisão menos o intervalo. `saveChapterFromJSON` confere tudo antes de gravar e desfaz se faltar espaço.
+- **Restaurar backup:** `SRSModule.mergeRetention` decide palavra por palavra. Desde a 3.1.0 cada registro traz `reviewedAt` (milissegundos), gravado em toda ação que o muda; nos antigos, a data é deduzida: a próxima revisão menos o intervalo. Vale a maior das duas, porque a 2.68 mexe no registro sem atualizar a `reviewedAt` que veio de um arquivo novo. `saveChapterFromJSON` confere tudo antes de gravar e desfaz se faltar espaço.
+- **Carregar um arquivo de perfil** substitui o perfil inteiro (com cópia para desfazer); não há união. A data vai no arquivo.
+- **Editor em formulário:** as regras em `js/modules/grammar-draft.js` (sem tela, testadas em Node) e a tela em `js/screens/grammar-editor.js`. O rascunho é um pacote incompleto, guardado só no IndexedDB (`gamida_grammar_pack_draft@1`). `_was` em cada palavra é a grafia com que ela foi aberta, e é por ele que a troca é percebida. A conferência final é `GrammarPacks.validate`, a mesma da importação.
+
+## Gravação do progresso e falta de espaço
+
+Revisão, domínio, recordes, Caminho do domínio, Chuva de Pedras, Crônicas, favoritas, dias de estudo e meta são lidos e gravados por `ProgressStore` (`js/modules/progress-store.js`), nunca direto no `localStorage`. Quando o navegador não grava, o valor fica na memória e continua valendo na leitura e no arquivo de perfil; o aviso no alto da página fica até tudo estar gravado, cada gravação seguinte tenta de novo as que faltam, e fechar a página pede confirmação. Preferências (última lição, ordem, som) seguem direto no `localStorage`: se não couberem, só voltam ao que eram.
+
+`ProfilesModule.applySnapshot` é inteira ou nenhuma: sem espaço, devolve as chaves como estavam e lança erro com a explicação.
 
 ## Organização do código
 
@@ -159,7 +169,8 @@ O app não usa módulos ES: cada arquivo é um `<script>` comum, na ordem do `in
   - `practice.js`: Estudar (o motor da prática e o atalho de Enter);
   - `review.js`: Revisar e Jogar (simulado, flashcards, Morte Súbita);
   - `consult.js`: Consultar (dicionário e tabelas);
-  - `manage.js`: Gerenciar conteúdo (restaurar, importar, exportar, editor de capítulos).
+  - `manage.js`: Gerenciar conteúdo (restaurar, importar, exportar, editor de capítulos em JSON);
+  - `grammar-editor.js`: o editor de gramática em formulário, aberto por Gerenciar conteúdo.
 - **Crônicas do Escriba:**
   - `scribe-rules.js`: as regras sem tela (capítulos, ondas, dano, nível, perguntas do guardião, progresso salvo); é o que os testes de unidade exercitam;
   - `scribe-chronicles.js`: o motor e as telas;

@@ -91,10 +91,9 @@ function render(savedAgain) {
   // Recolhe para uma linha, para não cobrir a prática, mas não some enquanto houver o que gravar
   box.innerHTML = `<details open>
       <summary><b>O progresso não está sendo salvo</b></summary>
-      <p>O armazenamento deste navegador está cheio ou com falha. O que você estudou há pouco está só nesta tela: baixe o arquivo de perfil antes de fechar ou recarregar a página.</p>
-      <p>Para abrir espaço, exclua em Perfil um perfil ou uma gramática que você não usa. O Gamida tenta salvar de novo a cada resposta.</p>
+      <p>O armazenamento deste navegador está cheio ou com falha, e o que você estudou há pouco está só nesta tela. Baixe o arquivo de perfil antes de sair dela. O Gamida tenta de novo a cada resposta; excluir em Perfil um perfil ou uma gramática sem uso abre espaço.</p>
       <div class="unsaved-warning__row">
-        <button type="button" class="answer-btn" data-unsaved="export">Baixar arquivo de perfil</button>
+        <button type="button" class="answer-btn" data-unsaved="export">Baixar perfil</button>
         <button type="button" class="btn-secondary" data-unsaved="retry">Tentar de novo</button>
       </div>
       <p class="unsaved-warning__status" role="status"></p>
