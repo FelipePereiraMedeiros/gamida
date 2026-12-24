@@ -43,6 +43,56 @@ function mergeRecords(a, b) {
   };
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Quando o registro foi mexido pela última vez: a próxima revisão menos o intervalo */
+const reviewedAt = (r) => (Number(r.nextReview) || 0) - (Number(r.interval) || 0) * DAY_MS;
+
+/**
+ * Une o progresso de um backup ao deste aparelho, palavra por palavra: vale o registro
+ * mais recente (empate: o de intervalo mais longo), qualquer que seja o lado.
+ * Um erro pendente só some se o outro lado já o conhecia (tem as mesmas falhas) e o resolveu depois.
+ * @param {{srs: Object, mastery: Object}} local
+ * @param {{srs: Object, mastery: Object}} incoming já com as chaves atuais (migrateRetention)
+ * @returns {{srs: Object, mastery: Object}} mapas novos; os recebidos não são alterados
+ */
+function mergeRetention(local, incoming) {
+  const srs = { ...local.srs };
+  const mastery = { ...local.mastery };
+  const hits = (side, key) => Math.min(MASTERY_GOAL, Math.max(0, Math.floor(Number((side.mastery || {})[key]) || 0)));
+  const isRecord = (r) => !!r && typeof r === "object" && !Array.isArray(r);
+  const keys = new Set([...Object.keys(incoming.srs || {}), ...Object.keys(incoming.mastery || {})]);
+  keys.forEach((key) => {
+    if (!key) return;
+    const a = isRecord((local.srs || {})[key]) ? local.srs[key] : null;
+    const b = isRecord((incoming.srs || {})[key]) ? incoming.srs[key] : null;
+    let hit = Math.max(hits(local, key), hits(incoming, key));
+    if (a || b) {
+      const incomingIsNewer = !a || (!!b && (reviewedAt(b) > reviewedAt(a)
+        || (reviewedAt(b) === reviewedAt(a) && (Number(b.interval) || 0) > (Number(a.interval) || 0))));
+      const merged = { ...(incomingIsNewer ? b : a), fails: Math.max((a && a.fails) || 0, (b && b.fails) || 0) };
+      const resolvedBy = (other, pending) => !!other && !isPendingError(other)
+        && (other.fails || 0) >= (pending.fails || 0) && reviewedAt(other) >= reviewedAt(pending);
+      const holders = [[a, b, local], [b, a, incoming]].filter(([own, other]) => isPendingError(own) && !resolvedBy(other, own));
+      if (holders.length) {
+        const [record, , side] = holders.length === 2 && incomingIsNewer ? holders[1] : holders[0];
+        merged.pendingError = true;
+        // A conta de acertos para sair da lista é a do lado que tem o erro
+        resetErrorHits(merged);
+        if (record.errorHits) Object.assign(merged, { errorHits: record.errorHits, errorHitDay: record.errorHitDay });
+        // Quem errou perdeu o domínio; o do outro lado é de antes do erro
+        hit = hits(side, key);
+      } else if (merged.fails > 0) {
+        merged.pendingError = false;
+      }
+      srs[key] = merged;
+    }
+    if (hit) mastery[key] = hit;
+    else delete mastery[key];
+  });
+  return { srs, mastery };
+}
+
 /**
  * Leva um progresso gravado (aparelho, perfil ou backup) para as chaves atuais
  * @param {Object} srs
@@ -562,8 +612,9 @@ function renderAnkiCard() {
     ankiCurrentCard.type === "Frase" ||
     ankiCurrentCard.type === "Expressão" ||
     (Array.isArray(ankiCurrentCard.tokens) && ankiCurrentCard.tokens.length > 0);
-  const canAnalyzeCard =
-    (AppState.language === "hebrew" || AppState.language === "greek") && isSentenceCard;
+  // Na gramática importada a análise é opcional (SentenceAnalysisModule.hasAnalysis)
+  const analysis = typeof window !== "undefined" ? window.SentenceAnalysisModule : null;
+  const canAnalyzeCard = isSentenceCard && (!analysis || !analysis.hasAnalysis || analysis.hasAnalysis(ankiCurrentCard));
   safeToggle("btn-anki-analyze", canAnalyzeCard);
 
   safeToggle("anki-back", false);
@@ -677,6 +728,8 @@ if (typeof window !== "undefined") {
   window.SRSModule = {
     getSRSKey,
     migrateRetention,
+    mergeRetention,
+    saveMastery,
     loadSRS,
     saveSRS,
     recordSRSError,
@@ -706,6 +759,8 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     getSRSKey,
     migrateRetention,
+    mergeRetention,
+    saveMastery,
     loadSRS,
     saveSRS,
     recordSRSError,
