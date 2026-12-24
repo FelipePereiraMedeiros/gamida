@@ -115,6 +115,16 @@ suite.test('Imperfeito e imperativo não são confundidos com perfeito e ativo',
   assert.deepEqual(mp.voz, ['Média', 'Passiva']);
 });
 
+suite.test('Verbo depoente no presente e no imperfeito aceita Média e Passiva em todas as frases', () => {
+  const deponents = M.buildQuestions(greekData).filter((q) => q.lemma.normalize('NFC').endsWith('μαι') && ['Presente', 'Imperfeito'].includes((q.expected.tempo || [])[0]));
+  assert.equal(deponents.length, 18);
+  deponents.forEach((q) => assert.deepEqual(q.expected.voz, ['Média', 'Passiva'], `${q.id} ${q.word}`));
+  // Nos outros tempos a forma distingue as vozes: a resposta continua sendo uma só
+  const voiceOf = (id, word) => M.buildQuestions(greekData).find((q) => q.id.startsWith(id) && q.word === word).expected.voz;
+  assert.deepEqual(voiceOf('bergmann_08:sent_08_05', 'Ἀπεκρίθη'), ['Passiva']);
+  assert.deepEqual(voiceOf('bergmann_10:sent_10_11', 'Ἐγένετο'), ['Média']);
+});
+
 suite.test('Correção: em branco quando não se aplica e formas ambíguas', () => {
   const e = M.extractGreekMorphology(tok('Artigo definido', 'Nominativo/Acusativo neutro singular'));
   const ok = M.checkAnswer(e, { classe: ['Artigo'], caso: ['Acusativo'], genero: ['Neutro'], numero: ['Singular'] });

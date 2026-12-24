@@ -39,7 +39,7 @@ const BUILT_IN = [
   {
     id: "kelley",
     language: "hebrew",
-    title: "Gramática do Hebraico Bíblico",
+    title: "Hebraico Bíblico: uma gramática introdutória",
     author: "Page H. Kelley",
     shortName: "Kelley",
     publisher: "Editora Sinodal",

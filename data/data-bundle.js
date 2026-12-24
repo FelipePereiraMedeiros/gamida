@@ -2,7 +2,7 @@
 /**
  * Gamida Data Bundle - Offline & Standalone Fallback
  * Gerado automaticamente via scripts/build-bundle.js
- * Data: 2026-12-23T22:51:29.860Z
+ * Data: 2026-12-24T21:51:19.035Z
  */
 window.GAMIDA_DEFAULT_DATA = {
   hebrew: [
@@ -27607,7 +27607,9 @@ window.GAMIDA_DEFAULT_DATA = {
           "a",
           "para dentro",
           "em",
-          "até"
+          "até",
+          "por causa de",
+          "porque"
         ],
         "type": "Preposição"
       },
@@ -33892,8 +33894,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "δύναμαι",
             "composite": false,
             "word_class": "Verbo depoente",
-            "syntax_role": "Núcleo modal da oração. Presente do indicativo médio/depoente, 1ª pessoa plural ('podemos')",
-            "inflection": "Presente do indicativo médio, 1ª pessoa plural",
+            "syntax_role": "Núcleo modal da oração. Presente do indicativo médio/passivo (depoente), 1ª pessoa plural ('podemos')",
+            "inflection": "Presente do indicativo médio/passivo, 1ª pessoa plural",
             "context_meaning": "podemos"
           },
           {
@@ -37250,7 +37252,9 @@ window.GAMIDA_DEFAULT_DATA = {
           "em",
           "até",
           "para que",
-          "de maneira que"
+          "de maneira que",
+          "por causa de",
+          "porque"
         ],
         "type": "Preposição",
         "notes": "c/ ac.: para, a; para dentro; em; até; εἰς (τό) + inf. ≈ para, para que; de maneira que"
@@ -37635,8 +37639,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "δύναμαι",
             "composite": false,
             "word_class": "Verbo depoente",
-            "syntax_role": "Verbo modal interrogativo. Presente do indicativo médio/depoente, 3ª pessoa singular ('pode')",
-            "inflection": "Presente do indicativo médio, 3ª pessoa singular",
+            "syntax_role": "Verbo modal interrogativo. Presente do indicativo médio/passivo (depoente), 3ª pessoa singular ('pode')",
+            "inflection": "Presente do indicativo médio/passivo, 3ª pessoa singular",
             "context_meaning": "pode"
           },
           {
@@ -37748,8 +37752,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "ἔρχομαι",
             "composite": false,
             "word_class": "Verbo (Particípio predicativo)",
-            "syntax_role": "Particípio presente médio concordando com o objeto (acusativo masculino singular: 'vindo')",
-            "inflection": "Particípio presente médio, acusativo masculino singular",
+            "syntax_role": "Particípio presente médio/passivo concordando com o objeto (acusativo masculino singular: 'vindo')",
+            "inflection": "Particípio presente médio/passivo, acusativo masculino singular",
             "context_meaning": "vindo"
           },
           {
@@ -38476,8 +38480,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "δύναμαι",
             "composite": false,
             "word_class": "Verbo depoente",
-            "syntax_role": "Núcleo modal da oração. Presente do indicativo médio/depoente, 2ª pessoa plural ('podeis / podeis fazer')",
-            "inflection": "Presente do indicativo médio, 2ª pessoa plural",
+            "syntax_role": "Núcleo modal da oração. Presente do indicativo médio/passivo (depoente), 2ª pessoa plural ('podeis / podeis fazer')",
+            "inflection": "Presente do indicativo médio/passivo, 2ª pessoa plural",
             "context_meaning": "podem"
           },
           {
@@ -38876,8 +38880,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "ἔρχομαι",
             "composite": false,
             "word_class": "Verbo (Particípio)",
-            "syntax_role": "Particípio presente médio concordando com o objeto (acusativo masculino singular: 'vindo')",
-            "inflection": "Particípio presente médio, acusativo masculino singular",
+            "syntax_role": "Particípio presente médio/passivo concordando com o objeto (acusativo masculino singular: 'vindo')",
+            "inflection": "Particípio presente médio/passivo, acusativo masculino singular",
             "context_meaning": "vindo"
           },
           {
@@ -39188,8 +39192,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "ἔρχομαι",
             "composite": false,
             "word_class": "Verbo depoente",
-            "syntax_role": "Núcleo da oração principal. Presente do indicativo médio/depoente, 3ª pessoa singular ('vem')",
-            "inflection": "Presente do indicativo médio, 3ª pessoa singular",
+            "syntax_role": "Núcleo da oração principal. Presente do indicativo médio/passivo (depoente), 3ª pessoa singular ('vem')",
+            "inflection": "Presente do indicativo médio/passivo, 3ª pessoa singular",
             "context_meaning": "vem"
           },
           {
@@ -42192,8 +42196,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "γίνομαι",
             "composite": false,
             "word_class": "Verbo depoente",
-            "syntax_role": "Núcleo da 2ª oração no imperfeito com concordância neutra singular. Imperfeito do indicativo médio, 3ª pessoa singular ('eram realizados / aconteciam')",
-            "inflection": "Imperfeito do indicativo médio, 3ª pessoa singular",
+            "syntax_role": "Núcleo da 2ª oração no imperfeito com concordância neutra singular. Imperfeito do indicativo médio/passivo, 3ª pessoa singular ('eram realizados / aconteciam')",
+            "inflection": "Imperfeito do indicativo médio/passivo, 3ª pessoa singular",
             "context_meaning": "eram realizados",
             "notes": "Sujeito neutro plural com verbo no singular (Bergmann, lição 22, nota 7)"
           }
@@ -46034,8 +46038,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "δύναμαι",
             "composite": false,
             "word_class": "Verbo depoente",
-            "syntax_role": "Núcleo modal da oração principal. Presente do indicativo médio/depoente, 1ª pessoa plural ('podemos')",
-            "inflection": "Presente do indicativo médio, 1ª pessoa plural",
+            "syntax_role": "Núcleo modal da oração principal. Presente do indicativo médio/passivo (depoente), 1ª pessoa plural ('podemos')",
+            "inflection": "Presente do indicativo médio/passivo, 1ª pessoa plural",
             "context_meaning": "podemos"
           },
           {
@@ -50122,8 +50126,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "ἐπαισχύνομαι",
             "composite": false,
             "word_class": "Verbo depoente passivo",
-            "syntax_role": "Núcleo verbal principal. Presente do indicativo passivo/depoente, 1ª pessoa singular ('me envergonho')",
-            "inflection": "Presente do indicativo passivo, 1ª pessoa singular",
+            "syntax_role": "Núcleo verbal principal. Presente do indicativo médio/passivo (depoente), 1ª pessoa singular ('me envergonho')",
+            "inflection": "Presente do indicativo médio/passivo, 1ª pessoa singular",
             "context_meaning": "me envergonho"
           },
           {
@@ -50302,8 +50306,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "φοβέομαι",
             "composite": false,
             "word_class": "Verbo contraído depoente (Imperfeito)",
-            "syntax_role": "Núcleo da oração principal. Imperfeito do indicativo médio/depoente, 3ª pessoa plural ('temiam / tinham medo')",
-            "inflection": "Imperfeito do indicativo médio, 3ª pessoa plural",
+            "syntax_role": "Núcleo da oração principal. Imperfeito do indicativo médio/passivo (depoente), 3ª pessoa plural ('temiam / tinham medo')",
+            "inflection": "Imperfeito do indicativo médio/passivo, 3ª pessoa plural",
             "context_meaning": "temiam"
           },
           {
@@ -51915,8 +51919,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "δύναμαι",
             "composite": false,
             "word_class": "Verbo depoente",
-            "syntax_role": "Núcleo modal. Presente do indicativo médio/depoente, 3ª pessoa singular com acento adquirido ('pode')",
-            "inflection": "Presente do indicativo médio, 3ª pessoa singular",
+            "syntax_role": "Núcleo modal. Presente do indicativo médio/passivo (depoente), 3ª pessoa singular com acento adquirido ('pode')",
+            "inflection": "Presente do indicativo médio/passivo, 3ª pessoa singular",
             "context_meaning": "pode"
           },
           {
@@ -61613,8 +61617,8 @@ window.GAMIDA_DEFAULT_DATA = {
             "lemma": "ἐντέλλομαι",
             "composite": false,
             "word_class": "Verbo depoente",
-            "syntax_role": "Presente indicativo médio/depoente, 1ª singular ('ordeno')",
-            "inflection": "Presente indicativo médio, 1ª pessoa do singular",
+            "syntax_role": "Presente indicativo médio/passivo (depoente), 1ª singular ('ordeno')",
+            "inflection": "Presente indicativo médio/passivo, 1ª pessoa do singular",
             "context_meaning": "ordeno"
           },
           {

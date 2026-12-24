@@ -485,6 +485,21 @@ suite.test('Mesma palavra em duas lições: com as duas juntas valem os sentidos
   assert.equal(evil.translations.length, 2, 'os dados não podem ser alterados');
 });
 
+suite.test('εἰς aceita "por causa de" e "porque" nas duas lições em que aparece, sem virar alternativa certa de outra palavra', () => {
+  const entries = greekData.flatMap((c) => (c.items || []).filter((i) => i.term === 'εἰς').map((item) => ({ id: c.id, item })));
+  assert.deepEqual(entries.map((e) => e.id), ['bergmann_02', 'bergmann_08']);
+  entries.forEach(({ id, item }) => {
+    assert.equal(item.translations[0], 'para', 'a primeira é a que aparece nas alternativas');
+    ['por causa de', 'porque'].forEach((answer) => assert.equal(evaluateAnswer(answer, item.translations, { glosses: new Set() }).status, 'correct', `${id}: ${answer}`));
+  });
+  // γάρ também é "porque": nas alternativas de uma não pode aparecer a outra
+  const gar = greekData.find((c) => c.id === 'bergmann_03').items.find((i) => i.term === 'γάρ');
+  for (let i = 0; i < 200; i++) {
+    const options = State.buildChoiceOptions(gar, greekData.slice(1, 8), { count: 3 });
+    assert.isFalse(options.some((o) => !o.isCorrect && o.term === 'εἰς'));
+  }
+});
+
 suite.test('Sentidos das duas lições também na Chuva de Pedras e no vocabulário das Crônicas', () => {
   const { buildPhases } = require('../js/modules/stone-rain.js');
   const word = (phase) => phase.words.find((w) => w.term === 'רָעָה');

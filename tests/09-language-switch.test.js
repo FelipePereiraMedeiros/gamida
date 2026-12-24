@@ -51,7 +51,7 @@ suite.test('Rodapé pedagógico referencia a gramática de Johannes Bergmann (Th
     ['Johannes Bergmann', 'Thomas Nelson', 'Introdução ao Grego Bíblico'].forEach((text) => assert.includes(footnote.innerHTML, text, `Rodapé do grego sem ${text}`));
     AppState.language = 'hebrew';
     applyLanguageUI();
-    ['Page H. Kelley', 'Editora Sinodal', 'Gramática do Hebraico Bíblico'].forEach((text) => assert.includes(footnote.innerHTML, text, `Rodapé do hebraico sem ${text}`));
+    ['Page H. Kelley', 'Editora Sinodal', 'Hebraico Bíblico: uma gramática introdutória'].forEach((text) => assert.includes(footnote.innerHTML, text, `Rodapé do hebraico sem ${text}`));
   } finally {
     AppState.language = previous.language;
     if (previous.document === undefined) delete global.document; else global.document = previous.document;
@@ -59,7 +59,8 @@ suite.test('Rodapé pedagógico referencia a gramática de Johannes Bergmann (Th
   const read = (...parts) => require('fs').readFileSync(require('path').join(__dirname, '..', ...parts), 'utf8');
   [['registro das gramáticas (rodapé e créditos das Crônicas)', read('js', 'modules', 'grammars.js')], ['CREDITOS.md', read('CREDITOS.md')]].forEach(([where, text]) => {
     assert.includes(text, 'Introdução ao Grego Bíblico', `Título real do livro ausente: ${where}`);
-    assert.isFalse(text.includes('Gramática do Grego do Novo Testamento'), `Título errado do livro: ${where}`);
+    assert.includes(text, 'Hebraico Bíblico: uma gramática introdutória', `Título real do livro ausente: ${where}`);
+    ['Gramática do Grego do Novo Testamento', 'Gramática do Hebraico Bíblico'].forEach((wrong) => assert.isFalse(text.includes(wrong), `Título errado do livro: ${where}`));
   });
   assert.includes(read('js', 'modules', 'scribe-chronicles.js'), 'Referências de estudo: ${grammars().BUILT_IN', 'Créditos das Crônicas sem as gramáticas do registro');
 });
