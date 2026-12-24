@@ -8,7 +8,7 @@
 (function () {
 const APP_VERSION =
   (typeof window !== "undefined" && (window.APP_VERSION || (window.DataLoader && window.DataLoader.VERSION))) ||
-  "2.68.0";
+  "3.0.0";
 
 /** Registro das gramáticas: lição do alfabeto e chaves do que é de cada uma (grammars.js) */
 const grammars = () => (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");

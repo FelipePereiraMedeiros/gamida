@@ -11,7 +11,7 @@
  * - Pedidos para outros sites (Google, na sincronização) não passam por aqui.
  */
 // <gerado por scripts/build-sw.js: não edite à mão>
-const VERSION = "2.68.0";
+const VERSION = "3.0.0";
 const PRECACHE = [
   "css/cronicas-pixel.css",
   "css/fonts.css",
@@ -64,7 +64,10 @@ const PRECACHE = [
   "js/modules/assimilation.js",
   "js/modules/cloud-sync.js",
   "js/modules/evaluation.js",
+  "js/modules/favorites.js",
   "js/modules/game-audio.js",
+  "js/modules/grammar-packs.js",
+  "js/modules/grammars.js",
   "js/modules/html.js",
   "js/modules/mastery-path.js",
   "js/modules/morph-drill.js",
