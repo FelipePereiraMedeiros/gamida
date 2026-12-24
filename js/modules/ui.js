@@ -304,9 +304,7 @@ function renderChapterSelectorLists() {
 
   const checkIsAlpha = typeof isAlphabetChapter === "function"
     ? isAlphabetChapter
-    : (_stateModule && typeof _stateModule.isAlphabetChapter === "function"
-      ? _stateModule.isAlphabetChapter
-      : (c) => c && (c.id === "kelley_01" || c.id === "bergmann_01" || (c.title && c.title.toLowerCase().includes("alfabeto"))));
+    : _stateModule.isAlphabetChapter;
 
   const escapeFn = typeof escapeHTML === "function" ? escapeHTML : (s) => String(s || "");
   const selectedChapters = _resolveGetSelectedChapters(AppState, { order: "asc" });
@@ -623,21 +621,22 @@ function updateReviewDueBadge() {
 
 function setupGlobalChapterDropdown() {
   if (typeof AppState === "undefined") return;
+  const scope = grammars().scope(AppState.language);
 
-  // Restaura ordenação salva por idioma
+  // Restaura ordenação salva por idioma e gramática
   if (typeof localStorage !== "undefined") {
-    const savedOrder = localStorage.getItem(`gamida_chapterOrder_${AppState.language}`);
+    const savedOrder = localStorage.getItem(`gamida_chapterOrder_${scope}`);
     // Sem ordem guardada neste idioma vale a padrão, não a do idioma que estava aberto
     AppState.chapterOrder = savedOrder === "desc" ? "desc" : "asc";
     // Mistura das lições: guardada por idioma
-    AppState.mixChapters = localStorage.getItem(`gamida_mixChapters_${AppState.language}`) === "1";
+    AppState.mixChapters = localStorage.getItem(`gamida_mixChapters_${scope}`) === "1";
   }
 
   // Restaura capítulos selecionados salvos por idioma
   let restoredIds = null;
   if (typeof localStorage !== "undefined") {
     try {
-      const rawSelected = localStorage.getItem(`gamida_selectedChaps_${AppState.language}`);
+      const rawSelected = localStorage.getItem(`gamida_selectedChaps_${scope}`);
       if (rawSelected) {
         const parsed = JSON.parse(rawSelected);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -649,7 +648,7 @@ function setupGlobalChapterDropdown() {
   }
 
   const savedChap = typeof localStorage !== "undefined"
-    ? localStorage.getItem(`gamida_lastChap_${AppState.language}`)
+    ? localStorage.getItem(`gamida_lastChap_${scope}`)
     : null;
   const activeChap =
     (AppState.chapters || []).find((c) => c.id === savedChap) ||
@@ -801,7 +800,7 @@ function selectAllPracticeChapters() {
   if (typeof AppState === "undefined") return;
   const checkIsAlpha = typeof isAlphabetChapter === "function"
     ? isAlphabetChapter
-    : (c) => c && (c.id === "kelley_01" || c.id === "bergmann_01" || (c.title && c.title.toLowerCase().includes("alfabeto")));
+    : _stateModule.isAlphabetChapter;
   const vocabIds = (AppState.chapters || [])
     .filter((c) => c && !checkIsAlpha(c))
     .map((c) => c.id);
@@ -883,7 +882,7 @@ function setVocabCumulative(isCumulative) {
       if (isCumulative) {
         const checkIsAlpha = typeof isAlphabetChapter === "function"
           ? isAlphabetChapter
-          : (c) => c && (c.id === "kelley_01" || c.id === "bergmann_01" || (c.title && c.title.toLowerCase().includes("alfabeto")));
+          : _stateModule.isAlphabetChapter;
         let cumul = chapters.slice(0, activeIdx >= 0 ? activeIdx + 1 : chapters.length);
         if (activeIdx > 0) cumul = cumul.filter((c) => !checkIsAlpha(c));
         _resolveSetSelectedChapters(cumul.map((c) => c.id), AppState);
@@ -917,7 +916,7 @@ function updateVocabScopeUI() {
 
   const selectedChaps = typeof AppState !== "undefined" ? _resolveGetSelectedChapters(AppState, { forVocab: true }) : [];
   const totalVocabChaps = typeof AppState !== "undefined" && Array.isArray(AppState.chapters)
-    ? AppState.chapters.filter((c) => c && c.id !== "kelley_01" && c.id !== "bergmann_01").length
+    ? AppState.chapters.filter((c) => c && !_stateModule.isAlphabetChapter(c)).length
     : 0;
   const isAll = totalVocabChaps > 1 && selectedChaps.length === totalVocabChaps;
   const isCumulative = typeof AppState !== "undefined" && (AppState.isVocabCumulative || selectedChaps.length > 1);
@@ -1001,8 +1000,7 @@ function updateVocabCategoryFilterUI() {
 function toggleItemFavorite(item) {
   if (!item || typeof AppState === "undefined") return;
   item.favorite = !item.favorite;
-  // Favoritar não é editar o capítulo: as favoritas passam para o vocabulário atualizado
-  // a cada versão (DataLoader.carryFavorites), sem congelar o capítulo na versão antiga
+  // Favoritar não é editar o capítulo: ele continua recebendo o vocabulário atualizado a cada versão
 
   // Sincroniza em todos os capítulos caso o mesmo termo apareça
   if (Array.isArray(AppState.chapters)) {
@@ -1020,12 +1018,9 @@ function toggleItemFavorite(item) {
     });
   }
 
-  // Persiste no storage unificado
-  if (typeof saveChaptersToStorage === "function") {
-    saveChaptersToStorage();
-  } else if (typeof window !== "undefined" && typeof window.saveChaptersToStorage === "function") {
-    window.saveChaptersToStorage();
-  }
+  // Persiste no storage unificado: a favorita é do perfil, não do capítulo
+  const favorites = (typeof window !== "undefined" && window.FavoritesModule) || require("./favorites.js");
+  favorites.set(AppState.language, item, item.favorite);
 
   // Se o filtro ativo no dicionário for 'favorites', re-renderiza a tabela
   if (AppState.vocabCategory === "favorites") {
@@ -1151,7 +1146,7 @@ function renderVocabTable() {
       tr.className = "vocab-row hover:bg-slate-800/40 transition";
 
       const isSentence = item.type === "Frase" || item.type === "Expressão" || (Array.isArray(item.tokens) && item.tokens.length > 0);
-      const canAnalyze = (AppState.language === "hebrew" || AppState.language === "greek") && ((item.tokens && item.tokens.length > 0) || isSentence);
+      const canAnalyze = isSentence && hasSentenceAnalysis(item);
       const termText = termFn(item);
       const translitText = item.transliteration || "-";
       const typeText = item.type || "Geral";
@@ -1184,7 +1179,7 @@ function renderVocabTable() {
               <button
                 type="button"
                 class="btn-vocab-analyze px-2.5 py-1 rounded-full bg-indigo-600/30 hover:bg-indigo-600/60 border border-indigo-500/40 text-[10px] text-indigo-300 hover:text-white transition cursor-pointer font-mono inline-flex items-center gap-1 shadow-sm"
-                title="${AppState.language === "greek" ? "Abrir Análise Morfológica em 4 Passos (Johannes Bergmann)" : "Abrir Análise Morfossintática Granular (Page Kelley)"}"
+                title="${AppState.language === "greek" ? "Abrir Análise Morfológica em 4 Passos" : "Abrir Análise Morfossintática Granular"} (${escapeFn(activeGrammar().author)})"
               >
                 Análise
               </button>
@@ -1313,11 +1308,51 @@ function filterVocabTable(immediate = false) {
   }
 }
 
+const grammars = () => (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+const activeGrammar = () => grammars().active(AppState.language);
+
+/** Na gramática importada a análise da frase é opcional: sem ela, o botão não aparece */
+function hasSentenceAnalysis(item) {
+  return ((typeof window !== "undefined" && window.SentenceAnalysisModule) || require("./sentence-analysis.js")).hasAnalysis(item);
+}
+
+/** Escolha da gramática, perto do idioma e das lições; com uma só no idioma, não aparece */
+function renderGrammarSelector() {
+  const box = document.getElementById("grammar-selector");
+  const select = document.getElementById("grammar-select");
+  if (!box || !select) return;
+  const options = grammars().list(AppState.language);
+  const current = activeGrammar();
+  box.classList.toggle("hidden", options.length < 2);
+  select.textContent = "";
+  options.forEach((g) => {
+    const option = document.createElement("option");
+    option.value = g.id;
+    option.textContent = `${g.title} — ${g.author}`;
+    select.appendChild(option);
+  });
+  select.value = current.id;
+  select.title = `${current.title}, de ${current.author}`;
+  const author = document.getElementById("grammar-author");
+  if (author) author.textContent = current.author;
+}
+
+/** Rodapé: de que gramática são as lições em uso */
+function renderGrammarFootnote() {
+  const note = document.getElementById("app-grammar-footnote");
+  if (!note) return;
+  const g = activeGrammar();
+  const strong = (text) => `<strong class="text-slate-200 font-semibold">${escapeHTML(text)}</strong>`;
+  const publisher = g.publisher ? ` (${escapeHTML(g.publisher)})` : "";
+  note.innerHTML = g.imported
+    ? `Lições de uma gramática importada neste aparelho: ${strong(`"${g.title}"`)}, de ${strong(g.author)}${publisher}. Origem do conteúdo: ${escapeHTML(g.source || "não informada")}`
+    : `Este sistema é uma ferramenta complementar de estudo e prática que segue a ${strong(`"${g.title}"`)} de ${strong(g.author)}${publisher}`;
+}
+
 function applyLanguageUI() {
   if (typeof document === "undefined") return;
   const logo = document.getElementById("app-logo-btn");
   const subtitle = document.getElementById("app-subtitle");
-  const footnoteEl = document.getElementById("app-grammar-footnote");
   const langSwitch = document.getElementById("app-language-switch");
 
   if (document.documentElement && typeof document.documentElement.setAttribute === "function") {
@@ -1344,16 +1379,14 @@ function applyLanguageUI() {
     document.getElementById("surv-last-heb"),
   ];
 
+  renderGrammarSelector();
+  renderGrammarFootnote();
+
   if (AppState.language === "hebrew") {
     if (logo) {
       logo.textContent = "א";
     }
     if (subtitle) subtitle.textContent = "Treinador de Hebraico";
-
-    if (footnoteEl) {
-      footnoteEl.innerHTML =
-        'Este sistema é uma ferramenta complementar de estudo e prática que segue a <strong class="text-slate-200 font-semibold">"Gramática do Hebraico Bíblico"</strong> de <strong class="text-slate-200 font-semibold">Page H. Kelley</strong> (Editora Sinodal)';
-    }
 
     textElements.forEach((el) => {
       if (el) {
@@ -1366,11 +1399,6 @@ function applyLanguageUI() {
       logo.textContent = "α";
     }
     if (subtitle) subtitle.textContent = "Treinador de Grego Koiné";
-
-    if (footnoteEl) {
-      footnoteEl.innerHTML =
-        'Este sistema é uma ferramenta complementar de estudo e prática que segue a <strong class="text-slate-200 font-semibold">"Introdução ao Grego Bíblico"</strong> de <strong class="text-slate-200 font-semibold">Johannes Bergmann</strong> (Editora Thomas Nelson Brasil)';
-    }
 
     textElements.forEach((el) => {
       if (el) {

@@ -435,6 +435,10 @@ async function doSync(interactive) {
       if (remote.format === P.FILE_FORMAT && Number(remote.formatVersion) > P.FILE_FORMAT_VERSION) {
         throw new Error("o perfil no Drive é de uma versão mais nova do Gamida; atualize o aplicativo neste aparelho");
       }
+      // O perfil está bom e só uma gramática dele não serve aqui: também não é lixo
+      if (remote.format === P.FILE_FORMAT && !P.validateProfileFile({ ...remote, grammars: undefined })) {
+        throw new Error("uma gramática do perfil no Drive não pôde ser lida; atualize o aplicativo neste aparelho");
+      }
       remote = null;
     }
     const hasData = P.hasProgress();
@@ -448,6 +452,8 @@ async function doSync(interactive) {
       }
     }
     if (action === "download") {
+      // As gramáticas do arquivo vêm antes: gravá-las leva tempo, e o que o aluno responder nele conta abaixo
+      await P.installGrammars(remote);
       // O aluno respondeu enquanto o arquivo chegava: decide de novo, já contando essa mudança
       if (!conflict && changedSince(P, profile)) return doSync(interactive);
       setStatus("Perfil trazido da nuvem. Recarregando…", "ok");
@@ -461,6 +467,7 @@ async function doSync(interactive) {
       // Manter a deste aparelho substitui a do Drive: antes, a do Drive fica guardada aqui
       // ("Voltar à cópia anterior" na aba Perfil), para uma escolha errada não perder nada
       if (conflict && remote && P.hasProgress(remote.data)) P.saveBackup("drive", remote.data, remote.updatedAt || 0);
+      if (typeof window !== "undefined" && window.GrammarPacks) await window.GrammarPacks.load();
       if (P.detectChanges) P.detectChanges();
       P.flushChangeMark();
       const sent = P.getActiveProfile();

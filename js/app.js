@@ -125,6 +125,8 @@ async function initApp() {
 
   loadChoiceDirection();
   applyLanguageUI();
+  await FavoritesModule.migrate();
+  await GrammarPacks.load();
   await loadChapters();
   loadSRS();
   buildDistractorCache();
@@ -147,9 +149,9 @@ if (typeof window !== "undefined") {
   }
 }
 
-async function fetchChapters(language) {
+async function fetchChapters(language, grammar = GamidaGrammars.active(language)) {
   try {
-    return await DataLoader.loadChapters(language);
+    return await DataLoader.loadChapters(language, grammar);
   } catch (e) {
     console.error("Falha ao carregar capítulos:", e);
     return [];
@@ -157,15 +159,23 @@ async function fetchChapters(language) {
 }
 
 function setChapters(chapters) {
-  AppState.chapters = chapters;
+  AppState.chapters = FavoritesModule.apply(AppState.language, chapters);
   AppState.currentChapter = chapters[0] || null;
 }
 
 async function loadChapters() {
   const language = AppState.language;
-  const chapters = await fetchChapters(language);
-  // O aluno trocou de idioma enquanto o material chegava: vale o da troca
-  if (AppState.language === language) setChapters(chapters);
+  let grammar = GamidaGrammars.active(language);
+  let chapters = await fetchChapters(language, grammar);
+  // A importada que sumiu do aparelho (dados do navegador apagados em parte) não pode deixar o app vazio
+  if (!chapters.length && grammar.imported) {
+    alert(`A gramática “${grammar.title}” não foi encontrada neste aparelho. Importe o arquivo dela de novo em Perfil › Gerenciar conteúdo. Por enquanto, o Gamida abre a gramática padrão.`);
+    grammar = GamidaGrammars.select(GamidaGrammars.defaultOf(language).id);
+    applyLanguageUI();
+    chapters = await fetchChapters(language, grammar);
+  }
+  // O aluno trocou de idioma ou de gramática enquanto o material chegava: vale o da troca
+  if (AppState.language === language && GamidaGrammars.active(language) === grammar) setChapters(chapters);
 }
 
 function isValidChapter(chapter) {
@@ -291,6 +301,7 @@ function switchTab(tabName) {
   if (typeof window !== "undefined" && typeof window.scrollTo === "function") window.scrollTo(0, 0);
   if (section === "vocab" && typeof renderVocabTable === "function") renderVocabTable();
   if (section === "practice" && typeof window !== "undefined" && window.TodayModule) window.TodayModule.render();
+  if (section === "manage" && typeof renderGrammarList === "function") renderGrammarList();
   if (section === "profile" && typeof window !== "undefined" && window.ProfilesModule) window.ProfilesModule.renderProfileTab();
   if (section === "assessment" && typeof window !== "undefined" && window.MasteryPathModule) {
     window.MasteryPathModule.updatePathDashboardStat();
@@ -575,28 +586,51 @@ function recordSRSError(termStr) {
   return null;
 }
 
-/* ================= LANGUAGE SWITCH ENGINE ================= */
-/** Idioma cujo material está chegando; com dois toques seguidos no botão, vale o último */
-let pendingLanguage = null;
+/* ================= TROCA DE IDIOMA E DE GRAMÁTICA ================= */
+/** Gramática cujo material está chegando; com dois toques seguidos, vale o último */
+let pendingGrammar = null;
 
 async function toggleLanguage(targetLang = null) {
+  const from = (pendingGrammar && pendingGrammar.language) || AppState.language;
+  const target = targetLang === "hebrew" || targetLang === "greek" ? targetLang : from === "hebrew" ? "greek" : "hebrew";
+  return openGrammar(GamidaGrammars.active(target));
+}
+
+/** Escolha feita no seletor de gramática */
+function selectGrammar(id) {
+  const grammar = GamidaGrammars.get(id);
+  return grammar ? openGrammar(grammar) : Promise.resolve(false);
+}
+
+/**
+ * Abre uma gramática (e o idioma dela). O progresso por palavra é do idioma e continua o mesmo;
+ * as lições selecionadas, os capítulos guardados e o Caminho do domínio voltam como estavam nela.
+ * @returns {Promise<boolean>} false se o aluno desistiu, tocou em outra ou o material não abriu
+ */
+async function openGrammar(grammar) {
   if (typeof window !== "undefined" && typeof window.confirmLeaveActiveSession === "function" && !window.confirmLeaveActiveSession()) {
-    return;
+    applyLanguageUI(); // o seletor volta a mostrar a que está aberta
+    return false;
   }
 
-  const from = pendingLanguage || AppState.language;
-  const target = targetLang === "hebrew" || targetLang === "greek" ? targetLang : from === "hebrew" ? "greek" : "hebrew";
-  pendingLanguage = target;
-  const langSwitch = document.getElementById("app-language-switch");
-  if (langSwitch) langSwitch.setAttribute("aria-busy", "true");
+  pendingGrammar = grammar;
+  const controls = ["app-language-switch", "grammar-select"].map((id) => document.getElementById(id)).filter(Boolean);
+  const setBusy = (busy) => controls.forEach((el) => (busy ? el.setAttribute("aria-busy", "true") : el.removeAttribute("aria-busy")));
+  setBusy(true);
 
-  // O material vem antes de o idioma mudar: no meio do caminho, nada do idioma antigo
-  // (capítulos, revisão espaçada) pode ser gravado nas chaves do novo
-  const chapters = await fetchChapters(target);
-  if (pendingLanguage !== target) return;
-  pendingLanguage = null;
-  if (langSwitch) langSwitch.removeAttribute("aria-busy");
-  AppState.language = target;
+  // O material vem antes de o idioma ou a gramática mudar: no meio do caminho, nada do que estava
+  // aberto (capítulos, revisão espaçada) pode ser gravado nas chaves do novo
+  const chapters = await fetchChapters(grammar.language, grammar);
+  if (pendingGrammar !== grammar) return false;
+  pendingGrammar = null;
+  setBusy(false);
+  if (!chapters.length && grammar.imported) {
+    applyLanguageUI();
+    alert(`Não foi possível abrir “${grammar.title}”: o conteúdo dela não está neste aparelho. Importe o arquivo de novo em Perfil › Gerenciar conteúdo.`);
+    return false;
+  }
+  if (GamidaGrammars.active(grammar.language).id !== grammar.id) GamidaGrammars.select(grammar.id);
+  AppState.language = grammar.language;
 
   if (typeof localStorage !== "undefined") {
     try {
@@ -618,6 +652,7 @@ async function toggleLanguage(targetLang = null) {
   updateChoiceDirectionUI();
   updateParadigmsVisibility();
   switchTab("practice");
+  return true;
 }
 
 /** Tabelas e grafos ficam apagados (com o motivo) quando o capítulo não tem tabelas */
@@ -678,15 +713,7 @@ function resetCoffeeButton(button) {
 /* ================= ALPHABET GAMIFIED ENGINE ================= */
 // Motor gamificado do alfabeto delegado para js/modules/alphabet.js (AlphabetGameEngine)
 function isAlphabetChapter(chapter) {
-  if (!chapter) return false;
-  if (typeof chapter === "string") {
-    return chapter === "kelley_01" || chapter === "bergmann_01";
-  }
-  return (
-    chapter.id === "kelley_01" ||
-    chapter.id === "bergmann_01" ||
-    (typeof chapter.title === "string" && chapter.title.toLowerCase().includes("alfabeto"))
-  );
+  return window.StateModule.isAlphabetChapter(chapter);
 }
 
 function updatePracticeChapterView() {
@@ -798,6 +825,8 @@ if (typeof window !== "undefined") {
   window.validateChapterJSONInput = validateChapterJSONInput;
   window.deleteCurrentCustomChapter = deleteCurrentCustomChapter;
   window.saveChapterFromJSON = saveChapterFromJSON;
+  window.selectGrammar = selectGrammar;
+  window.importGrammarFile = importGrammarFile;
   if (typeof openSentenceAnalysisModal !== "undefined") {
     window.openSentenceAnalysisModal = openSentenceAnalysisModal;
   }

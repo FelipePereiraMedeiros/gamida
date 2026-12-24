@@ -9,7 +9,9 @@
  * resposta, som, ordem e seleção de capítulos...).
  *
  * O material de estudo (capítulos) e a versão dos dados NÃO fazem parte do perfil:
- * são o banco de dados do sistema, iguais para todos os perfis do aparelho.
+ * são o banco de dados do sistema, iguais para todos os perfis do aparelho. Exceção: o
+ * arquivo de perfil leva, à parte (campo "grammars"), as gramáticas importadas que o
+ * perfil usa, porque em outro aparelho elas não existiriam.
  *
  * Como funciona: o perfil ativo usa as chaves "gamida_*" de sempre no armazenamento
  * do navegador, então nenhum módulo precisa saber de perfis. Ao trocar de perfil, as
@@ -30,6 +32,8 @@ const SYSTEM_KEYS = [
   /^gamida_profile_backup$/,
   /^gamida_google_/,
   /_chapters$/,
+  // Fichas e conteúdo das gramáticas importadas (a escolha, "gamida_grammar_hebrew", é do perfil)
+  /^gamida_grammar_pack/,
   /^gamida_data_version_/,
   /^gamida_db/,
 ];
@@ -161,11 +165,11 @@ function snapshot() {
 }
 
 /** Chaves que são progresso de verdade (as de configuração o app grava sozinho ao abrir) */
-const PROGRESS_KEY = /^gamida_(hebrew|greek)_(srs|mastery|survival_high|mastery_path|stone_rain|scribe)$|^gamida_activity$/;
+const PROGRESS_KEY = /^gamida_(hebrew|greek)(@[a-z0-9-]+)?_(srs|mastery|survival_high|mastery_path|stone_rain|scribe|favorites)$|^gamida_activity$/;
 
 /** O perfil ativo (ou um pacote) tem algum progresso? */
 function hasProgress(data = snapshot()) {
-  return Object.keys(data || {}).some((key) => PROGRESS_KEY.test(key) && data[key] && data[key] !== "{}" && data[key] !== "0");
+  return Object.keys(data || {}).some((key) => PROGRESS_KEY.test(key) && data[key] && !["{}", "[]", "0"].includes(data[key]));
 }
 
 const BACKUP_KEY = "gamida_profile_backup";
@@ -193,11 +197,25 @@ function readBackup() {
   }
 }
 
+/**
+ * Pacote de uma versão que ainda não tinha favoritas por perfil: elas ficavam no aparelho e
+ * não vinham no arquivo. Sem isto, trazer um arquivo antigo apagaria as atuais.
+ */
+function keepFavorites(data) {
+  const out = { ...data };
+  ["hebrew", "greek"].forEach((language) => {
+    const key = `gamida_${language}_favorites`;
+    const current = storage ? storage.getItem(key) : null;
+    if (!(key in out) && current) out[key] = current;
+  });
+  return out;
+}
+
 /** Volta o perfil ao que era antes da última substituição */
 function restoreBackup({ reload = true } = {}) {
   const backup = readBackup();
   if (!backup) return false;
-  applySnapshot(backup.data);
+  applySnapshot(keepFavorites(backup.data));
   rawRemove(BACKUP_KEY);
   updateProfile(backup.profileId, { updatedAt: now() });
   if (reload) reloadPage();
@@ -224,6 +242,31 @@ function readStore(id) {
     return JSON.parse((storage && storage.getItem(STORE_PREFIX + id)) || "null") || {};
   } catch (_) {
     return {};
+  }
+}
+
+/**
+ * Acrescenta chaves a todos os perfis do aparelho, onde ainda não existirem (migração de
+ * algo que era do aparelho e passou a ser do perfil)
+ * @returns {boolean} false se não couber
+ */
+function addToAllProfiles(data) {
+  if (!storage) return false;
+  const reg = loadRegistry();
+  try {
+    reg.profiles.filter((p) => p.id !== reg.active).forEach(({ id }) => {
+      const saved = storage.getItem(STORE_PREFIX + id);
+      // Pacote ilegível: melhor deixar como está do que trocar por um vazio
+      const pack = saved ? JSON.parse(saved) : {};
+      if (pack && typeof pack === "object") rawSet(STORE_PREFIX + id, JSON.stringify({ ...data, ...pack }));
+    });
+    Object.keys(data).forEach((key) => {
+      if (storage.getItem(key) === null) rawSet(key, data[key]);
+    });
+    return true;
+  } catch (err) {
+    console.warn("Aviso ao atualizar os perfis:", err);
+    return false;
   }
 }
 
@@ -275,8 +318,14 @@ function renameProfile(id, name) {
 
 /* ---------------- arquivo de perfil ---------------- */
 
-/** Monta o arquivo de perfil (só o perfil: nada do material de estudo) */
+const grammarPacks = () => (typeof window !== "undefined" ? window.GrammarPacks : null) || (typeof require !== "undefined" ? require("./grammar-packs.js") : null);
+
+/**
+ * Monta o arquivo de perfil: nada do material do Gamida, só as gramáticas importadas que o
+ * perfil usa (o conteúdo delas precisa já estar na memória: GrammarPacks.load())
+ */
 function buildProfileFile(profile = getActiveProfile()) {
+  const grammars = grammarPacks().forProfile();
   return {
     format: FILE_FORMAT,
     formatVersion: FILE_FORMAT_VERSION,
@@ -285,6 +334,7 @@ function buildProfileFile(profile = getActiveProfile()) {
     updatedAt: profile.updatedAt || now(),
     profile: { name: profile.name, color: profile.color },
     data: snapshot(),
+    ...(grammars.length ? { grammars } : {}),
   };
 }
 
@@ -296,15 +346,26 @@ function validateProfileFile(file) {
   if (!file.data || typeof file.data !== "object") return "O arquivo de perfil não tem dados.";
   const bad = Object.keys(file.data).filter((k) => !isProfileKey(k) || typeof file.data[k] !== "string");
   if (bad.length) return `O arquivo traz dados que não são de perfil (${bad.slice(0, 3).join(", ")}).`;
-  return null;
+  return grammarPacks().problemIn(file.grammars);
 }
 
-/** Substitui os dados do perfil ativo pelos do arquivo */
+/**
+ * Guarda no aparelho as gramáticas do arquivo de perfil que faltam aqui. Vem antes de
+ * applyProfileFile: se uma delas não couber, o perfil fica como estava.
+ */
+async function installGrammars(file) {
+  const problem = validateProfileFile(file);
+  if (problem) throw new Error(problem);
+  await grammarPacks().load();
+  for (const pack of grammarPacks().missingFrom(file.grammars)) await grammarPacks().install(pack);
+}
+
+/** Substitui os dados do perfil ativo pelos do arquivo (as gramáticas dele, com installGrammars) */
 function applyProfileFile(file, { reload = true, keepName = false } = {}) {
   const problem = validateProfileFile(file);
   if (problem) throw new Error(problem);
   if (hasProgress()) saveBackup(file.exportedAt ? "arquivo" : "nuvem");
-  applySnapshot(file.data);
+  applySnapshot(keepFavorites(file.data));
   const profile = getActiveProfile();
   // Carregar um arquivo é uma mudança de agora: com a data antiga dele, a nuvem não a receberia
   const fields = { updatedAt: now() };
@@ -451,13 +512,16 @@ function readJSON(key, fallback) {
   }
 }
 
-/** Números do perfil ativo em cada idioma, lidos direto do armazenamento */
+const grammarRegistry = () => (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+
+/** Números do perfil ativo em cada idioma, na gramática em uso, lidos direto do armazenamento */
 function languageSummary(language) {
+  const scope = grammarRegistry().scope(language);
   const srs = readJSON(`gamida_${language}_srs`, {}) || {};
   const mastery = readJSON(`gamida_${language}_mastery`, {}) || {};
-  const path = readJSON(`gamida_${language}_mastery_path`, {}) || {};
-  const stones = readJSON(`gamida_${language}_stone_rain`, {}) || {};
-  const scribe = readJSON(`gamida_${language}_scribe`, {}) || {};
+  const path = readJSON(`gamida_${scope}_mastery_path`, {}) || {};
+  const stones = readJSON(`gamida_${scope}_stone_rain`, {}) || {};
+  const scribe = readJSON(`gamida_${scope}_scribe`, {}) || {};
   const records = Object.values(srs).filter((r) => r && typeof r === "object");
   const high = parseInt((storage && storage.getItem(`gamida_${language}_survival_high`)) || "0", 10);
   return {
@@ -495,8 +559,12 @@ function activitySummary() {
 function settingsSummary() {
   const get = (k) => (storage ? storage.getItem(k) : null);
   const audio = readJSON("gamida_game_audio", {}) || {};
+  // Só quando há o que escolher
+  const grammars = ["hebrew", "greek"].filter((l) => grammarRegistry().list(l).length > 1)
+    .map((l) => [`Gramática de ${l === "greek" ? "grego" : "hebraico"}`, grammarRegistry().active(l).title]);
   return [
     ["Idioma de estudo", get("gamida_language") === "greek" ? "Grego" : "Hebraico"],
+    ...grammars,
     ["Meta diária", `${get("gamida_daily_goal") || 20} respostas`],
     ["Resposta nos jogos", get("gamida_game_typing") === "1" ? "Digitar" : "Tocar"],
     ["Alternativas", get("gamida_choiceDirection") === "reverse" ? "Português → original" : "Original → português"],
@@ -602,12 +670,12 @@ function renderProfileTab() {
       </div>
       <div class="profile-card">
         <h3 class="profile-card__title">Material de estudo</h3>
-        <p class="profile-note">Os capítulos do Gamida e os que você acrescentou: editar em JSON, restaurar os originais e exportar o material.</p>
+        <p class="profile-note">Os capítulos do Gamida e os que você acrescentou: importar uma gramática, editar em JSON, restaurar os originais e exportar o material.</p>
         <button type="button" class="btn-secondary" id="profile-manage">Gerenciar conteúdo</button>
       </div>
       <div class="profile-card">
         <h3 class="profile-card__title">Arquivo de perfil</h3>
-        <p class="profile-note">Um arquivo .json com o progresso e as configurações deste perfil, sem o material de estudo. Serve para levar o perfil a outro aparelho e como cópia de segurança.</p>
+        <p class="profile-note">Um arquivo .json com o progresso, as favoritas e as configurações deste perfil. Do material de estudo, leva só as gramáticas que você importou. Serve para levar o perfil a outro aparelho e como cópia de segurança.</p>
         <p class="profile-note">Última cópia: ${lastBackup(active) ? esc(fmtDate(lastBackup(active))) : "nenhuma ainda"}.</p>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn-secondary" id="profile-export">Baixar arquivo</button>
@@ -676,8 +744,9 @@ function bindProfileTab() {
       const problem = validateProfileFile(parsed);
       if (problem) throw new Error(problem);
       if (confirm(`Carregar o perfil "${(parsed.profile && parsed.profile.name) || "sem nome"}"? O progresso e as configurações deste perfil serão substituídos pelos do arquivo.`)) {
-        applyProfileFile(parsed);
+        return installGrammars(parsed).then(() => applyProfileFile(parsed));
       }
+      return null;
     }).catch((err) => {
       if (status) status.textContent = err.message;
     }).finally(() => {
@@ -686,7 +755,8 @@ function bindProfileTab() {
   };
 }
 
-function downloadProfileFile() {
+async function downloadProfileFile() {
+  await grammarPacks().load();
   const profile = getActiveProfile();
   const blob = new Blob([JSON.stringify(buildProfileFile(profile), null, 2)], { type: "application/json;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -786,12 +856,14 @@ const ProfilesModule = {
   saveBackup,
   readBackup,
   restoreBackup,
+  addToAllProfiles,
   switchProfile,
   createProfile,
   deleteProfile,
   renameProfile,
   buildProfileFile,
   validateProfileFile,
+  installGrammars,
   applyProfileFile,
   languageSummary,
   activitySummary,

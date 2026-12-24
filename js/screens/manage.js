@@ -13,21 +13,13 @@
 
 /* ================= DATA MANAGEMENT ================= */
 async function resetDefaultChapters() {
-  if (!confirm("Deseja restaurar o vocabulário original desta língua? Quaisquer alterações locais serão perdidas.")) {
+  if (!confirm("Deseja restaurar as lições originais da gramática em uso? Quaisquer alterações locais serão perdidas.")) {
     return;
   }
   try {
-    if (typeof DataLoader.resetChapters === "function") {
-      await DataLoader.resetChapters(AppState.language);
-    } else if (DataLoader.storage && typeof DataLoader.storage.removeItem === "function") {
-      await DataLoader.storage.removeItem(`gamida_${AppState.language}_chapters`);
-      await DataLoader.storage.removeItem(`gamida_data_version_${AppState.language}`);
-      await DataLoader.storage.removeItem(`gamida_lastChap_${AppState.language}`);
-      await DataLoader.storage.removeItem(`gamida_selectedChaps_${AppState.language}`);
-      await DataLoader.storage.removeItem(`gamida_chapterOrder_${AppState.language}`);
-    }
+    await DataLoader.resetChapters(AppState.language);
     const defaults = await DataLoader.fetchDefaultChapters(AppState.language);
-    AppState.chapters = JSON.parse(JSON.stringify(defaults));
+    AppState.chapters = FavoritesModule.apply(AppState.language, JSON.parse(JSON.stringify(defaults)));
     AppState.selectedChapterIds = [];
     await DataLoader.saveChapters(AppState.language, AppState.chapters);
     buildDistractorCache();
@@ -41,9 +33,14 @@ async function resetDefaultChapters() {
 
 function exportChaptersJSON() {
   const pathModule = typeof window !== "undefined" ? window.MasteryPathModule : null;
+  const grammar = GamidaGrammars.active(AppState.language);
   const backupData = {
     version: APP_VERSION,
     language: AppState.language,
+    grammar: grammar.id,
+    // A importada vai junto: no outro aparelho ela pode não existir
+    grammarPack: grammar.imported ? GrammarPacks.forProfile().find((p) => p.id === grammar.id) : undefined,
+    favorites: FavoritesModule.load(AppState.language),
     exportedAt: new Date().toISOString(),
     chapters: AppState.chapters,
     srs: AppState.srs,
@@ -57,10 +54,8 @@ function exportChaptersJSON() {
   const jsonStr = JSON.stringify(backupData, null, 2);
   const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const fileName =
-    AppState.language === "hebrew"
-      ? "gamida_hebraico_capitulos.json"
-      : "gamida_grego_capitulos.json";
+  const languageName = AppState.language === "hebrew" ? "hebraico" : "grego";
+  const fileName = `gamida_${languageName}${grammar.imported ? `_${grammar.id}` : ""}_capitulos.json`;
   const downloadAnchor = document.createElement("a");
   downloadAnchor.setAttribute("href", url);
   downloadAnchor.setAttribute("download", fileName);
@@ -264,158 +259,257 @@ async function deleteCurrentCustomChapter() {
   }
 }
 
+/**
+ * Progresso de um backup unido ao deste aparelho, já calculado mas ainda não gravado.
+ * Palavra por palavra vale o registro mais recente ou mais avançado (SRSModule.mergeRetention).
+ */
+function applyBackupProgress(backup) {
+  const language = AppState.language;
+  const favorites = [...(Array.isArray(backup.favorites) ? backup.favorites.filter((t) => typeof t === "string") : []),
+    ...FavoritesModule.inChapters(backup.chapters)];
+  FavoritesModule.save(language, [...FavoritesModule.load(language), ...favorites]);
+
+  // Backup de versão antiga pode trazer a mesma palavra com outro apóstrofo na chave
+  const merged = SRSModule.mergeRetention({ srs: AppState.srs, mastery: AppState.mastery }, SRSModule.migrateRetention(backup.srs, backup.mastery));
+  AppState.srs = merged.srs;
+  AppState.mastery = merged.mastery;
+  SRSModule.saveSRS();
+  SRSModule.saveMastery();
+  if (Number.isFinite(backup.survivalHighScore) && backup.survivalHighScore > (AppState.survivalHighScore || 0)) {
+    AppState.survivalHighScore = Math.floor(backup.survivalHighScore);
+    localStorage.setItem(`gamida_${language}_survival_high`, AppState.survivalHighScore);
+  }
+  if (backup.activity) ActivityModule.mergeActivity(backup.activity);
+  if (backup.dailyGoal !== undefined) ActivityModule.adoptDailyGoal(backup.dailyGoal);
+  if (backup.scribe) {
+    ScribeModule.mergeProgress(language, backup.scribe);
+    ScribeModule.updateScribeCardStat();
+  }
+  const pathAdded = Array.isArray(backup.masteryPath) ? MasteryPathModule.mergeCompleted(language, backup.masteryPath) : 0;
+  MasteryPathModule.updatePathDashboardStat();
+  // Os módulos só avisam no console quando não há espaço; aqui a restauração precisa ser inteira ou nenhuma
+  if (localStorage.getItem(`gamida_${language}_srs`) !== JSON.stringify(AppState.srs) ||
+      localStorage.getItem(`gamida_${language}_mastery`) !== JSON.stringify(AppState.mastery)) {
+    throw new Error("Não há espaço neste aparelho para guardar o backup. Nada foi alterado.");
+  }
+  return pathAdded;
+}
+
+/** Devolve as chaves do perfil a como estavam e relê o progresso delas */
+function undoBackupProgress(before) {
+  ProfilesModule.applySnapshot(before);
+  loadSRS();
+}
+
 function saveChapterFromJSON() {
   const jsonText = document.getElementById("json-input").value.trim();
   const statusEl = document.getElementById("json-status");
-  const getPathNote = (added) => (added > 0 ? ` Caminho do domínio: +${added} capítulo(s).` : "");
+  const isBrowser = typeof window !== "undefined";
+  const showStatus = (text, tone) => {
+    statusEl.textContent = text;
+    statusEl.className = `text-xs font-mono text-${tone}`;
+  };
+  const showError = (err) => showStatus(`❌ Erro: ${err.message}`, "rose-400");
+  const languageName = (language) => (language === "greek" ? "Grego" : "Hebraico");
   if (!jsonText) {
-    statusEl.textContent = "⚠️ O campo JSON está vazio.";
-    statusEl.className = "text-xs font-mono text-amber-400";
-    return;
+    showStatus("⚠️ O campo JSON está vazio.", "amber-400");
+    return undefined;
   }
   try {
-    let parsed = JSON.parse(jsonText);
-    let pathChaptersAdded = 0;
+    const parsed = JSON.parse(jsonText);
+    const isObject = !!parsed && typeof parsed === "object" && !Array.isArray(parsed);
+    if (isObject && isBrowser && parsed.format === GrammarPacks.FORMAT) {
+      return importGrammarText(jsonText, showStatus);
+    }
 
-    // Suporte para backup completo estruturado: { chapters: [...], srs: {...}, survivalHighScore: N, language: "hebrew"|"greek" }
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && Array.isArray(parsed.chapters)) {
-      if (parsed.language && parsed.language !== AppState.language) {
-        const langTarget = parsed.language === "greek" ? "Grego" : "Hebraico";
-        const langCurrent = AppState.language === "greek" ? "Grego" : "Hebraico";
-        throw new Error(`Este backup pertence ao idioma '${langTarget}', mas o sistema está atualmente em '${langCurrent}'. Alterne o idioma antes de importar.`);
+    // Backup completo: { chapters: [...], srs: {...}, language: "hebrew"|"greek", grammar: id... }
+    const backup = isObject && Array.isArray(parsed.chapters) ? parsed : null;
+    if (backup && backup.language && backup.language !== AppState.language) {
+      throw new Error(`Este backup pertence ao idioma '${languageName(backup.language)}', mas o sistema está atualmente em '${languageName(AppState.language)}'. Alterne o idioma antes de importar.`);
+    }
+
+    let incoming = backup ? backup.chapters : Array.isArray(parsed) ? parsed : [parsed];
+    if (!incoming.length && !backup) throw new Error("O array JSON está vazio.");
+    if (isBrowser) {
+      const current = GamidaGrammars.active(AppState.language);
+      // Backup de versão antiga não diz a gramática: era a única do idioma
+      const backupGrammar = backup ? String(backup.grammar || GamidaGrammars.defaultOf(AppState.language).id) : null;
+      if (backupGrammar && backupGrammar !== current.id) {
+        const known = GamidaGrammars.get(backupGrammar);
+        const { title } = known || backup.grammarPack || { title: backupGrammar };
+        throw new Error(known
+          ? `Este backup é da gramática “${title}”, e a que está em uso é “${current.title}”. Escolha “${title}” no seletor de gramática antes de importar.`
+          : `Este backup é da gramática “${title}”, que não está neste aparelho. ${backup.grammarPack ? "Use o botão “Importar gramática” com este mesmo arquivo e depois restaure o backup." : "Importe a gramática primeiro."}`);
       }
-      // Backup de versão antiga pode trazer a mesma palavra com outro apóstrofo na chave
-      const srsModule = typeof window !== "undefined" ? window.SRSModule : null;
-      const retention = srsModule ? srsModule.migrateRetention(parsed.srs, parsed.mastery) : parsed;
-      if (parsed.srs && typeof parsed.srs === "object") {
-        AppState.srs = { ...AppState.srs, ...retention.srs };
-        saveSRS();
+      const owners = incoming.map((c) => GamidaGrammars.ownerOf(c && c.id));
+      const [owner] = owners;
+      if (owner && owner.id !== current.id && owners.every((g) => g === owner)) {
+        throw new Error(owner.language !== AppState.language
+          ? `Estes capítulos pertencem ao curso de ${languageName(owner.language)} (${owner.shortName}). Alterne o idioma para ${languageName(owner.language)} antes de importar.`
+          : `Estes capítulos são da gramática “${owner.title}”. Escolha-a no seletor de gramática antes de importar.`);
       }
-      if (parsed.mastery && typeof parsed.mastery === "object") {
-        AppState.mastery = { ...AppState.mastery, ...retention.mastery };
-        if (typeof localStorage !== "undefined") {
-          try {
-            localStorage.setItem(`gamida_${AppState.language}_mastery`, JSON.stringify(AppState.mastery));
-          } catch (storageErr) {
-            console.warn("Aviso ao salvar domínio no localStorage:", storageErr);
-          }
-        }
-      }
-      if (typeof parsed.survivalHighScore === "number" && parsed.survivalHighScore > AppState.survivalHighScore) {
-        AppState.survivalHighScore = parsed.survivalHighScore;
-        if (typeof localStorage !== "undefined") {
-          try {
-            localStorage.setItem(`gamida_${AppState.language}_survival_high`, AppState.survivalHighScore);
-          } catch (storageErr) {
-            console.warn("Aviso ao salvar recorde de sobrevivência no localStorage:", storageErr);
-          }
-        }
-      }
-      if (parsed.activity && typeof window !== "undefined" && window.ActivityModule) {
-        window.ActivityModule.mergeActivity(parsed.activity);
-      }
-      if (parsed.scribe && typeof window !== "undefined" && window.ScribeModule) {
-        window.ScribeModule.mergeProgress(AppState.language, parsed.scribe);
-        window.ScribeModule.updateScribeCardStat();
-      }
-      if (parsed.dailyGoal !== undefined && typeof window !== "undefined" && window.ActivityModule) {
-        window.ActivityModule.adoptDailyGoal(parsed.dailyGoal);
-      }
-      const pathModule = typeof window !== "undefined" ? window.MasteryPathModule : null;
-      if (pathModule && Array.isArray(parsed.masteryPath)) {
-        pathChaptersAdded = pathModule.mergeCompleted(AppState.language, parsed.masteryPath);
-        pathModule.updatePathDashboardStat();
-      }
+    }
+    if (backup) {
       // Capítulos padrão não editados seguem a versão atual do app; importá-los os congelaria
       const knownIds = new Set(AppState.chapters.map((c) => c && c.id));
-      parsed = parsed.chapters.filter(
-        (c) => !c || c._userModified === true || c._custom === true || !knownIds.has(c.id),
-      );
-      if (parsed.length === 0) {
-        if (AppState.currentChapter) changeGlobalChapter(AppState.currentChapter.id);
-        statusEl.textContent = `✅ Progresso importado. Os capítulos padrão seguem atualizados.${getPathNote(pathChaptersAdded)}`;
-        statusEl.className = "text-xs font-mono text-emerald-400";
-        return;
+      incoming = incoming.filter((c) => !c || c._userModified === true || c._custom === true || !knownIds.has(c.id));
+    }
+    // Tudo é conferido antes de qualquer gravação: um capítulo ruim não deixa o progresso pela metade
+    if (!incoming.every(isValidChapter)) {
+      throw new Error(incoming.length > 1 ? "Um ou mais capítulos no array possuem formato inválido." : "Formato inválido.");
+    }
+    if (!hasUniqueChapterIds(incoming)) {
+      throw new Error("Existem capítulos com IDs duplicados no arquivo informado.");
+    }
+    incoming.forEach((chapter) => { chapter._userModified = true; });
+    const byId = new Map(incoming.map((c) => [c.id, c]));
+    const updatedChapters = [
+      ...AppState.chapters.map((c) => byId.get(c.id) || c),
+      ...incoming.filter((c) => !AppState.chapters.some((x) => x.id === c.id)),
+    ];
+
+    const previousChapters = AppState.chapters;
+    const before = backup && isBrowser ? ProfilesModule.snapshot() : null;
+    let pathAdded = 0;
+    if (before) {
+      try {
+        pathAdded = applyBackupProgress(backup);
+      } catch (err) {
+        undoBackupProgress(before);
+        throw err;
       }
     }
-
-    // Suporte para importação de backup completo com múltiplos capítulos
-    if (Array.isArray(parsed)) {
-      if (parsed.length === 0) throw new Error("O array JSON está vazio.");
-      if (AppState.language === "hebrew" && parsed.every((c) => c && typeof c.id === "string" && c.id.startsWith("bergmann_"))) {
-        throw new Error("Estes capítulos pertencem ao curso de Grego (Bergmann). Alterne o idioma para Grego antes de importar.");
-      }
-      if (AppState.language === "greek" && parsed.every((c) => c && typeof c.id === "string" && c.id.startsWith("kelley_"))) {
-        throw new Error("Estes capítulos pertencem ao curso de Hebraico (Kelley). Alterne o idioma para Hebraico antes de importar.");
-      }
-      if (!parsed.every(isValidChapter)) {
-        throw new Error("Um ou mais capítulos no array possuem formato inválido.");
-      }
-      if (!hasUniqueChapterIds(parsed)) {
-        throw new Error("Existem capítulos com IDs duplicados no arquivo informado.");
-      }
-
-      const updatedChapters = [...AppState.chapters];
-      parsed.forEach((incomingChap) => {
-        if (incomingChap && typeof incomingChap === "object") {
-          incomingChap._userModified = true;
-        }
-        const existingIdx = updatedChapters.findIndex((c) => c.id === incomingChap.id);
-        if (existingIdx >= 0) {
-          updatedChapters[existingIdx] = incomingChap;
-        } else {
-          updatedChapters.push(incomingChap);
-        }
-      });
-
-      if (!hasUniqueChapterIds(updatedChapters)) {
-        throw new Error("Conflito de IDs únicos com capítulos já existentes.");
-      }
-
-      AppState.chapters = updatedChapters;
-      saveChaptersToStorage();
+    AppState.chapters = isBrowser ? FavoritesModule.apply(AppState.language, updatedChapters) : updatedChapters;
+    const openId = incoming.length ? incoming[0].id : AppState.currentChapter && AppState.currentChapter.id;
+    const refresh = (id) => {
       buildDistractorCache();
       setupGlobalChapterDropdown();
-      changeGlobalChapter(parsed[0].id);
+      if (id) changeGlobalChapter(id);
+    };
+    const saving = incoming.length ? saveChaptersToStorage() : null;
+    refresh(openId);
 
-      statusEl.textContent = `✅ ${parsed.length} capítulo(s) importado(s) com sucesso!${getPathNote(pathChaptersAdded)}`;
-      statusEl.className = "text-xs font-mono text-emerald-400";
-      return;
-    }
-
-    const newChap = parsed;
-    if (AppState.language === "hebrew" && newChap && typeof newChap.id === "string" && newChap.id.startsWith("bergmann_")) {
-      throw new Error("Este capítulo pertence ao curso de Grego (Bergmann). Alterne o idioma para Grego antes de importar.");
-    }
-    if (AppState.language === "greek" && newChap && typeof newChap.id === "string" && newChap.id.startsWith("kelley_")) {
-      throw new Error("Este capítulo pertence ao curso de Hebraico (Kelley). Alterne o idioma para Hebraico antes de importar.");
-    }
-    if (!isValidChapter(newChap)) throw new Error("Formato inválido.");
-    if (newChap && typeof newChap === "object") {
-      newChap._userModified = true;
-    }
-    const existingIdx = AppState.chapters.findIndex(
-      (c) => c.id === newChap.id,
-    );
-    const updatedChapters = [...AppState.chapters];
-    if (existingIdx >= 0) updatedChapters[existingIdx] = newChap;
-    else updatedChapters.push(newChap);
-
-    if (!hasUniqueChapterIds(updatedChapters)) {
-      throw new Error("Já existe um capítulo com este ID.");
-    }
-
-    AppState.chapters = updatedChapters;
-
-    saveChaptersToStorage();
-    buildDistractorCache();
-    setupGlobalChapterDropdown();
-    changeGlobalChapter(newChap.id);
-
-    statusEl.textContent = "✅ Salvo com sucesso!";
-    statusEl.className = "text-xs font-mono text-emerald-400";
+    const pathNote = pathAdded > 0 ? ` Caminho do domínio: +${pathAdded} capítulo(s).` : "";
+    showStatus(!incoming.length
+      ? `✅ Progresso importado. Os capítulos padrão seguem atualizados.${pathNote}`
+      : incoming.length > 1 || backup || Array.isArray(parsed)
+        ? `✅ ${incoming.length} capítulo(s) importado(s) com sucesso!${pathNote}`
+        : "✅ Salvo com sucesso!", "emerald-400");
+    if (!saving) return undefined;
+    // A gravação dos capítulos termina depois; se não couberem, o progresso também volta atrás
+    return saving.then((saved) => {
+      if (saved !== false) return;
+      if (before) undoBackupProgress(before);
+      AppState.chapters = previousChapters;
+      saveChaptersToStorage();
+      refresh((previousChapters[0] || {}).id);
+      showError(new Error("Não há espaço neste aparelho para guardar os capítulos. Nada foi alterado."));
+    });
   } catch (err) {
-    statusEl.textContent = `❌ Erro: ${err.message}`;
-    statusEl.className = "text-xs font-mono text-rose-400";
+    showError(err);
+    return undefined;
   }
+}
+
+/* ================= GRAMÁTICAS IMPORTADAS ================= */
+
+/** Lista das gramáticas do aparelho, com o botão de excluir nas importadas */
+function renderGrammarList() {
+  const root = document.getElementById("grammar-list");
+  if (!root) return;
+  root.innerHTML = GamidaGrammars.LANGUAGES.flatMap((language) => GamidaGrammars.list(language)).map((g) => {
+    const inUse = g.id === GamidaGrammars.active(g.language).id;
+    const count = g.imported ? `${g.lessons} ${g.lessons === 1 ? "lição" : "lições"} · ${g.words} ${g.words === 1 ? "palavra" : "palavras"} · importada` : "do Gamida";
+    return `<li class="grammar-item">
+      <div class="grammar-item__text">
+        <b>${escapeHTML(g.title)}</b>
+        <span>${escapeHTML(g.author)} · ${g.language === "greek" ? "grego" : "hebraico"} · ${count}${inUse ? " · <em>em uso</em>" : ""}</span>
+        ${g.imported ? `<span>Origem: ${escapeHTML(g.source)}</span>` : ""}
+      </div>
+      ${g.imported || !inUse ? `<div class="grammar-item__actions">
+        ${inUse ? "" : `<button type="button" class="btn-secondary" data-grammar-open="${escapeHTML(g.id)}" aria-label="Estudar por ${escapeHTML(g.title)}">Estudar</button>`}
+        ${g.imported ? `<button type="button" class="btn-danger" data-grammar-remove="${escapeHTML(g.id)}" aria-label="Excluir ${escapeHTML(g.title)}">Excluir</button>` : ""}
+      </div>` : ""}
+    </li>`;
+  }).join("");
+  root.querySelectorAll("[data-grammar-open]").forEach((btn) => {
+    btn.onclick = () => selectGrammar(btn.dataset.grammarOpen);
+  });
+  root.querySelectorAll("[data-grammar-remove]").forEach((btn) => {
+    btn.onclick = () => removeGrammar(btn.dataset.grammarRemove);
+  });
+}
+
+function showGrammarStatus(text, tone = "") {
+  const status = document.getElementById("grammar-status");
+  if (!status) return;
+  status.textContent = text;
+  status.className = `profile-note${tone === "emerald-400" ? " is-ok" : tone === "rose-400" ? " is-bad" : ""}`;
+}
+
+/** Arquivo escolhido em "Importar gramática" */
+async function importGrammarFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > GrammarPacks.MAX_BYTES) showGrammarStatus("❌ O arquivo passa de 5 MB.", "rose-400");
+  else await importGrammarText(await file.text(), showGrammarStatus);
+  input.value = "";
+}
+
+/**
+ * Confere e guarda uma gramática. Aceita o pacote ou um backup que traga a gramática dentro.
+ * @param {string} content
+ * @param {(text: string, tone: string) => void} report
+ */
+async function importGrammarText(content, report) {
+  try {
+    let text = content;
+    try {
+      const backup = JSON.parse(content);
+      if (backup && !backup.format && backup.grammarPack) text = JSON.stringify(backup.grammarPack);
+    } catch (_) {
+      // JSON inválido: parse() explica
+    }
+    const { pack, ignored } = GrammarPacks.parse(text);
+    const existing = GamidaGrammars.get(pack.id);
+    if (existing && !confirm(`Já existe uma gramática com o id "${pack.id}" neste aparelho: "${existing.title}", de ${existing.author}.\n\nSubstituir por "${pack.title}", de ${pack.author}? O progresso e as lições que você editou continuam.`)) {
+      report("Importação cancelada. Nada mudou.", "slate-400");
+      return false;
+    }
+    if (!confirm(`Importar "${pack.title}", de ${pack.author} (${pack.chapters.length} ${pack.chapters.length === 1 ? "lição" : "lições"})?\n\nOrigem declarada: ${pack.source}\n\nImporte só conteúdo seu ou que você tenha autorização para usar. Ele fica neste aparelho e no seu arquivo de perfil.`)) {
+      report("Importação cancelada. Nada mudou.", "slate-400");
+      return false;
+    }
+    const grammar = await GrammarPacks.install({ ...pack, importedAt: Date.now() });
+    GamidaGrammars.markUsed(grammar.id);
+    // Já estava aberta: mostra o conteúdo novo
+    if (existing && existing.language === AppState.language && GamidaGrammars.active(AppState.language).id === grammar.id) {
+      await openGrammar(grammar);
+      switchTab("manage");
+    }
+    applyLanguageUI();
+    renderGrammarList();
+    const skipped = ignored.length ? ` Campos que o Gamida não conhece ficaram de fora: ${ignored.slice(0, 5).join(", ")}.` : "";
+    report(`✅ “${grammar.title}” importada. Para estudar por ela, toque em Estudar ou escolha-a no seletor de gramática, junto do idioma.${skipped}`, "emerald-400");
+    return true;
+  } catch (err) {
+    report(`❌ ${err.message}`, "rose-400");
+    return false;
+  }
+}
+
+async function removeGrammar(id) {
+  const grammar = GamidaGrammars.get(id);
+  if (!grammar || !grammar.imported) return;
+  const others = ProfilesModule.listProfiles().length > 1 ? " Ela sai também dos outros perfis deste aparelho." : "";
+  if (!confirm(`Excluir a gramática "${grammar.title}" deste aparelho?${others}\n\nAs lições que você editou nela são apagadas. O que você aprendeu (revisão, domínio e erros, por palavra) continua.`)) return;
+  const wasOpen = AppState.language === grammar.language && GamidaGrammars.active(grammar.language).id === id;
+  if (wasOpen && !(await openGrammar(GamidaGrammars.defaultOf(grammar.language)))) return;
+  // Escolhida num idioma que não está aberto: volta à padrão dele
+  if (GamidaGrammars.active(grammar.language).id === id) GamidaGrammars.select(GamidaGrammars.defaultOf(grammar.language).id);
+  await GrammarPacks.remove(id);
+  applyLanguageUI();
+  if (wasOpen) switchTab("manage");
+  renderGrammarList();
+  showGrammarStatus(`“${grammar.title}” excluída deste aparelho.`);
 }

@@ -146,6 +146,16 @@
           <span class="lang-switch__opt" data-lang-opt="greek"><span class="lang-switch__glyph">α</span> Grego</span>
         </button>
 
+        <!-- Só aparece quando o idioma tem mais de uma gramática (renderGrammarSelector) -->
+        <div id="grammar-selector" class="grammar-select hidden">
+          <div class="grammar-select__head">
+            <label for="grammar-select">Gramática</label>
+            <!-- O nome longo é cortado no campo fechado: o autor fica à vista aqui (e na opção, para o leitor de tela) -->
+            <span id="grammar-author" class="grammar-select__author" aria-hidden="true"></span>
+          </div>
+          <select id="grammar-select" class="control-select" data-on-change="selectGrammar(this.value)"></select>
+        </div>
+
         <div id="custom-chapter-selector" class="chapter-select">
           <button
             type="button"
@@ -1781,7 +1791,14 @@
         <button type="button" class="back-link" data-on-click="switchTab('profile')">← Perfil</button>
         <div class="page-head">
           <h2 class="page-head__title">Gerenciar conteúdo</h2>
-          <p class="page-head__text">Adicione ou edite capítulos em JSON e faça backup do seu material.</p>
+          <p class="page-head__text">Importe uma gramática, adicione ou edite capítulos em JSON e faça backup do seu material.</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="font-semibold text-sm text-white">Gramáticas</h3>
+          <p class="profile-note">Você pode estudar por outra gramática importando um arquivo .json com as lições dela. Importe só conteúdo seu ou que você tenha autorização para usar. O arquivo fica neste aparelho e no seu arquivo de perfil.</p>
+          <label class="btn-secondary cursor-pointer grammar-import">Importar gramática<input type="file" id="grammar-import" accept="application/json,.json" class="sr-only" data-on-change="importGrammarFile(this)" /></label>
+          <p id="grammar-status" class="profile-note" role="status"></p>
+          <ul id="grammar-list" class="grammar-list" aria-label="Gramáticas neste aparelho"></ul>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
@@ -1852,12 +1869,8 @@
 
     <!-- Rodapé Pedagógico e Informações de Referência -->
     <footer id="main-app-footer" class="app-footer">
-      <p id="app-grammar-footnote" class="app-footer__note">
-        Este sistema é uma ferramenta complementar de estudo e prática que segue a gramática
-        <strong class="text-slate-200 font-semibold">"Introdução ao Grego Bíblico"</strong>
-        do autor <strong class="text-slate-200 font-semibold">Johannes Bergmann</strong> da editora
-        <strong class="text-slate-200 font-semibold">Thomas Nelson</strong>.
-      </p>
+      <!-- Preenchido com o título e o autor da gramática em uso (renderGrammarFootnote) -->
+      <p id="app-grammar-footnote" class="app-footer__note"></p>
       <p class="app-footer__meta">
         Gamida Biblical Language Trainer ·
         <span id="footer-version-tag">v2.68.0</span>
@@ -1866,7 +1879,7 @@
       <p class="app-footer__meta"><a href="privacidade.html" class="app-footer__link">Política de privacidade</a> · <a href="termos.html" class="app-footer__link">Termos de uso</a></p>
     </footer>
 
-    <!-- Modal de Análise Morfossintática de Frases Hebraicas (Page Kelley) -->
+    <!-- Modal de Análise Morfossintática de Frases -->
     <div
       id="sentence-analysis-modal"
       class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md transition-opacity duration-200"
@@ -1887,7 +1900,7 @@
                 Análise Morfossintática de Frases Hebraicas
               </h3>
               <p class="text-xs text-slate-400 font-medium">
-                Dissecação granular de partículas, raízes e morfemas (Gramática de Page Kelley)
+                Dissecação granular de partículas, raízes e morfemas
               </p>
             </div>
           </div>
@@ -1987,10 +2000,13 @@
     <!-- Módulos e Scripts da Aplicação -->
     <script src="js/modules/html.js"></script>
     <script src="js/modules/actions.js"></script>
+    <script src="js/modules/grammars.js"></script>
     <script src="js/modules/profiles.js"></script>
     <script src="js/data-loader.js"></script>
     <script src="js/modules/evaluation.js"></script>
     <script src="js/modules/state.js"></script>
+    <script src="js/modules/grammar-packs.js"></script>
+    <script src="js/modules/favorites.js"></script>
     <script src="js/modules/alphabet.js"></script>
     <script src="js/modules/srs.js"></script>
     <script src="js/modules/survival.js"></script>
