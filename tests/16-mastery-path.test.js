@@ -126,7 +126,7 @@ suite.test('Backup ignora dados inválidos do Caminho', () => {
 
 suite.test('Exportar e importar backup incluem o Caminho do domínio', () => {
   assert.includes(appJs, 'masteryPath: pathModule ? pathModule.loadCompleted(AppState.language) : []');
-  assert.includes(appJs, 'pathModule.mergeCompleted(AppState.language, parsed.masteryPath)');
+  assert.includes(appJs, 'MasteryPathModule.mergeCompleted(language, backup.masteryPath)');
 });
 
 suite.test('Avaliar tem o cartão e as telas do Caminho do domínio', () => {

@@ -472,7 +472,7 @@ suite.test('Crônicas do Escriba está ligada à tela de Avaliar e ao backup', (
   assert.isTrue(html.indexOf('scribe-campaign.js') < html.indexOf('scribe-chronicles.js'), 'A campanha carrega antes do motor');
   assert.isTrue(html.indexOf('scribe-lore.js') < html.indexOf('scribe-chronicles.js'), 'A história carrega antes do motor');
   assert.includes(appJs, 'ScribeModule.loadProgress(AppState.language)', 'Backup não leva o progresso da aventura');
-  assert.includes(appJs, 'mergeProgress(AppState.language, parsed.scribe)', 'Backup não restaura a aventura');
+  assert.includes(appJs, 'mergeProgress(language, backup.scribe)', 'Backup não restaura a aventura');
   assert.includes(html, 'data-on-click="scribeToggleTyping()"', 'Opção de digitar a resposta ausente');
 });
 

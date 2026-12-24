@@ -43,7 +43,11 @@ def main():
     print("[OK] All Greek Johannes Bergmann functions present.")
 
     # 2. Verify Hebrew Page Kelley content strings
-    assert "Regra Fonética / Gramatical (Page Kelley)" in js_code
+    # O nome do autor vem do registro das gramáticas (o texto pronto é conferido em 14-sentence-analysis.test.js)
+    with open('js/modules/grammars.js', 'r', encoding='utf-8') as f:
+        grammars = f.read()
+    assert 'author: "Page H. Kelley"' in grammars and 'author: "Johannes Bergmann"' in grammars
+    assert 'Regra Fonética / Gramatical (${authorOf("hebrew")})' in js_code
     assert "Contexto Sintático da Palavra Inteira" in js_code
     assert "Visão Global da Oração" in js_code
     assert "Resumo Sintático & Pedagógico" in js_code
@@ -55,7 +59,7 @@ def main():
     assert "Passo 2: Morfologia & Inflexão" in js_code
     assert "Passo 3: Vocabulário (Lema) & Tradução Contextual" in js_code
     assert "Passo 4: Linha Contínua — Redação Fluente em Português" in js_code
-    assert "Linha Contínua — Redação Final Fluente em Português (Passo 4 de Bergmann)" in js_code
+    assert 'Linha Contínua — Redação Final Fluente em Português (Passo 4${methodCredit("greek"' in js_code
     assert "Termo ${mItem.index + 1} de" in js_code
     print("[OK] Greek Johannes Bergmann 4-step framework verified.")
 

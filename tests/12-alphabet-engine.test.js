@@ -43,8 +43,10 @@ suite.test('Capítulo 1 de Grego (bergmann_01) contém as 24 letras com maiúscu
 // 3. Detecção e Controle de Visualização do Capítulo do Alfabeto
 suite.test('Função isAlphabetChapter detecta capítulos do alfabeto corretamente', () => {
   assert.includes(appJs, 'function isAlphabetChapter', 'Função isAlphabetChapter ausente');
-  assert.includes(appJs, 'kelley_01', 'Verificação do ID kelley_01 ausente');
-  assert.includes(appJs, 'bergmann_01', 'Verificação do ID bergmann_01 ausente');
+  // Qual é a lição do alfabeto, quem diz é o registro das gramáticas
+  const { active } = require('../js/modules/grammars.js');
+  assert.deepEqual(active('hebrew').alphabet, { chapter: 'kelley_01', letters: 22 });
+  assert.deepEqual(active('greek').alphabet, { chapter: 'bergmann_01', letters: 24 });
   assert.includes(appJs, 'function updatePracticeChapterView', 'Função updatePracticeChapterView ausente');
 });
 

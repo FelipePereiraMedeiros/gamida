@@ -67,8 +67,9 @@ suite.test('Todas as frases do banco de dados possuem o campo booleano favorite'
 
 // 4. Módulo DataLoader JS
 suite.test('DataLoader implementa métodos fetchDefaultChapters e loadChapters', () => {
-  assert.includes(dataLoaderJs, 'fetchDefaultChapters(language)', 'Método fetchDefaultChapters ausente');
-  assert.includes(dataLoaderJs, 'loadChapters(language)', 'Método loadChapters ausente');
+  const loader = require('../js/data-loader.js');
+  assert.isFunction(loader.fetchDefaultChapters, 'Método fetchDefaultChapters ausente');
+  assert.isFunction(loader.loadChapters, 'Método loadChapters ausente');
   assert.includes(dataLoaderJs, 'cache:', 'Objeto de cache do DataLoader ausente');
 });
 

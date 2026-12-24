@@ -86,10 +86,10 @@ suite.test('Constância está ligada à interface e ao backup', () => {
   assert.includes(html, 'js/modules/activity.js', 'Módulo não carregado no index.html');
   assert.includes(appJs, 'window.recordActivity()', 'A prática não registra atividade');
   assert.includes(appJs, 'exportActivity()', 'Backup não leva a constância');
-  assert.includes(appJs, 'mergeActivity(parsed.activity)', 'Backup não restaura a constância');
+  assert.includes(appJs, 'mergeActivity(backup.activity)', 'Backup não restaura a constância');
   assert.includes(html, 'id="daily-goal-input"', 'Campo da meta diária ausente');
   assert.includes(html, 'saveDailyGoalFromInput(event)', 'Formulário da meta não salva');
-  assert.includes(appJs, 'adoptDailyGoal(parsed.dailyGoal)', 'Backup não leva a meta diária');
+  assert.includes(appJs, 'adoptDailyGoal(backup.dailyGoal)', 'Backup não leva a meta diária');
 });
 
 module.exports = suite;

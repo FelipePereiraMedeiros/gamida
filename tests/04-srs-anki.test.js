@@ -523,7 +523,7 @@ suite.test('Resumo de domínio conta cada termo uma vez entre capítulos', () =>
 suite.test('Escolha não conta para o domínio, e o backup inclui o progresso', () => {
   assert.includes(appJs, 'AppState.exerciseMode !== "choice" && recordMasteryHit', 'Escolha não pode somar domínio');
   assert.includes(appJs, 'mastery: AppState.mastery', 'Backup deve exportar o domínio');
-  assert.includes(appJs, 'parsed.mastery', 'Backup deve importar o domínio');
+  assert.includes(appJs, 'SRSModule.migrateRetention(backup.srs, backup.mastery)', 'Backup deve importar o domínio');
 });
 
 suite.test('Revisões vencidas reúnem todos os capítulos, sem cartões novos nem futuros', () => {

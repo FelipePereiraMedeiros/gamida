@@ -251,6 +251,35 @@ suite.test('Nuvem: arquivo de um Gamida mais novo não é sobrescrito', async ()
   });
 });
 
+suite.test('Nuvem: leva e traz a gramática importada; se ela não serve neste aparelho, o arquivo do Drive não é sobrescrito', async () => {
+  const Grammars = require('../js/modules/grammars.js');
+  const Packs = require('../js/modules/grammar-packs.js');
+  const example = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'exemplo-gramatica.json'), 'utf8'));
+  const pack = { ...Packs.validate(example).pack, importedAt: 1000 };
+  const data = { gamida_grammar_greek: pack.id, gamida_grammars: JSON.stringify([pack.id]), gamida_greek_srs: '{"z":{}}' };
+  try {
+    await withFakeDrive({}, remoteFile(2000, data, { grammars: [pack] }), async ({ st, drive, link }) => {
+      Grammars.reload();
+      link({ updatedAt: 0, syncedAt: 0 });
+      assert.equal(await Cloud.sync(), 'download');
+      Grammars.reload();
+      assert.equal(Grammars.active('greek').id, pack.id);
+      assert.equal((await Packs.getContent(pack.id)).chapters.length, 2);
+      st.setItem('gamida_greek_srs', '{"z":{},"novo":{}}');
+      assert.equal(await Cloud.sync(), 'upload');
+      assert.equal(drive.file.grammars[0].id, pack.id, 'a gramática sumiu do Drive no envio');
+      await Packs.remove(pack.id);
+    });
+    await withFakeDrive({ gamida_hebrew_srs: '{"a":{}}' }, remoteFile(500, data, { grammars: [{ ...pack, formatVersion: 2 }] }), async ({ drive, link }) => {
+      link({ updatedAt: 1000 });
+      assert.equal(await Cloud.sync(), 'error');
+      assert.equal(drive.uploads, 0, 'o perfil do outro aparelho foi apagado do Drive');
+    });
+  } finally {
+    Grammars.reload();
+  }
+});
+
 suite.test('Nuvem: aparelho com o relógio atrasado também envia o que estudou', async () => {
   const realNow = Date.now;
   const future = realNow() + 60 * 60 * 1000;

@@ -39,14 +39,29 @@ suite.test('Persistência da preferência de idioma no localStorage', () => {
 suite.test('Rodapé pedagógico referencia a gramática de Johannes Bergmann (Thomas Nelson)', () => {
   assert.includes(html, 'id="main-app-footer"', 'Rodapé #main-app-footer ausente no HTML');
   assert.includes(html, 'id="app-grammar-footnote"', 'Nota #app-grammar-footnote ausente no HTML');
-  assert.includes(html, 'Johannes Bergmann', 'Autor Johannes Bergmann ausente no HTML');
-  assert.includes(html, 'Thomas Nelson', 'Editora Thomas Nelson ausente no HTML');
-  assert.includes(html, 'Introdução ao Grego Bíblico', 'Título da gramática ausente no HTML');
+  // O texto vem do registro das gramáticas: confere o que a tela mostra em cada idioma
+  const { AppState } = require('../js/modules/state.js');
+  const { applyLanguageUI } = require('../js/modules/ui.js');
+  const footnote = { innerHTML: '' };
+  const previous = { document: global.document, language: AppState.language };
+  global.document = { getElementById: (id) => (id === 'app-grammar-footnote' ? footnote : null) };
+  try {
+    AppState.language = 'greek';
+    applyLanguageUI();
+    ['Johannes Bergmann', 'Thomas Nelson', 'Introdução ao Grego Bíblico'].forEach((text) => assert.includes(footnote.innerHTML, text, `Rodapé do grego sem ${text}`));
+    AppState.language = 'hebrew';
+    applyLanguageUI();
+    ['Page H. Kelley', 'Editora Sinodal', 'Gramática do Hebraico Bíblico'].forEach((text) => assert.includes(footnote.innerHTML, text, `Rodapé do hebraico sem ${text}`));
+  } finally {
+    AppState.language = previous.language;
+    if (previous.document === undefined) delete global.document; else global.document = previous.document;
+  }
   const read = (...parts) => require('fs').readFileSync(require('path').join(__dirname, '..', ...parts), 'utf8');
-  [['rodapé do grego', uiJs], ['créditos das Crônicas', read('js', 'modules', 'scribe-chronicles.js')], ['CREDITOS.md', read('CREDITOS.md')]].forEach(([where, text]) => {
+  [['registro das gramáticas (rodapé e créditos das Crônicas)', read('js', 'modules', 'grammars.js')], ['CREDITOS.md', read('CREDITOS.md')]].forEach(([where, text]) => {
     assert.includes(text, 'Introdução ao Grego Bíblico', `Título real do livro ausente: ${where}`);
     assert.isFalse(text.includes('Gramática do Grego do Novo Testamento'), `Título errado do livro: ${where}`);
   });
+  assert.includes(read('js', 'modules', 'scribe-chronicles.js'), 'Referências de estudo: ${grammars().BUILT_IN', 'Créditos das Crônicas sem as gramáticas do registro');
 });
 
 module.exports = suite;

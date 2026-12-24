@@ -27,7 +27,7 @@ def main():
 
     # 2. Verify Hebrew Page Kelley Pedagogical Sections
     pedagogical_strings = [
-        "Regra Fonética / Gramatical (Page Kelley)",
+        'Regra Fonética / Gramatical (${authorOf("hebrew")})',
         "Contexto Sintático da Palavra Inteira",
         "Visão Global da Oração",
         "Resumo Sintático & Pedagógico",

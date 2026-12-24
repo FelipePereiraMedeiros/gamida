@@ -1,0 +1,58 @@
+{
+  "format": "gamida-grammar",
+  "formatVersion": 1,
+  "id": "exemplo-grego",
+  "language": "greek",
+  "title": "Exemplo de gramática própria",
+  "author": "Equipe do Gamida",
+  "source": "Conteúdo escrito pelo Gamida só para mostrar o formato.",
+  "gates": { "pessoa": "licao_2", "tempo": "licao_2", "caso": "licao_2" },
+  "chapters": [
+    {
+      "id": "licao_1",
+      "title": "Lição 1 - Primeiros substantivos",
+      "items": [
+        { "term": "λόγος, -ου, ὁ", "transliteration": "logos", "translations": ["palavra"], "type": "Substantivo" },
+        { "term": "φίλος, -ου, ὁ", "transliteration": "philos", "translations": ["amigo"], "type": "Substantivo" },
+        { "term": "οἶκος, -ου, ὁ", "transliteration": "oikos", "translations": ["casa"], "type": "Substantivo" },
+        { "term": "ἄνθρωπος, -ου, ὁ", "transliteration": "anthrōpos", "translations": ["homem", "ser humano"], "type": "Substantivo" }
+      ]
+    },
+    {
+      "id": "licao_2",
+      "title": "Lição 2 - Presente do indicativo",
+      "items": [
+        { "term": "λέγω", "transliteration": "legō", "translations": ["dizer", "falar"], "type": "Verbo" },
+        { "term": "ἔχω", "transliteration": "echō", "translations": ["ter"], "type": "Verbo" },
+        { "term": "γράφω", "transliteration": "graphō", "translations": ["escrever"], "type": "Verbo" },
+        { "term": "βλέπω", "transliteration": "blepō", "translations": ["ver"], "type": "Verbo", "notes": "Aparece também no sentido de tomar cuidado." }
+      ],
+      "sentences": [
+        {
+          "term": "ὁ φίλος λέγει λόγον.",
+          "transliteration": "ho philos legei logon.",
+          "translations": ["O amigo diz uma palavra."],
+          "tokens": [
+            { "text": "ὁ", "lemma": "ὁ", "word_class": "Artigo", "inflection": "nominativo masculino singular", "context_meaning": "o" },
+            { "text": "φίλος", "lemma": "φίλος", "word_class": "Substantivo", "inflection": "nominativo masculino singular", "syntax_role": "Sujeito", "context_meaning": "amigo" },
+            { "text": "λέγει", "lemma": "λέγω", "word_class": "Verbo", "inflection": "3ª pessoa do singular do presente do indicativo ativo", "syntax_role": "Predicado", "context_meaning": "diz" },
+            { "text": "λόγον", "lemma": "λόγος", "word_class": "Substantivo", "inflection": "acusativo masculino singular", "syntax_role": "Objeto direto", "context_meaning": "palavra" }
+          ]
+        },
+        {
+          "term": "ὁ ἄνθρωπος ἔχει οἶκον.",
+          "transliteration": "ho anthrōpos echei oikon.",
+          "translations": ["O homem tem uma casa."]
+        }
+      ],
+      "paradigms": [
+        {
+          "type": "table",
+          "title": "Presente do indicativo ativo de λέγω",
+          "headers": ["Pessoa", "Singular", "Plural"],
+          "rows": [["1ª", "λέγω", "λέγομεν"], ["2ª", "λέγεις", "λέγετε"], ["3ª", "λέγει", "λέγουσι(ν)"]]
+        }
+      ]
+    }
+  ]
+}
