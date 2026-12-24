@@ -13,6 +13,7 @@ const _srsModule = (typeof require !== "undefined") ? require("./srs.js") : (typ
 const AppState = (typeof window !== "undefined" && window.AppState) || _stateModule.AppState;
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
+const uniqueByTerm = (typeof window !== "undefined" && window.uniqueByTerm) || _stateModule.uniqueByTerm;
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
 const glossText = (typeof window !== "undefined" && window.glossText) || _evalModule.glossText;
 const recordSRSError = (typeof window !== "undefined" && window.recordSRSError) || _srsModule.recordSRSError;
@@ -130,9 +131,7 @@ function startSurvival() {
     (chap.items || []).forEach((i) => allWords.push(i));
   });
 
-  allWords = Array.from(
-    new Map(allWords.map((w) => [getTerm(w), w])).values(),
-  );
+  allWords = uniqueByTerm(allWords);
 
   if (allWords.length === 0) {
     safeAlert("Não há palavras suficientes acumuladas para iniciar o Morte Súbita.");
@@ -201,11 +200,7 @@ function nextSurvivalQuestion() {
     cumulativeChapters.forEach((chap) =>
       (chap.items || []).forEach((i) => refill.push(i)),
     );
-    survQueue = shuffleArray(
-      Array.from(
-        new Map(refill.map((w) => [getTerm(w), w])).values(),
-      ),
-    );
+    survQueue = shuffleArray(uniqueByTerm(refill));
   }
 
   survCurrent = survQueue.pop();

@@ -19,6 +19,8 @@ const Lore = (typeof window !== "undefined" && window.ScribeLore) || _req("./scr
 const AppState = (typeof window !== "undefined" && window.AppState) || _stateModule.AppState;
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
 const unifyTermKeys = (typeof window !== "undefined" && window.unifyTermKeys) || _stateModule.unifyTermKeys;
+const collectSenses = (typeof window !== "undefined" && window.collectSenses) || _stateModule.collectSenses;
+const withSenses = (typeof window !== "undefined" && window.withSenses) || _stateModule.withSenses;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 const buildChoiceOptions = (typeof window !== "undefined" && window.buildChoiceOptions) || _stateModule.buildChoiceOptions;
 const preferredGloss = (typeof window !== "undefined" && window.preferredGloss) || _stateModule.preferredGloss;
@@ -192,6 +194,8 @@ function buildVocabIndex(chapters) {
       if (key && !index.has(key)) index.set(key, item);
     });
   });
+  const senses = collectSenses((chapters || []).flatMap((c) => (c && c.items) || []));
+  index.forEach((item, key) => index.set(key, withSenses(item, senses)));
   return index;
 }
 

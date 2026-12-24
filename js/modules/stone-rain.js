@@ -15,6 +15,8 @@ const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModul
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 const buildChoiceOptions = (typeof window !== "undefined" && window.buildChoiceOptions) || _stateModule.buildChoiceOptions;
 const preferredGloss = (typeof window !== "undefined" && window.preferredGloss) || _stateModule.preferredGloss;
+const collectSenses = (typeof window !== "undefined" && window.collectSenses) || _stateModule.collectSenses;
+const withSenses = (typeof window !== "undefined" && window.withSenses) || _stateModule.withSenses;
 const _evalModule = (typeof require !== "undefined") ? require("./evaluation.js") : {};
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
 
@@ -90,6 +92,9 @@ function buildPhases(chapters, opts = {}, isError) {
   const wanted = Array.isArray(opts.chapterIds) ? new Set(opts.chapterIds) : null;
   const phases = [];
   let nextId = 0;
+  // Palavra que está em duas das lições escolhidas: a resposta de qualquer uma delas serve
+  const senses = collectSenses((Array.isArray(chapters) ? chapters : [])
+    .filter((c) => c && (wanted ? wanted.has(c.id) : !c.special)).flatMap((c) => c.items || []));
   (Array.isArray(chapters) ? chapters : []).forEach((chapter) => {
     if (!chapter || (wanted && !wanted.has(chapter.id))) return;
     if (chapter.special && !wanted) return;
@@ -102,7 +107,7 @@ function buildPhases(chapters, opts = {}, isError) {
       if (!term || !pt || seen.has(term)) return;
       if (opts.onlyErrors && !(typeof isError === "function" && isError(item))) return;
       seen.add(term);
-      words.push({ id: nextId++, item, term, head: headTerm(term), pt, chapterId: chapter.id, chapterLabel: chapterShortLabel(chapter) });
+      words.push({ id: nextId++, item: withSenses(item, senses), term, head: headTerm(term), pt, chapterId: chapter.id, chapterLabel: chapterShortLabel(chapter) });
     });
     if (words.length) phases.push({ chapterId: chapter.id, label: chapterShortLabel(chapter), title: chapter.title || "", words });
   });

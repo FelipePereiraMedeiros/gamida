@@ -15,6 +15,8 @@ const SimConfig = (typeof window !== "undefined" && window.SimConfig) || _stateM
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 const escapeHTML = (typeof window !== "undefined" && window.escapeHTML) || _evalModule.escapeHTML;
+const collectSenses = (typeof window !== "undefined" && window.collectSenses) || _stateModule.collectSenses;
+const withSenses = (typeof window !== "undefined" && window.withSenses) || _stateModule.withSenses;
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
 const recordErrorListHit = (typeof window !== "undefined" && window.recordErrorListHit) || _srsModule.recordErrorListHit;
 const recordSRSError = (typeof window !== "undefined" && window.recordSRSError) || _srsModule.recordSRSError;
@@ -247,6 +249,14 @@ function startSimulado() {
   };
   otherChapWords = otherChapWords.filter(notIn(currentChapWords));
   otherChapSentences = otherChapSentences.filter(notIn(currentChapSentences));
+
+  // ...com os sentidos que ela tem em todas as lições da prova
+  const wordSenses = collectSenses(cumulativeChapters.flatMap((c) => c.items || []));
+  const sentenceSenses = collectSenses(cumulativeChapters.flatMap((c) => c.sentences || []));
+  currentChapWords = currentChapWords.map((w) => withSenses(w, wordSenses));
+  otherChapWords = otherChapWords.map((w) => withSenses(w, wordSenses));
+  currentChapSentences = currentChapSentences.map((s) => withSenses(s, sentenceSenses));
+  otherChapSentences = otherChapSentences.map((s) => withSenses(s, sentenceSenses));
 
   const allWords = [...currentChapWords, ...otherChapWords];
   const allSentences = [...currentChapSentences, ...otherChapSentences];

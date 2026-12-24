@@ -1102,8 +1102,8 @@ function renderVocabTable() {
     : (item) => item.term || item.hebrew || "";
 
   // Deduplica itens por termo único
-  wordsPool = Array.from(new Map(wordsPool.map((item) => [termFn(item), item])).values());
-  sentencesPool = Array.from(new Map(sentencesPool.map((item) => [termFn(item), item])).values());
+  wordsPool = _stateModule.uniqueByTerm(wordsPool);
+  sentencesPool = _stateModule.uniqueByTerm(sentencesPool);
 
   const categoryFilter = AppState.vocabCategory || "all";
   let displayList = [];

@@ -215,6 +215,11 @@ function buildPracticeQueue() {
 
   const orderedQueue = [];
   const seenTerms = new Set();
+  // A mesma palavra em duas lições abertas, com sentidos diferentes: valem os das duas
+  const { collectSenses, withSenses } = window.StateModule;
+  const wordSenses = collectSenses(selectedChapters.flatMap((c) => (c && c.items) || []));
+  const sentenceSenses = collectSenses(selectedChapters.flatMap((c) => (c && c.sentences) || []));
+  const withAllSenses = (chap, item) => withSenses(item, (chap.sentences || []).includes(item) ? sentenceSenses : wordSenses);
 
   selectedChapters.forEach((chap) => {
     if (!chap) return;
@@ -239,7 +244,8 @@ function buildPracticeQueue() {
 
     // Deduplica preservando o agrupamento e a ordem dos capítulos selecionados
     const uniqueChapItems = [];
-    chapItems.forEach((item) => {
+    chapItems.forEach((original) => {
+      const item = withAllSenses(chap, original);
       const t = getTerm(item);
       if (!t || !seenTerms.has(t)) {
         if (t) seenTerms.add(t);
@@ -260,7 +266,8 @@ function buildPracticeQueue() {
     selectedChapters.forEach((chap) => {
       if (!chap) return;
       const fallbackItems = [];
-      (chap.items || []).forEach((item) => {
+      (chap.items || []).forEach((original) => {
+        const item = withAllSenses(chap, original);
         const t = getTerm(item);
         if (!t || !seenTerms.has(t)) {
           if (t) seenTerms.add(t);

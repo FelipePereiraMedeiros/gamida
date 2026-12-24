@@ -20,6 +20,8 @@ const Common = (typeof window !== "undefined" && window.ScribeCommon) || _req(".
 const AppState = (typeof window !== "undefined" && window.AppState) || _stateModule.AppState;
 const _evalModule = _req("./evaluation.js") || (typeof window !== "undefined" ? window.EvaluationModule : {}) || {};
 const getTerm = (typeof window !== "undefined" && window.getTerm) || _stateModule.getTerm;
+const collectSenses = (typeof window !== "undefined" && window.collectSenses) || _stateModule.collectSenses;
+const withSenses = (typeof window !== "undefined" && window.withSenses) || _stateModule.withSenses;
 const shuffleArray = (typeof window !== "undefined" && window.shuffleArray) || _stateModule.shuffleArray;
 const buildChoiceOptions = (typeof window !== "undefined" && window.buildChoiceOptions) || _stateModule.buildChoiceOptions;
 const preferredGloss = (typeof window !== "undefined" && window.preferredGloss) || _stateModule.preferredGloss;
@@ -946,10 +948,12 @@ function startChapter(index, { full = false } = {}) {
   transition();
   const { chapter, meta } = campaign[index];
   const stats = P();
+  // A mesma palavra numa lição anterior, com outro sentido: a resposta de qualquer uma das duas serve
+  const senses = collectSenses(campaign.slice(0, index + 1).flatMap((c) => c.chapter.items || []));
   const waves = full ? buildFullWaves(chapter, S.stats) : buildWaves(chapter, campaign.slice(0, index).map((c) => c.chapter), S.stats);
   B = {
     index, chapter, meta, total: campaign.length,
-    waves,
+    waves: waves.map((wave) => wave.map((word) => ({ ...word, item: withSenses(word.item, senses) }))),
     wave: 0, mi: 0, hp: stats.hp, boss: false, mon: null, lock: false, q: null,
     free: stats.hints, ward: stats.ward, revive: stats.revive,
     // Caçada completa: palavras recolhidas, as que escaparam e se já voltaram
@@ -2230,7 +2234,8 @@ function weakWords() {
 /** Masmorra: só as palavras fracas, sem guardião. Três acertos seguidos tiram a palavra de lá. */
 function startDungeon() {
   transition("#0b0612");
-  const words = shuffleArray(weakWords()).slice(0, DUNGEON_WORDS).map((item) => ({ item, old: false }));
+  const senses = collectSenses(campaign.flatMap((c) => c.chapter.items || []));
+  const words = shuffleArray(weakWords()).slice(0, DUNGEON_WORDS).map((item) => ({ item: withSenses(item, senses), old: false }));
   if (!words.length) return showMap();
   const stats = P();
   const waves = [];

@@ -102,6 +102,51 @@ function unifyTermKeys(map, merge) {
 }
 
 /**
+ * Reúne os sentidos de cada termo nas lições abertas: רָעָה é "mal" numa lição e "pastorear"
+ * em outra, e com as duas juntas valem os dois.
+ * @param {Array<Object>} items palavras (ou frases) de todas as lições em uso
+ * @returns {Map<string, {translations: Array<string>, types: Array<string>}>}
+ */
+function collectSenses(items) {
+  const senses = new Map();
+  (items || []).forEach((item) => {
+    const key = canonicalTerm(getTerm(item));
+    if (!key) return;
+    if (!senses.has(key)) senses.set(key, { translations: [], types: [] });
+    const entry = senses.get(key);
+    (Array.isArray(item.translations) ? item.translations : []).forEach((t) => {
+      if (!entry.translations.includes(t)) entry.translations.push(t);
+    });
+    if (item.type && !entry.types.includes(item.type)) entry.types.push(item.type);
+  });
+  return senses;
+}
+
+/**
+ * O item com os sentidos que o termo tem nas outras lições em uso, depois dos dele.
+ * Sem sentido a mais, devolve o próprio item.
+ * @param {Object} item
+ * @param {Map} senses resultado de collectSenses
+ * @returns {Object}
+ */
+function withSenses(item, senses) {
+  const entry = item && senses.get(canonicalTerm(getTerm(item)));
+  const own = item && Array.isArray(item.translations) ? item.translations : [];
+  const extra = entry ? entry.translations.filter((t) => !own.includes(t)) : [];
+  if (!extra.length) return item;
+  const merged = { ...item, translations: [...own, ...extra] };
+  // "Substantivo (f) / Verbo": o filtro por classe do dicionário acha a palavra pelas duas
+  if (item.type && !isSentenceItem(item)) merged.type = [item.type, ...entry.types.filter((t) => t !== item.type)].join(" / ");
+  return merged;
+}
+
+/** Uma entrada por termo, com os sentidos de todas as lições em uso */
+function uniqueByTerm(items) {
+  const senses = collectSenses(items);
+  return Array.from(new Map((items || []).map((item) => [getTerm(item), item])).values()).map((item) => withSenses(item, senses));
+}
+
+/**
  * Valida a integridade estrutural de um capítulo
  * @param {Object} chapter
  * @returns {boolean}
@@ -690,7 +735,7 @@ function getAvailablePracticeCategories(state = AppState) {
   });
 
   // Deduplica itens por termo único
-  pool = Array.from(new Map(pool.map((item) => [getTerm(item), item])).values());
+  pool = uniqueByTerm(pool);
 
   const available = [];
   WORD_CATEGORIES.forEach((cat) => {
@@ -720,9 +765,9 @@ function getAvailableVocabCategories(state = AppState) {
   });
 
   // Deduplica palavras por termo único
-  wordsPool = Array.from(new Map(wordsPool.map((item) => [getTerm(item), item])).values());
+  wordsPool = uniqueByTerm(wordsPool);
   // Deduplica frases por termo único
-  sentencesPool = Array.from(new Map(sentencesPool.map((item) => [getTerm(item), item])).values());
+  sentencesPool = uniqueByTerm(sentencesPool);
 
   const categories = [];
   WORD_CATEGORIES.forEach((cat) => {
@@ -762,6 +807,9 @@ if (typeof window !== "undefined") {
   window.getTerm = getTerm;
   window.canonicalTerm = canonicalTerm;
   window.unifyTermKeys = unifyTermKeys;
+  window.collectSenses = collectSenses;
+  window.withSenses = withSenses;
+  window.uniqueByTerm = uniqueByTerm;
   window.isValidChapter = isValidChapter;
   window.hasUniqueChapterIds = hasUniqueChapterIds;
   window.isAlphabetChapter = isAlphabetChapter;
@@ -779,6 +827,9 @@ if (typeof window !== "undefined") {
   window.StateModule = {
     canonicalTerm,
     unifyTermKeys,
+    collectSenses,
+    withSenses,
+    uniqueByTerm,
     APP_VERSION,
     escapeHTML,
     AppState,
@@ -829,6 +880,9 @@ if (typeof module !== "undefined" && module.exports) {
     getTerm,
     canonicalTerm,
     unifyTermKeys,
+    collectSenses,
+    withSenses,
+    uniqueByTerm,
     isValidChapter,
     hasUniqueChapterIds,
     isAlphabetChapter,

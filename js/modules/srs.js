@@ -387,8 +387,12 @@ function nextInterval(record, grade, now = Date.now()) {
   return Math.round(grade === "easy" ? interval * (ef + 0.15) * 1.3 : interval * ef);
 }
 
-function openAnkiSession(queue) {
-  ankiQueue = queue;
+function openAnkiSession(queue, chapters = AppState.chapters) {
+  // A mesma palavra em duas lições em uso: o cartão mostra os sentidos das duas
+  const { collectSenses, withSenses } = (typeof window !== "undefined" && window.StateModule) || _stateModule;
+  const all = (kind) => collectSenses((chapters || []).flatMap((c) => (c && c[kind]) || []));
+  const senses = { word: all("items"), sentence: all("sentences") };
+  ankiQueue = queue.map((card) => withSenses(card, senses[card.kind] || senses.word));
   ankiTotalCards = ankiQueue.length;
   ankiStats = { hard: 0, good: 0, easy: 0 };
 
@@ -493,7 +497,7 @@ function startAnki(mode = "normal") {
     return;
   }
 
-  openAnkiSession(queue);
+  openAnkiSession(queue, orderedChapters.filter((chap) => selectedIdsSet.has(chap.id)));
 }
 
 /**
