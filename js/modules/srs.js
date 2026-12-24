@@ -27,6 +27,18 @@ let ankiMode = "normal";
 // Acertos seguidos em Digitação ou Frases para um termo ser considerado dominado
 const MASTERY_GOAL = 3;
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Data da última revisão pelo agendamento: a próxima revisão menos o intervalo */
+const scheduledAt = (r) => (Number(r.nextReview) || 0) - (Number(r.interval) || 0) * DAY_MS;
+
+/**
+ * Quando a palavra foi estudada pela última vez. Desde a 3.1.0 a data fica no registro
+ * (reviewedAt); nos antigos, vale a do agendamento. A do agendamento também vale quando é mais
+ * nova: a 2.68 mexe no registro e deixa nele a reviewedAt que veio da versão nova.
+ */
+const reviewedAt = (r) => Math.max(Number(r.reviewedAt) || 0, scheduledAt(r));
+
 /**
  * Junta dois registros da mesma palavra, gravados sob grafias diferentes.
  * O erro pendente prevalece; sem erro, vale o intervalo mais longo. A revisão fica na data mais próxima.
@@ -36,17 +48,15 @@ function mergeRecords(a, b) {
   if (!b || typeof b !== "object") return a;
   const pending = a.pendingError ? a : b.pendingError ? b : null;
   const base = pending || ((b.interval || 0) > (a.interval || 0) ? b : a);
+  // Com a data de um e o intervalo do outro, o agendamento não diz mais quando foi
+  const at = Math.max(reviewedAt(a), reviewedAt(b));
   return {
     ...base,
     fails: (a.fails || 0) + (b.fails || 0),
     nextReview: Math.min(a.nextReview || 0, b.nextReview || 0),
+    ...(at > 0 ? { reviewedAt: at } : {}),
   };
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Quando o registro foi mexido pela última vez: a próxima revisão menos o intervalo */
-const reviewedAt = (r) => (Number(r.nextReview) || 0) - (Number(r.interval) || 0) * DAY_MS;
 
 /**
  * Une o progresso de um backup ao deste aparelho, palavra por palavra: vale o registro
@@ -72,7 +82,8 @@ function mergeRetention(local, incoming) {
         || (reviewedAt(b) === reviewedAt(a) && (Number(b.interval) || 0) > (Number(a.interval) || 0))));
       const merged = { ...(incomingIsNewer ? b : a), fails: Math.max((a && a.fails) || 0, (b && b.fails) || 0) };
       const resolvedBy = (other, pending) => !!other && !isPendingError(other)
-        && (other.fails || 0) >= (pending.fails || 0) && reviewedAt(other) >= reviewedAt(pending);
+        // Do lado com erro vale a data do agendamento: acertar uma palavra da lista não é errar de novo
+        && (other.fails || 0) >= (pending.fails || 0) && reviewedAt(other) >= scheduledAt(pending);
       const holders = [[a, b, local], [b, a, incoming]].filter(([own, other]) => isPendingError(own) && !resolvedBy(other, own));
       if (holders.length) {
         const [record, , side] = holders.length === 2 && incomingIsNewer ? holders[1] : holders[0];
@@ -209,6 +220,7 @@ function recordSRSError(termStr) {
   // Quem esqueceu recomeça do intervalo curto, como em "Errei": sem isto, um "Lembrei" logo
   // depois do erro multiplicava o intervalo antigo e a palavra só voltava meses mais tarde
   AppState.srs[key].interval = 0;
+  AppState.srs[key].reviewedAt = Date.now();
   saveSRS();
   clearMastery(key);
   refreshReviewBadge();
@@ -321,6 +333,7 @@ function recordErrorListHit(item, now = Date.now()) {
   if (!isPendingError(record) || record.errorHitDay === today) return;
   record.errorHits = (Number(record.errorHits) || 0) + 1;
   record.errorHitDay = today;
+  record.reviewedAt = now;
   if (record.errorHits >= ERROR_EXIT_DAYS) {
     record.pendingError = false;
     resetErrorHits(record);
@@ -351,6 +364,7 @@ function removeFromErrorList(item) {
   const record = AppState.srs[key] || AppState.srs[getTerm(item)];
   record.pendingError = false;
   resetErrorHits(record);
+  record.reviewedAt = Date.now();
   saveSRS();
   refreshReviewBadge();
   return true;
@@ -686,6 +700,7 @@ function answerAnki(grade) {
       Date.now() + record.interval * 24 * 60 * 60 * 1000;
   }
 
+  record.reviewedAt = Date.now();
   AppState.srs[cardKey] = record;
   saveSRS();
   refreshReviewBadge();

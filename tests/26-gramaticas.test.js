@@ -502,6 +502,59 @@ suite.test('Restaurar backup antigo não apaga revisão mais recente, e o erro p
 
 /* ---------------- favoritas por perfil ---------------- */
 
+suite.test('A data da última revisão fica no registro e decide a união; sem ela, vale a deduzida', () => onDevice({}, () => {
+  const { AppState } = State;
+  const before = { srs: AppState.srs, mastery: AppState.mastery };
+  const item = { term: 'λόγος', translations: ['palavra'] };
+  AppState.chapters = [{ id: 'c', title: 'C', items: [item] }];
+  AppState.currentChapter = AppState.chapters[0];
+  AppState.selectedChapterIds = ['c'];
+  try {
+    // Toda ação que mexe no registro deixa a data
+    const dated = (what, fn) => {
+      const from = Date.now();
+      fn();
+      const { reviewedAt } = AppState.srs['λόγος'];
+      assert.isTrue(reviewedAt >= from && reviewedAt <= Date.now(), `${what}: reviewedAt ${reviewedAt}`);
+    };
+    const review = (grade) => () => { SRS.startAnki('errors'); SRS.answerAnki(grade); };
+    AppState.srs = {};
+    AppState.mastery = {};
+    dated('errar', () => SRS.recordSRSError('λόγος'));
+    ['hard', 'good', 'easy'].forEach((grade) => dated(grade, review(grade)));
+    dated('acerto escrito', () => SRS.recordErrorListHit(item));
+    dated('remover', () => SRS.removeFromErrorList(item));
+
+    const merge = (local, incoming) => SRS.mergeRetention({ srs: { w: local }, mastery: {} }, { srs: { w: incoming }, mastery: {} }).srs.w;
+    // Dois acertos escritos depois do backup não mudam a próxima revisão: só a data conta que este é o mais novo
+    const wrong = { interval: 0, ef: 2.5, fails: 2, pendingError: true, nextReview: NOW - 5 * DAY, reviewedAt: NOW - 5 * DAY };
+    const practiced = { ...wrong, errorHits: 2, errorHitDay: '2026-12-23', reviewedAt: NOW - DAY };
+    assert.equal(merge(wrong, practiced).errorHits, 2, 'os acertos feitos no outro aparelho se perderam');
+    assert.equal(merge(practiced, wrong).errorHits, 2);
+    // Removida da lista aqui; o outro lado acertou uma vez depois: é o mesmo erro, já resolvido
+    const removed = { ...wrong, pendingError: false, reviewedAt: NOW - 3 * DAY };
+    assert.equal(merge(removed, practiced).pendingError, false);
+    // Erro novo depois da remoção (mais falhas) continua valendo
+    assert.equal(merge(removed, { ...wrong, fails: 3, nextReview: NOW - 2 * DAY, reviewedAt: NOW - 2 * DAY }).pendingError, true);
+    // Registro antigo contra registro com data, dos dois lados
+    const old = { interval: 30, ef: 2.5, fails: 0, nextReview: NOW + 28 * DAY };
+    const recent = { interval: 4, ef: 2.5, fails: 0, nextReview: NOW + 3 * DAY, reviewedAt: NOW - DAY };
+    assert.equal(merge(old, recent).interval, 4);
+    assert.equal(merge(recent, old).interval, 4);
+    assert.equal(merge({ ...old, nextReview: NOW + 30 * DAY }, recent).interval, 30);
+    // A 2.68 revê a palavra e deixa no registro a data que veio da versão nova: vale a do agendamento
+    const studiedOnOldVersion = { interval: 10, ef: 2.5, fails: 0, nextReview: NOW + 10 * DAY, reviewedAt: NOW - 40 * DAY };
+    assert.equal(merge(recent, studiedOnOldVersion).interval, 10);
+    // Data que não é número não vale nem derruba a união
+    assert.equal(merge(recent, { ...old, nextReview: NOW + 20 * DAY, reviewedAt: 'ontem' }).interval, 4);
+    // Duas grafias juntadas ficam com a data mais nova das duas, e não com a que a conta daria
+    const joined = SRS.migrateRetention({ "ἐπ'": { interval: 30, nextReview: NOW + 29 * DAY, reviewedAt: NOW - DAY }, 'ἐπ᾽': { interval: 1, nextReview: NOW - 9 * DAY } }, {}).srs['ἐπ᾽'];
+    assert.equal(joined.reviewedAt, NOW - DAY);
+  } finally {
+    Object.assign(AppState, before);
+  }
+}));
+
 suite.test('Favoritas passam a ser do perfil: as atuais ficam para quem já existe, uma vez só', () => {
   const profiles = { version: 1, active: 'p_a', profiles: [{ id: 'p_a', name: 'Ana' }, { id: 'p_b', name: 'Beto' }] };
   const chapters = clone(greekData.slice(1, 3));
