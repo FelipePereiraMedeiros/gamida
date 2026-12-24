@@ -173,7 +173,8 @@ function phaseAfterClear(phaseIndex, totalPhases) {
 
 /* ============================ Preferências ============================ */
 
-const storageKey = () => `gamida_${AppState.language}_stone_rain`;
+// Lições escolhidas e recorde: da gramática em uso
+const storageKey = () => `gamida_${((typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js")).scope(AppState.language)}_stone_rain`;
 let prefs = { best: 0, chapterIds: null, onlyErrors: false, reverse: false };
 
 function loadPrefs() {

@@ -16,6 +16,13 @@ const resetStats = (typeof window !== "undefined" && window.resetStats) || _stat
 // Nome e som das letras vêm do capítulo, que pode ter sido importado: entram no HTML escapados
 const esc = (text) => ((typeof window !== "undefined" && window.GamidaHTML) || require("./html.js")).escapeHTML(text);
 
+/** Lição do alfabeto da gramática em uso, entre as lições abertas */
+function alphabetChapter(language) {
+  const grammars = (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+  const { alphabet } = grammars.active(language);
+  return alphabet ? AppState.chapters.find((c) => c && c.id === alphabet.chapter) : undefined;
+}
+
 const AlphabetGameEngine = {
   hebrewAlphabet: [
     { order: 1, glyph: "א", name: "Alef", sound: "Mudo / Oclusiva glotal", translit: "alef", value: 1, guttural: true },
@@ -106,7 +113,7 @@ const AlphabetGameEngine = {
     const l = lang || (AppState && AppState.language);
     if (l === "hebrew") {
       if (AppState && AppState.chapters && AppState.chapters.length > 0) {
-        const ch1 = AppState.chapters.find((c) => c && c.id === "kelley_01");
+        const ch1 = alphabetChapter(l);
         if (ch1 && Array.isArray(ch1.items) && ch1.items.length === 22) {
           return ch1.items.map((it, idx) => {
             const fb = this.hebrewAlphabet[idx] || {};
@@ -128,10 +135,10 @@ const AlphabetGameEngine = {
       return this.hebrewAlphabet;
     }
     if (AppState && AppState.chapters && AppState.chapters.length > 0) {
-      const ch1 = AppState.chapters.find((c) => c && c.id === "bergmann_01");
+      const ch1 = alphabetChapter(l);
       if (ch1 && Array.isArray(ch1.items) && ch1.items.length === 24) {
-        return ch1.items.map((it) => ({
-          order: it.order,
+        return ch1.items.map((it, idx) => ({
+          order: it.order || idx + 1,
           glyph: it.term,
           uppercase: it.uppercase || "",
           name: it.name || "",

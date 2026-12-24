@@ -10,6 +10,9 @@ const APP_VERSION =
   (typeof window !== "undefined" && (window.APP_VERSION || (window.DataLoader && window.DataLoader.VERSION))) ||
   "2.68.0";
 
+/** Registro das gramáticas: lição do alfabeto e chaves do que é de cada uma (grammars.js) */
+const grammars = () => (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+
 /**
  * Sanitiza texto contra XSS (injeção de tags e entidades HTML)
  * @param {string} str
@@ -190,14 +193,11 @@ function hasUniqueChapterIds(chapters) {
  */
 function isAlphabetChapter(chapter) {
   if (!chapter) return false;
-  if (typeof chapter === "string") {
-    return chapter === "kelley_01" || chapter === "bergmann_01";
-  }
-  return (
-    chapter.id === "kelley_01" ||
-    chapter.id === "bergmann_01" ||
-    (typeof chapter.title === "string" && chapter.title.toLowerCase().includes("alfabeto"))
-  );
+  if (typeof chapter === "string") return grammars().isAlphabetId(chapter);
+  if (grammars().isAlphabetId(chapter.id)) return true;
+  // A gramática importada diz qual é a lição do alfabeto; nas outras, o aluno pode ter criado uma pelo título
+  if (grammars().active(AppState.language).imported) return false;
+  return typeof chapter.title === "string" && chapter.title.toLowerCase().includes("alfabeto");
 }
 
 /**
@@ -248,26 +248,24 @@ function safeAlert(msg) {
 }
 
 /**
- * Salva a coleção de capítulos do idioma atual no localStorage
+ * Salva a coleção de capítulos da gramática em uso
+ * @returns {Promise<boolean>|undefined} false quando não coube no aparelho
  */
 function saveChaptersToStorage() {
-  if (typeof localStorage === "undefined" && typeof DataLoader === "undefined") return;
+  if (typeof localStorage === "undefined" && typeof DataLoader === "undefined") return undefined;
   try {
     if (typeof DataLoader !== "undefined" && typeof DataLoader.saveChapters === "function") {
-      DataLoader.saveChapters(AppState.language, AppState.chapters);
-    } else if (typeof localStorage !== "undefined") {
-      localStorage.setItem(
-        `gamida_${AppState.language}_chapters`,
-        JSON.stringify(AppState.chapters),
-      );
-      localStorage.setItem(
-        `gamida_data_version_${AppState.language}`,
-        APP_VERSION,
-      );
+      return DataLoader.saveChapters(AppState.language, AppState.chapters);
+    }
+    if (typeof localStorage !== "undefined") {
+      const scope = grammars().scope(AppState.language);
+      localStorage.setItem(`gamida_${scope}_chapters`, JSON.stringify(AppState.chapters));
+      localStorage.setItem(`gamida_data_version_${scope}`, APP_VERSION);
     }
   } catch (err) {
     console.warn("Aviso ao salvar capítulos no storage:", err);
   }
+  return undefined;
 }
 
 /**
@@ -609,11 +607,11 @@ function setSelectedChapters(chapterIds, state = AppState) {
   if (typeof localStorage !== "undefined" && state.language) {
     try {
       localStorage.setItem(
-        `gamida_selectedChaps_${state.language}`,
+        `gamida_selectedChaps_${grammars().scope(state.language)}`,
         JSON.stringify(state.selectedChapterIds),
       );
       if (state.currentChapter?.id) {
-        localStorage.setItem(`gamida_lastChap_${state.language}`, state.currentChapter.id);
+        localStorage.setItem(`gamida_lastChap_${grammars().scope(state.language)}`, state.currentChapter.id);
       }
     } catch (err) {
       console.warn("Aviso ao salvar seleção de capítulos no localStorage:", err);
@@ -700,7 +698,7 @@ function setMixChapters(on, state = AppState) {
   state.mixChapters = !!on;
   if (typeof localStorage !== "undefined" && state.language) {
     try {
-      localStorage.setItem(`gamida_mixChapters_${state.language}`, state.mixChapters ? "1" : "0");
+      localStorage.setItem(`gamida_mixChapters_${grammars().scope(state.language)}`, state.mixChapters ? "1" : "0");
     } catch (err) {
       console.warn("Aviso ao salvar a mistura das lições no localStorage:", err);
     }
@@ -714,7 +712,7 @@ function setChapterOrder(order, state = AppState) {
   state.chapterOrder = normalized;
   if (typeof localStorage !== "undefined" && state.language) {
     try {
-      localStorage.setItem(`gamida_chapterOrder_${state.language}`, normalized);
+      localStorage.setItem(`gamida_chapterOrder_${grammars().scope(state.language)}`, normalized);
     } catch (err) {
       console.warn("Aviso ao salvar ordenação de capítulos no localStorage:", err);
     }

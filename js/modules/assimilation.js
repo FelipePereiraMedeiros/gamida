@@ -661,10 +661,21 @@ function sentenceTip(item, language) {
   const withHook = tokens.filter((token) => token.hook);
   const keyword = withHook.find((token) => SENTENCE_CONTENT_CLASS.test(token.wordClass)) || withHook[0];
   if (keyword) {
-    return { kind: "frase", text: `Palavra-chave ${keyword.lemma}: ${keyword.hook}` };
+    return { kind: "frase", text: ownCitations(`Palavra-chave ${keyword.lemma}: ${keyword.hook}`, language) };
   }
   const translit = item.transliteration ? ` Leia em voz alta: “${item.transliteration}”.` : "";
   return { kind: "frase", text: `Ache primeiro o verbo e depois quem pratica a ação.${translit}` };
+}
+
+/**
+ * As dicas citam a seção do livro ("Kelley §18.2"). Com outra gramática em uso, a dica
+ * continua valendo, mas a citação mandaria o aluno a um livro que ele não tem: sai.
+ */
+function ownCitations(text, language) {
+  const grammars = (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+  const current = grammars.active(language).shortName;
+  return grammars.BUILT_IN.filter((g) => g.shortName !== current)
+    .reduce((out, g) => out.replace(new RegExp(` \\(${g.shortName} §[^)]*\\)`, "g"), ""), text);
 }
 
 /**
@@ -685,7 +696,7 @@ function getAssimilationTip(item, language) {
   if (!term) return null;
   const type = String(item.type || "");
   const head = getHeadword(term);
-  const hook = HOOKS[lang][head] || "";
+  const hook = ownCitations(HOOKS[lang][head] || "", lang);
 
   const isLetter = /^(Consoante|Vogal)/.test(type);
   let rule;
@@ -695,7 +706,7 @@ function getAssimilationTip(item, language) {
     rule = lang === "greek" ? greekRule(term, head, type) : hebrewRule(head, type);
   }
 
-  const text = [hook, rule, item.notes].filter(Boolean).join(" ") || pronunciationTip(item, lang);
+  const text = [hook, ownCitations(rule, lang), item.notes].filter(Boolean).join(" ") || pronunciationTip(item, lang);
   if (!text) return null;
   return { kind: hook ? "memoria" : rule || item.notes ? "gramatica" : "pronuncia", text };
 }

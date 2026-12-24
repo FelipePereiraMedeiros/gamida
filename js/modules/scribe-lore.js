@@ -349,6 +349,10 @@ const GREEK = {
   },
 };
 
+/** História da gramática em uso ("hebrew", "greek" ou null) */
+const storyOf = (language) => ((typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js"))
+  .active(language === "greek" ? "greek" : "hebrew").chronicles || null;
+
 const GENERIC = {
   taunt: "“O Devorador me deixou aqui para guardar esta página. Diga as palavras dela, uma por uma.”",
   epilogue: "A página acrescentada volta ao rolo, costurada depois da última.",
@@ -361,7 +365,7 @@ const GENERIC = {
  * @returns {{taunt: string, epilogue: string}}
  */
 function forChapter(language, chapterId) {
-  const table = language === "greek" ? GREEK : HEBREW;
+  const table = { hebrew: HEBREW, greek: GREEK }[storyOf(language)] || {};
   return table[chapterId] || GENERIC;
 }
 
@@ -372,8 +376,8 @@ function forChapter(language, chapterId) {
  * @returns {{prologue: {title: string, paragraphs: Array<string>}, ending: {title: string, paragraphs: Array<string>}}|null}
  */
 function forBook(language, book) {
-  const table = BOOKS[language === "greek" ? "greek" : "hebrew"];
-  return table[book] || table[1] || null;
+  const table = BOOKS[storyOf(language)];
+  return table ? table[book] || table[1] || null : null;
 }
 
 const ScribeLore = { VILLAIN, BOOKS, PROLOGUE, ENDING, CLASS_LORE, RELIC_LORE, HEBREW, GREEK, GENERIC, forChapter, forBook };

@@ -2,7 +2,7 @@
 /**
  * ==========================================================================
  * Gamida - Data Bundle Builder
- * Compila os arquivos JSON (hebrew_chapters.json e greek_chapters.json)
+ * Compila os dados das gramáticas embutidas (js/modules/grammars.js)
  * no bundle offline data/data-bundle.js
  * ==========================================================================
  */
@@ -10,26 +10,21 @@
 const fs = require('fs');
 const path = require('path');
 
+const { BUILT_IN, scope } = require('../js/modules/grammars.js');
+
 const dataDir = path.resolve(__dirname, '..', 'data');
-const hebrewPath = path.join(dataDir, 'hebrew_chapters.json');
-const greekPath = path.join(dataDir, 'greek_chapters.json');
 const bundlePath = path.join(dataDir, 'data-bundle.js');
 
 try {
   console.log('Lendo dados dos capítulos...');
-  const hebrewRaw = fs.readFileSync(hebrewPath, 'utf8');
-  const greekRaw = fs.readFileSync(greekPath, 'utf8');
-
-  // Validação dos JSONs
-  const hebrewData = JSON.parse(hebrewRaw);
-  const greekData = JSON.parse(greekRaw);
-
-  if (!Array.isArray(hebrewData) || hebrewData.length === 0) {
-    throw new Error('hebrew_chapters.json não é um array válido ou está vazio');
-  }
-  if (!Array.isArray(greekData) || greekData.length === 0) {
-    throw new Error('greek_chapters.json não é um array válido ou está vazio');
-  }
+  // Uma entrada por gramática embutida, com a mesma chave que o DataLoader procura
+  const entries = BUILT_IN.map((grammar) => {
+    const data = JSON.parse(fs.readFileSync(path.join(dataDir, grammar.file), 'utf8'));
+    if (!Array.isArray(data) || data.length === 0) {
+      throw new Error(`${grammar.file} não é um array válido ou está vazio`);
+    }
+    return { grammar, data, key: scope(grammar.language, grammar) };
+  });
 
   const bundleContent = `/*! Gamida — Copyright (c) 2026 Felipe Pereira Medeiros. Todos os direitos reservados. Software proprietário: uso, cópia, modificação e distribuição sujeitos ao arquivo LICENSE. */
 /**
@@ -38,15 +33,13 @@ try {
  * Data: ${new Date().toISOString()}
  */
 window.GAMIDA_DEFAULT_DATA = {
-  hebrew: ${JSON.stringify(hebrewData, null, 2)},
-  greek: ${JSON.stringify(greekData, null, 2)}
+${entries.map(({ key, data }) => `  ${/^\w+$/.test(key) ? key : JSON.stringify(key)}: ${JSON.stringify(data, null, 2)}`).join(',\n')}
 };
 `;
 
   fs.writeFileSync(bundlePath, bundleContent, 'utf8');
   console.log(`✔ Bundle offline gerado com sucesso em: ${bundlePath}`);
-  console.log(`  - Hebraico: ${hebrewData.length} capítulos`);
-  console.log(`  - Grego: ${greekData.length} capítulos`);
+  entries.forEach(({ grammar, data }) => console.log(`  - ${grammar.title}: ${data.length} capítulos`));
 } catch (err) {
   console.error('✖ Erro ao gerar bundle de dados:', err.message);
   process.exit(1);

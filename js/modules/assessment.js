@@ -686,8 +686,8 @@ function finishAssessment() {
         ans.question.type === "Frase" ||
         ans.question.type === "Expressão" ||
         (Array.isArray(ans.question.tokens) && ans.question.tokens.length > 0);
-      const canAnalyze =
-        (AppState.language === "hebrew" || AppState.language === "greek") && isSentence;
+      const analysis = typeof window !== "undefined" ? window.SentenceAnalysisModule : null;
+      const canAnalyze = isSentence && (!analysis || !analysis.hasAnalysis || analysis.hasAnalysis(ans.question));
 
       const box = document.createElement("div");
       box.className = `p-4 rounded-2xl border ${boxColors} space-y-2 text-xs`;

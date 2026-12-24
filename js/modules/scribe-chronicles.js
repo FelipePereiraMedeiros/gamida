@@ -46,7 +46,8 @@ const {
   PERSONS,
   TENSES,
   CASES,
-  GRAMMAR_GATES,
+  gateFor,
+  storyOf,
   CLASSES,
   RELICS,
   BOOKS,
@@ -131,6 +132,9 @@ function mergeProgress(language, incoming) {
 const $ = (selector) => (typeof document !== "undefined" ? document.querySelector(selector) : null);
 const { esc, pixelIcon } = Common;
 const isHebrew = () => AppState.language === "hebrew";
+const grammars = () => (typeof window !== "undefined" && window.GamidaGrammars) || _req("./grammars.js");
+/** A gramática em uso tem história própria? Sem ela, a aventura não tem prólogo, livros, mapa nem relíquias */
+const hasStory = () => !!storyOf(AppState.language);
 const termClass = () => (isHebrew() ? "hebrew-text" : "greek-text");
 const audio = () => (typeof window !== "undefined" ? window.GameAudio : null);
 const gfx = () => (typeof window !== "undefined" ? window.ScribeGraphics : null);
@@ -379,7 +383,7 @@ function chooseClass() {
   const relics = relicsOf(AppState.language);
   setScreen(`<div class="sc-card">
     <h3 class="sc-h">Escolha seu herói</h3>
-    <p class="sc-story sc-story--left">As palavras do ${isHebrew() ? "Rolo das Palavras" : "Segundo Rolo"} fugiram e viraram criaturas. Escolha quem vai atrás delas. A classe muda vida, tempo de crítico, defesa e as relíquias bíblicas que você encontra.</p>
+    <p class="sc-story sc-story--left">As palavras do ${isHebrew() ? "Rolo das Palavras" : "Segundo Rolo"} fugiram e viraram criaturas. Escolha quem vai atrás delas. A classe muda vida, tempo de crítico${relics.length ? ", defesa e as relíquias bíblicas que você encontra" : " e defesa"}.</p>
     <div class="sc-classes">${Object.keys(CLASSES).map((key) => {
       const cls = clsInfo(key);
       return `<div class="sc-cls">
@@ -387,7 +391,7 @@ function chooseClass() {
       <b>${esc(cls.name)}</b><p>${esc(cls.desc)}</p>
       <p class="sc-cls__lore">${esc(classLore(key))}</p>
       <ul>${cls.perks.map((perk) => `<li>${esc(perk)}</li>`).join("")}</ul>
-      <p class="sc-muted sc-small">Relíquias: ${relics.filter((r) => r.cls === key).map((r) => `${esc(r.name)} (${esc(r.ref)})`).join(" · ")}</p>
+      ${relics.length ? `<p class="sc-muted sc-small">Relíquias: ${relics.filter((r) => r.cls === key).map((r) => `${esc(r.name)} (${esc(r.ref)})`).join(" · ")}</p>` : ""}
       <button type="button" class="sc-btn" data-class="${key}">Escolher ${esc(cls.name)}</button>
     </div>`;
     }).join("")}</div>
@@ -407,7 +411,7 @@ function chooseClass() {
 
 function showMap() {
   transition();
-  if (!S.seenIntro) return showPrologue(false, 1);
+  if (!S.seenIntro && hasStory()) return showPrologue(false, 1);
   if (!S.cls) return chooseClass();
   B = null;
   stopTimer();
@@ -420,13 +424,13 @@ function showMap() {
   const weak = weakWords().length;
   let lastBook = 0;
   setScreen(`<div class="sc-card">${heroPanel()}
-    <p class="sc-story">${started
+    <p class="sc-story">${!hasStory() ? genericNote() : started
       ? "Siga a história pelo capítulo destacado ou escolha qualquer outro para revisar: todos estão abertos. Cada um traz um pergaminho de ensino, ondas de criaturas-palavra e um guardião de várias frases."
       : `O ${isHebrew() ? "Rolo das Palavras" : "Segundo Rolo"} está em branco: ${esc(Lore.VILLAIN.name)} engoliu as palavras. Cada palavra virou uma criatura, e cada frase, um guardião. Percorra o caminho de ${esc(campaign[0].meta.city)} a ${esc(campaign[total - 1].meta.city)} e traga-as de volta. Os capítulos seguem as lições, e você pode começar por qualquer um.`}</p>
-    <div class="sc-viewtoggle" role="group" aria-label="Ver capítulos">
+    ${booksWithMap().length ? `<div class="sc-viewtoggle" role="group" aria-label="Ver capítulos">
       <button type="button" class="sc-viewtoggle__btn${mapView() ? "" : " is-on"}" data-view="list" aria-pressed="${!mapView()}">Lista</button>
       <button type="button" class="sc-viewtoggle__btn${mapView() ? " is-on" : ""}" data-view="map" aria-pressed="${mapView()}">Mapa</button>
-    </div>
+    </div>` : ""}
     ${mapView() ? mapHtml(current) : `<div class="sc-chapters">${campaign.map(({ chapter, meta }, i) => {
       const relic = relicFor(S.cls, chapter.id);
       const done = !!S.done[chapter.id];
@@ -440,7 +444,7 @@ function showMap() {
       return `${heading}<button type="button" class="sc-chap${done ? " is-done" : ""}${i === current ? " is-current" : ""}${!done && i !== current ? " is-free" : ""}" data-chapter="${i}">
         <span class="sc-chap__n ${termClass()}">${esc(meta.native.split(/[־\s]/)[0])}</span>
         <span class="sc-chap__body"><b>Capítulo ${i + 1} · ${esc(meta.city)}</b>
-          <span>${lesson ? `${esc(lesson)} · ` : ""}${rich(meta.scroll.t)} · guardião: ${esc(meta.boss)}${relic ? ` · relíquia: ${esc(relic.name)}` : ""}</span></span>
+          <span>${lessonPrefix(lesson, meta)}${rich(meta.scroll.t)} · guardião: ${esc(meta.boss)}${relic ? ` · relíquia: ${esc(relic.name)}` : ""}</span></span>
         <em>${done ? "vencido" : i === current ? "próximo" : "aberto"}${S.full[chapter.id] ? `<i class="sc-seal" title="Caçada completa: todo o vocabulário recolhido">★</i>` : ""}</em>
       </button>`;
     }).join("")}</div>`}
@@ -499,13 +503,26 @@ function showMap() {
   if (!mapView() && currentBtn && started && typeof currentBtn.scrollIntoView === "function") currentBtn.scrollIntoView({ block: "center" });
 }
 
+/** Botão de volta à tela dos capítulos: sem história não há mapa */
+const mapLabel = () => (hasStory() ? "Mapa" : "Capítulos");
+
+/** "Lição 5 · " antes do assunto, a não ser que ele já comece assim (capítulo sem ficha própria) */
+const lessonPrefix = (lesson, meta) => (lesson && !meta.scroll.t.toLowerCase().startsWith(lesson.toLowerCase()) ? `${esc(lesson)} · ` : "");
+
+/** Explica ao aluno o que muda numa gramática sem história própria */
+function genericNote() {
+  const { title, gates } = grammars().active(AppState.language);
+  const strikes = Object.keys(gates || {}).length ? "" : " O guardião também não faz perguntas de gramática, porque ela não diz em que lição cada ponto é ensinado.";
+  return `A gramática “${esc(title)}” não traz história para as Crônicas. A aventura vale igual para revisar: cada lição é um capítulo, com ondas de criaturas-palavra e um guardião, mas sem prólogo, mapa nem relíquias.${strikes} Comece por qualquer lição.`;
+}
+
 /* ---------- Mapa desenhado dos capítulos ---------- */
 
 const MAPVIEW_KEY = "gamida_scribe_view";
 const mapApi = () => (typeof window !== "undefined" ? window.ScribeMap : null);
-/** Ver os capítulos no mapa? (só quando o mapa está disponível) */
+/** Ver os capítulos no mapa? (só quando a gramática em uso tem mapa) */
 function mapView() {
-  if (!mapApi()) return false;
+  if (!booksWithMap().length) return false;
   try {
     return typeof localStorage !== "undefined" && localStorage.getItem(MAPVIEW_KEY) === "map";
   } catch (_) {
@@ -522,6 +539,7 @@ function setMapView(on) {
 let mapSel = { book: null, id: null };
 
 function booksWithMap() {
+  if (!mapApi()) return [];
   return booksOf(AppState.language).filter((b) => mapApi().mapFor(AppState.language, b.id));
 }
 
@@ -563,7 +581,7 @@ function mapInfo(current) {
   const lesson = lessonLabel(chapter);
   box.innerHTML = `<span class="sc-chapinfo__n ${termClass()}">${esc(meta.native)}</span>
     <div class="sc-chapinfo__body"><b>Capítulo ${index + 1} · ${esc(meta.city)}${S.done[chapter.id] ? " · vencido" : index === current ? " · próximo" : ""}</b>
-      <span>${lesson ? `${esc(lesson)} · ` : ""}${rich(meta.scroll.t)}</span>
+      <span>${lessonPrefix(lesson, meta)}${rich(meta.scroll.t)}</span>
       <span>Guardião: ${esc(meta.boss)}${meta.bossRef ? ` (${esc(meta.bossRef)})` : ""}${relic ? ` · relíquia: ${esc(relic.name)}` : ""}${S.full[chapter.id] ? " · ★ vocabulário completo" : ""}</span></div>
     <button type="button" class="sc-btn" id="sc-map-enter">${S.done[chapter.id] ? "Refazer" : "Entrar"}</button>`;
   document.querySelectorAll("#sc-screen .sc-node").forEach((n) => n.classList.toggle("is-sel", n.dataset.node === mapSel.id));
@@ -623,7 +641,7 @@ function scrollHtml(scroll) {
 function showScroll(index, fromBook) {
   const { meta, chapter } = campaign[index];
   // Ao entrar num livro novo pela primeira vez, o prólogo dele vem antes
-  if (!fromBook && meta.book > 1 && !S.story[`p${meta.book}`]) return showPrologue(false, meta.book, () => showScroll(index));
+  if (!fromBook && hasStory() && meta.book > 1 && !S.story[`p${meta.book}`]) return showPrologue(false, meta.book, () => showScroll(index));
   B = null;
   stopTimer();
   music("scroll");
@@ -638,7 +656,7 @@ function showScroll(index, fromBook) {
     ${fromBook ? "" : `<div class="sc-row sc-row--actions">
       <button type="button" class="sc-btn" id="sc-go">Entrar em batalha</button>
       <button type="button" class="sc-btn sc-btn--ghost" id="sc-full">Caçada completa · ${wordsOf(chapter).length} palavras${S.full[chapter.id] ? " ★" : ""}</button>
-      <button type="button" class="sc-btn sc-btn--ghost" id="sc-back">Mapa</button>
+      <button type="button" class="sc-btn sc-btn--ghost" id="sc-back">${mapLabel()}</button>
     </div>
     ${fullHuntNote()}`}
     <details class="sc-scroll-wrap"${fromBook || !isNarrow() ? " open" : ""}>
@@ -675,7 +693,8 @@ function chapterBannerLoop(index) {
     scene: meta.scene,
     sky: index % 4 === 0 ? 1 : index,
     native: meta.native,
-    label: `Capítulo ${index + 1} · ${meta.city}`,
+    // Sem história, o "lugar" é o título da lição, que não cabe no desenho (está logo abaixo dele)
+    label: hasStory() ? `Capítulo ${index + 1} · ${meta.city}` : `Capítulo ${index + 1}`,
     rtl: isHebrew(),
     fontNative: ORIG_FONT().replace(/\d+px/, "26px"),
     fontLabel: '700 16px "Pixelify Sans", Rubik, sans-serif',
@@ -708,7 +727,7 @@ function showBook() {
       <span class="sc-chap__n ${termClass()}">${esc(meta.native.split(/[־\s]/)[0])}</span>
       <span class="sc-chap__body"><b>${rich(meta.scroll.t)}</b><span>${esc(meta.city)}${lessonLabel(chapter) ? ` · ${esc(lessonLabel(chapter))}` : ""}</span></span><em></em>
     </button>`).join("")}</div>
-    <div class="sc-row"><button type="button" class="sc-btn sc-btn--ghost" id="sc-back">Mapa</button></div>
+    <div class="sc-row"><button type="button" class="sc-btn sc-btn--ghost" id="sc-back">${mapLabel()}</button></div>
   </div>`);
   document.querySelectorAll("#sc-screen [data-chapter]").forEach((btn) => {
     btn.onclick = () => showScroll(Number(btn.dataset.chapter), true);
@@ -862,10 +881,11 @@ function showCredits() {
         "Guardiões com figura própria do Livro II e do grego",
         "Mapas do Livro II e do Segundo Rolo",
         "Golpes do grego: a rede, o pilo e a carta",
+        "Aventura genérica para gramáticas sem história própria",
         "Caçada completa, bestiário ilustrado, mapa dos capítulos, batalha em tela cheia, interface em pixel, música e efeitos sonoros",
       ])}</section>
     </div>
-    <p class="sc-muted sc-small">Referências de estudo: Page H. Kelley, Gramática do Hebraico Bíblico; Johannes Bergmann, Introdução ao Grego Bíblico. A citação não indica vínculo nem endosso.</p>
+    <p class="sc-muted sc-small">Referências de estudo: ${grammars().BUILT_IN.map((g) => `${esc(g.author)}, ${esc(g.title)}`).join("; ")}. A citação não indica vínculo nem endosso.</p>
     <div class="sc-row"><button type="button" class="sc-btn sc-btn--ghost" id="sc-back">Grimório</button></div>
   </div>`);
   on("#sc-back", showBook);
@@ -1614,7 +1634,7 @@ function defeat() {
       <p class="sc-story">${esc(extra.title)}: tente de novo. Nível, XP e relíquias continuam.</p>
       <div class="sc-row"><button type="button" class="sc-btn" id="sc-retry">Tentar de novo</button>
         <button type="button" class="sc-btn sc-btn--ghost" id="sc-extra-back">Voltar</button>
-        <button type="button" class="sc-btn sc-btn--ghost" id="sc-map">Mapa</button></div>
+        <button type="button" class="sc-btn sc-btn--ghost" id="sc-map">${mapLabel()}</button></div>
     </div>`);
     on("#sc-retry", () => startExtraBattle(extra));
     on("#sc-extra-back", () => (extra.onBack ? extra.onBack() : showMap()));
@@ -1626,7 +1646,7 @@ function defeat() {
       <h3 class="sc-h">Você caiu na masmorra</h3>
       <p class="sc-story">As palavras fracas continuam lá embaixo, esperando. Nível, XP e relíquias continuam.</p>
       <div class="sc-row"><button type="button" class="sc-btn" id="sc-retry">Descer de novo</button>
-        <button type="button" class="sc-btn sc-btn--ghost" id="sc-map">Mapa</button></div>
+        <button type="button" class="sc-btn sc-btn--ghost" id="sc-map">${mapLabel()}</button></div>
     </div>`);
     on("#sc-retry", startDungeon);
     on("#sc-map", showMap);
@@ -1638,7 +1658,7 @@ function defeat() {
     <div class="sc-row">
       <button type="button" class="sc-btn" id="sc-retry">Tentar de novo</button>
       <button type="button" class="sc-btn sc-btn--ghost" id="sc-reread">Reler o pergaminho</button>
-      <button type="button" class="sc-btn sc-btn--ghost" id="sc-map">Mapa</button>
+      <button type="button" class="sc-btn sc-btn--ghost" id="sc-map">${mapLabel()}</button>
     </div>
   </div>`);
   on("#sc-retry", () => startChapter(index, { full }));
@@ -1699,7 +1719,8 @@ function useHint() {
 /* ---------- Guardião: as frases da lição ---------- */
 
 function grammarGateOpen(kind) {
-  const gateId = GRAMMAR_GATES[kind];
+  const gateId = gateFor(AppState.language, kind);
+  if (!gateId) return false;
   const gateIndex = campaign.findIndex((c) => c.chapter.id === gateId);
   return gateIndex === -1 || B.index >= gateIndex;
 }
@@ -2115,7 +2136,7 @@ function bossDown() {
   }
   // Livro fechado: todos os capítulos dele vencidos e o final ainda não lido
   const book = bookOf(index);
-  const bookClosed = campaign.filter((c) => c.meta.book === book).every((c) => S.done[c.chapter.id]) && !S.story[`e${book}`];
+  const bookClosed = hasStory() && campaign.filter((c) => c.meta.book === book).every((c) => S.done[c.chapter.id]) && !S.story[`e${book}`];
   save();
   setTimeout(() => {
     if (!isOpen()) return;
@@ -2140,7 +2161,7 @@ function bossDown() {
           ? `<button type="button" class="sc-btn" id="sc-next">Seguir para ${esc(next.meta.city)}</button>`
           : ""}
         <button type="button" class="sc-btn sc-btn--ghost" id="sc-again">Refazer capítulo</button>
-        <button type="button" class="sc-btn sc-btn--ghost" id="sc-map">Mapa</button></div>
+        <button type="button" class="sc-btn sc-btn--ghost" id="sc-map">${mapLabel()}</button></div>
     </div>`);
     if (newRelic) setTimeout(() => sting("relic"), 1500);
     on("#sc-ending", () => showEnding(book));
@@ -2268,7 +2289,7 @@ function dungeonDone() {
     <div class="sc-big">${count} ${count === 1 ? "palavra enfrentada" : "palavras enfrentadas"}</div>
     <p class="sc-muted">+${xp} XP · ${left ? `${left} ${left === 1 ? "palavra ainda fraca" : "palavras ainda fracas"} (cada uma sai com três acertos seguidos)` : "nenhuma palavra fraca restante"}</p>
     <div class="sc-row">${left ? `<button type="button" class="sc-btn" id="sc-again">Descer de novo</button>` : ""}
-      <button type="button" class="sc-btn${left ? " sc-btn--ghost" : ""}" id="sc-map">Mapa</button></div>
+      <button type="button" class="sc-btn${left ? " sc-btn--ghost" : ""}" id="sc-map">${mapLabel()}</button></div>
   </div>`);
   on("#sc-again", startDungeon);
   on("#sc-map", showMap);
@@ -2298,7 +2319,7 @@ function showBestiary() {
       return `<div class="sc-beast${won ? "" : " is-unknown"}">${won ? `<canvas class="sc-beast__cv" id="sc-boss-${i}" width="96" height="96" aria-hidden="true"></canvas>` : `<span class="sc-beast__cv sc-beast__cv--blank" aria-hidden="true">?</span>`}
         <b>${won ? esc(meta.boss) : "???"}</b><span>${won ? esc(meta.bossRef || "") : `Capítulo ${i + 1}`}</span><em>${esc(meta.city)}</em></div>`;
     }).join("")}</div>
-    <div class="sc-row"><button type="button" class="sc-btn sc-btn--ghost" id="sc-back">Mapa</button></div>
+    <div class="sc-row"><button type="button" class="sc-btn sc-btn--ghost" id="sc-back">${mapLabel()}</button></div>
   </div>`);
   on("#sc-back", showMap);
   const g = gfx();
@@ -2366,7 +2387,7 @@ function showStats() {
     </div>
     ${hardest.length ? `<h4 class="sc-h">As que mais custam</h4><div class="sc-revlist">${hardest.map(([term, e]) => `<div><span class="sc-revlist__term ${termClass()}" dir="${isHebrew() ? "rtl" : "ltr"}">${esc(term)}</span>
       <span>${e.r || 0} acertos · ${e.x} erros${(e.s || 0) >= 3 ? " · dominada" : ""}</span></div>`).join("")}</div>` : `<p class="sc-muted">Ainda sem erros registrados.</p>`}
-    <div class="sc-row"><button type="button" class="sc-btn sc-btn--ghost" id="sc-back">Mapa</button></div>
+    <div class="sc-row"><button type="button" class="sc-btn sc-btn--ghost" id="sc-back">${mapLabel()}</button></div>
   </div>`);
   on("#sc-back", showMap);
 }
@@ -2674,7 +2695,7 @@ function updateScribeCardStat() {
   const total = buildCampaign(AppState.chapters, AppState.language).length;
   node.textContent = progress.cls
     ? `${doneCount(progress)} de ${total} capítulos · nível ${progress.lvl}`
-    : `${total} capítulos, ${isHebrew() ? "do Éden à Babilônia" : "de Belém a Patmos"}`;
+    : `${total} capítulos${!hasStory() ? "" : isHebrew() ? ", do Éden à Babilônia" : ", de Belém a Patmos"}`;
 }
 
 const ScribeModule = {

@@ -823,10 +823,11 @@ const MAPS = {
   },
 };
 
-/** Mapa do livro (ou null se o livro não tem mapa) */
+/** Mapa do livro (ou null se o livro, ou a gramática em uso, não tem mapa) */
 function mapFor(language, book) {
-  const lang = language === "greek" ? "greek" : "hebrew";
-  return (MAPS[lang] && MAPS[lang][book]) || null;
+  const story = ((typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js"))
+    .active(language === "greek" ? "greek" : "hebrew").chronicles;
+  return (MAPS[story] && MAPS[story][book]) || null;
 }
 
 /**

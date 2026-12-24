@@ -7,6 +7,9 @@
  * ==========================================================================
  */
 
+/** Registro das gramáticas (js/modules/grammars.js): arquivo de dados, lição do alfabeto e chaves de cada uma */
+const grammarRegistry = () => (typeof window !== "undefined" && window.GamidaGrammars) || require("./modules/grammars.js");
+
 const DataLoader = {
   get VERSION() {
     return (typeof window !== "undefined" && window.APP_VERSION) || "2.68.0";
@@ -90,30 +93,27 @@ const DataLoader = {
 
   /**
    * Valida se o capítulo do alfabeto (Capítulo 1) está presente na coleção
+   * (gramática sem lição do alfabeto não tem o que conferir)
    * @param {Array} chapters
    * @param {'hebrew'|'greek'} language
+   * @param {Object} [grammar]
    * @returns {boolean}
    */
-  hasAlphabetChapter(chapters, language) {
+  hasAlphabetChapter(chapters, language, grammar = grammarRegistry().active(language)) {
     if (!Array.isArray(chapters) || chapters.length === 0) return false;
-    if (language === "hebrew") {
-      const chap1 = chapters.find((c) => c && c.id === "kelley_01");
-      return !!(chap1 && Array.isArray(chap1.items) && chap1.items.length === 22);
-    }
-    if (language === "greek") {
-      const chap1 = chapters.find((c) => c && c.id === "bergmann_01");
-      return !!(chap1 && Array.isArray(chap1.items) && chap1.items.length === 24);
-    }
-    return true;
+    const { alphabet } = grammar;
+    if (!alphabet) return true;
+    const chapter = chapters.find((c) => c && c.id === alphabet.chapter);
+    return !!(chapter && Array.isArray(chapter.items) && (!alphabet.letters || chapter.items.length === alphabet.letters));
   },
 
   /**
    * Limpa o cache em memória
-   * @param {'hebrew'|'greek'|null} [language=null]
+   * @param {string|null} [scope=null] idioma ou, para uma gramática que não é a padrão, "idioma@id"
    */
-  clearCache(language = null) {
-    if (language) {
-      delete this.cache[language];
+  clearCache(scope = null) {
+    if (scope) {
+      delete this.cache[scope];
     } else {
       this.cache = {};
     }
@@ -138,25 +138,33 @@ const DataLoader = {
   },
 
   /**
-   * Busca os capítulos padrão correspondentes ao idioma ('hebrew' ou 'greek').
+   * Busca as lições originais da gramática: do arquivo de dados ou, nas importadas, do pacote.
    * Suporta fetch HTTP com fallback resiliente para bundle offline / file:// protocol.
-   * @param {'hebrew'|'greek'} language 
-   * @returns {Promise<Array>} Array com os capítulos do idioma
+   * @param {'hebrew'|'greek'} language
+   * @param {Object} [grammar] por padrão, a que está em uso no idioma
+   * @returns {Promise<Array>} Array com os capítulos
    */
-  async fetchDefaultChapters(language) {
-    if (this.cache[language]) {
-      return this.cache[language];
+  async fetchDefaultChapters(language, grammar = grammarRegistry().active(language)) {
+    const scope = grammarRegistry().scope(language, grammar);
+    if (this.cache[scope]) {
+      return this.cache[scope];
+    }
+
+    if (grammar.imported) {
+      const pack = await ((typeof window !== "undefined" && window.GrammarPacks) || require("./modules/grammar-packs.js")).getContent(grammar.id);
+      if (!pack) throw new Error(`O pacote da gramática "${grammar.title}" não está neste aparelho.`);
+      this.cache[scope] = pack.chapters;
+      return pack.chapters;
     }
 
     // 1. Tenta buscar via fetch (servidor HTTP / Web) com validação de versão
     try {
-      const filename = language === "hebrew" ? "hebrew_chapters.json" : "greek_chapters.json";
       const version = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : this.VERSION;
-      const res = await fetch(`./data/${filename}?v=${encodeURIComponent(version)}`);
+      const res = await fetch(`./data/${grammar.file}?v=${encodeURIComponent(version)}`);
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          this.cache[language] = data;
+          this.cache[scope] = data;
           return data;
         }
       }
@@ -172,11 +180,11 @@ const DataLoader = {
     if (
       typeof window !== "undefined" &&
       window.GAMIDA_DEFAULT_DATA &&
-      Array.isArray(window.GAMIDA_DEFAULT_DATA[language]) &&
-      window.GAMIDA_DEFAULT_DATA[language].length > 0
+      Array.isArray(window.GAMIDA_DEFAULT_DATA[scope]) &&
+      window.GAMIDA_DEFAULT_DATA[scope].length > 0
     ) {
-      const data = window.GAMIDA_DEFAULT_DATA[language];
-      this.cache[language] = data;
+      const data = window.GAMIDA_DEFAULT_DATA[scope];
+      this.cache[scope] = data;
       return data;
     }
 
@@ -185,11 +193,10 @@ const DataLoader = {
       try {
         const fs = require("fs");
         const path = require("path");
-        const filename = language === "hebrew" ? "hebrew_chapters.json" : "greek_chapters.json";
-        const filePath = path.resolve(__dirname, `../data/${filename}`);
+        const filePath = path.resolve(__dirname, `../data/${grammar.file}`);
         if (fs.existsSync(filePath)) {
           const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
-          this.cache[language] = data;
+          this.cache[scope] = data;
           return data;
         }
       } catch (nodeErr) {
@@ -253,47 +260,59 @@ const DataLoader = {
       }
       return this._mem[key] !== undefined ? this._mem[key] : null;
     },
+    /** @returns {Promise<boolean>} false quando o valor só ficou na memória (sem espaço no aparelho) */
     async setItem(key, val) {
       const strVal = typeof val === "string" ? val : JSON.stringify(val);
       this._mem[key] = strVal;
+      let saved = false;
       const db = await this._getDB();
       if (db) {
         try {
           await new Promise((resolve, reject) => {
             const tx = db.transaction("keyval", "readwrite");
             const store = tx.objectStore("keyval");
-            const req = store.put(val, key);
-            req.onsuccess = () => resolve();
-            req.onerror = () => reject(req.error);
+            store.put(val, key);
+            // Só a transação concluída garante a gravação: a falta de espaço aparece no fim dela
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
           });
+          saved = true;
         } catch (e) {
           console.warn("Aviso ao gravar no IndexedDB:", e);
         }
       }
-      if (typeof localStorage !== "undefined") {
+      // As gramáticas importadas (chaves com "@") não são espelhadas: o localStorage tem cerca de
+      // 5 MB para tudo, e sem espaço nele a revisão do aluno deixaria de ser gravada
+      if (typeof localStorage !== "undefined" && !(saved && key.includes("@"))) {
         try {
           localStorage.setItem(key, strVal);
+          // A leitura olha primeiro o IndexedDB: se a gravação lá falhou, a cópia velha não pode valer
+          if (db && !saved) await this._deleteFromDB(db, key);
+          saved = true;
         } catch (storageErr) {
           console.warn("Aviso ao espelhar no localStorage (cota excedida ou restrição de storage):", storageErr);
         }
+      }
+      return saved;
+    },
+    async _deleteFromDB(db, key) {
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("keyval", "readwrite");
+          const store = tx.objectStore("keyval");
+          const req = store.delete(key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        console.warn("Aviso ao remover do IndexedDB:", e);
       }
     },
     async removeItem(key) {
       delete this._mem[key];
       const db = await this._getDB();
-      if (db) {
-        try {
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction("keyval", "readwrite");
-            const store = tx.objectStore("keyval");
-            const req = store.delete(key);
-            req.onsuccess = () => resolve();
-            req.onerror = () => reject(req.error);
-          });
-        } catch (e) {
-          console.warn("Aviso ao remover do IndexedDB:", e);
-        }
-      }
+      if (db) await this._deleteFromDB(db, key);
       if (typeof localStorage !== "undefined") {
         try {
           localStorage.removeItem(key);
@@ -307,25 +326,30 @@ const DataLoader = {
    * @param {'hebrew'|'greek'} language
    * @param {Array} chapters
    * @param {string} [version=null]
+   * @param {Object} [grammar] por padrão, a que está em uso no idioma
+   * @returns {Promise<boolean>} false quando não coube no aparelho
    */
-  async saveChapters(language, chapters, version = null) {
+  async saveChapters(language, chapters, version = null, grammar = grammarRegistry().active(language)) {
+    const scope = grammarRegistry().scope(language, grammar);
     const v = version || ((typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : this.VERSION);
-    await this.storage.setItem(`gamida_${language}_chapters`, JSON.stringify(chapters));
-    await this.storage.setItem(`gamida_data_version_${language}`, v);
+    const saved = await this.storage.setItem(`gamida_${scope}_chapters`, JSON.stringify(chapters));
+    await this.storage.setItem(`gamida_data_version_${scope}`, v);
+    return saved !== false;
   },
 
   /**
-   * Remove completamente os capítulos e preferências de escopo do idioma no IndexedDB e localStorage
+   * Remove completamente os capítulos e preferências de escopo da gramática em uso no idioma
    * @param {'hebrew'|'greek'} language
    */
   async resetChapters(language) {
-    this.clearCache(language);
+    const scope = grammarRegistry().scope(language);
+    this.clearCache(scope);
     const keys = [
-      `gamida_${language}_chapters`,
-      `gamida_data_version_${language}`,
-      `gamida_lastChap_${language}`,
-      `gamida_selectedChaps_${language}`,
-      `gamida_chapterOrder_${language}`,
+      `gamida_${scope}_chapters`,
+      `gamida_data_version_${scope}`,
+      `gamida_lastChap_${scope}`,
+      `gamida_selectedChaps_${scope}`,
+      `gamida_chapterOrder_${scope}`,
     ];
     for (const k of keys) {
       await this.storage.removeItem(k);
@@ -382,9 +406,89 @@ const DataLoader = {
    * 1. Verifica se existem no storage unificado (IndexedDB/localStorage), se a versão confere e se o alfabeto está presente.
    * 2. Se não existir, for inválido ou estiver desatualizado, busca do padrão (fetch/bundle).
    * 3. Aplica o padrão Overlay: preserva customizações e edições explícitas do usuário mesmo após migrações de versão.
-   * @param {'hebrew'|'greek'} language 
+   * @param {'hebrew'|'greek'} language
+   * @param {Object} [grammar] por padrão, a que está em uso no idioma
    * @returns {Promise<Array>} Array de capítulos carregados
    */
+  async loadChapters(language, grammar = grammarRegistry().active(language)) {
+    const version = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : this.VERSION;
+    const scope = grammarRegistry().scope(language, grammar);
+    const stored = await this.storage.getItem(`gamida_${scope}_chapters`);
+    const storedVersion = await this.storage.getItem(`gamida_data_version_${scope}`);
+    const validatorFn = (typeof isValidChapter === "function") ? isValidChapter : this.isValidChapter;
+    const uniqueFn = (typeof hasUniqueChapterIds === "function") ? hasUniqueChapterIds : this.hasUniqueChapterIds;
+
+    let parsedStored = null;
+    let hasAlphabet = false;
+    if (stored) {
+      try {
+        const parsed = typeof stored === "string" ? JSON.parse(stored) : stored;
+        if (
+          Array.isArray(parsed) &&
+          uniqueFn(parsed) &&
+          parsed.every(validatorFn)
+        ) {
+          parsedStored = parsed;
+          // Alfabeto apagado ou incompleto: a cópia guardada é refeita abaixo a partir do padrão,
+          // que devolve a lição sem descartar os capítulos, as edições e as favoritas do aluno
+          hasAlphabet = this.hasAlphabetChapter(parsed, language, grammar);
+        }
+      } catch (e) {
+        console.warn("Dados corrompidos no storage. Recarregando padrão...", e);
+      }
+    }
+
+    // Nas embutidas, garante que frases estruturadas possuem tokens de análise morfológica
+    // (migração estrita de dados); nas importadas a análise é opcional
+    const hasMorphologyTokens = Array.isArray(parsedStored) && (grammar.imported || parsedStored.every((c) =>
+      !Array.isArray(c.sentences) || c.sentences.every((s) => Array.isArray(s.tokens) && s.tokens.length > 0)));
+
+    if (parsedStored && hasAlphabet && storedVersion === version && hasMorphologyTokens) {
+      return parsedStored;
+    }
+
+    // Carrega dados padrão atualizados preservando customizações do usuário (Overlay Pattern)
+    try {
+      const defaults = await this.fetchDefaultChapters(language, grammar);
+      let chapters = JSON.parse(JSON.stringify(defaults));
+
+      if (parsedStored) {
+        const storedMap = new Map(parsedStored.map((c) => [c && c.id, c]));
+
+        // 1. Preserva capítulos padrão modificados pelo usuário
+        chapters = chapters.map((defChap) => {
+          const storedChap = storedMap.get(defChap.id);
+          if (storedChap && (storedChap._userModified === true || storedChap._custom === true)) {
+            console.info(`Migração de versão: preservada customização do usuário no capítulo padrão ${defChap.id}.`);
+            return this.syncItemClassification(storedChap, defChap);
+          }
+          return this.carryFavorites(defChap, storedChap);
+        });
+
+        // 2. Preserva capítulos novos adicionados pelo usuário
+        const defaultIds = new Set(defaults.map((c) => c && c.id));
+        // Lições de sistema temporárias ("special", como a antiga "Prova de amanhã") saem quando deixam o padrão
+        // Num pacote trocado por outro, a lição que saiu só fica se o aluno a criou ou editou
+        const customChapters = parsedStored.filter((c) => c && !defaultIds.has(c.id) && !c.special
+          && (!grammar.imported || c._userModified === true || c._custom === true));
+        if (customChapters.length > 0) {
+          chapters = [...chapters, ...customChapters];
+          console.info(`Migração de versão: ${customChapters.length} capítulo(s) customizado(s) preservado(s).`);
+        }
+      }
+
+      await this.saveChapters(language, chapters, version, grammar);
+      return chapters;
+    } catch (err) {
+      console.error("Erro ao carregar capítulos:", err);
+      // Se houver dados válidos já em memória/storage, usa como fallback emergencial
+      if (parsedStored) {
+        return parsedStored;
+      }
+      throw err;
+    }
+  },
+
   /**
    * Leva as favoritas do capítulo guardado para o capítulo padrão atualizado
    * (palavras pelo termo, frases pelo id)
@@ -402,91 +506,6 @@ const DataLoader = {
     });
     return defChap;
   },
-
-  async loadChapters(language) {
-    const version = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : this.VERSION;
-    const stored = await this.storage.getItem(`gamida_${language}_chapters`);
-    const storedVersion = await this.storage.getItem(`gamida_data_version_${language}`);
-    const validatorFn = (typeof isValidChapter === "function") ? isValidChapter : this.isValidChapter;
-    const uniqueFn = (typeof hasUniqueChapterIds === "function") ? hasUniqueChapterIds : this.hasUniqueChapterIds;
-
-    let parsedStored = null;
-    let hasAlphabet = false;
-    if (stored) {
-      try {
-        const parsed = typeof stored === "string" ? JSON.parse(stored) : stored;
-        if (
-          Array.isArray(parsed) &&
-          uniqueFn(parsed) &&
-          parsed.every(validatorFn)
-        ) {
-          parsedStored = parsed;
-          // Alfabeto apagado ou incompleto: a cópia guardada é refeita abaixo a partir do padrão,
-          // que devolve a lição sem descartar os capítulos, as edições e as favoritas do aluno
-          hasAlphabet = this.hasAlphabetChapter(parsed, language);
-        }
-      } catch (e) {
-        console.warn("Dados corrompidos no storage. Recarregando padrão...", e);
-      }
-    }
-
-    // No Hebraico e Grego, garante que frases estruturadas possuem tokens de análise morfológica (migração estrita de dados)
-    const hasMorphologyTokens = (
-      Array.isArray(parsedStored) &&
-      (language === "hebrew"
-        ? parsedStored.every((c) => {
-            if (!Array.isArray(c.sentences) || c.sentences.length === 0) return true;
-            return c.sentences.every((s) => Array.isArray(s.tokens) && s.tokens.length > 0);
-          })
-        : parsedStored.every((c) => {
-            if (!Array.isArray(c.sentences) || c.sentences.length === 0) return true;
-            return c.sentences.every((s) => Array.isArray(s.tokens) && s.tokens.length > 0);
-          }))
-    );
-
-    if (parsedStored && hasAlphabet && storedVersion === version && hasMorphologyTokens) {
-      return parsedStored;
-    }
-
-    // Carrega dados padrão atualizados preservando customizações do usuário (Overlay Pattern)
-    try {
-      const defaults = await this.fetchDefaultChapters(language);
-      let chapters = JSON.parse(JSON.stringify(defaults));
-
-      if (parsedStored) {
-        const storedMap = new Map(parsedStored.map((c) => [c && c.id, c]));
-
-        // 1. Preserva capítulos padrão modificados pelo usuário
-        chapters = defaults.map((defChap) => {
-          const storedChap = storedMap.get(defChap.id);
-          if (storedChap && (storedChap._userModified === true || storedChap._custom === true)) {
-            console.info(`Migração de versão: preservada customização do usuário no capítulo padrão ${defChap.id}.`);
-            return this.syncItemClassification(storedChap, defChap);
-          }
-          return this.carryFavorites(defChap, storedChap);
-        });
-
-        // 2. Preserva capítulos novos adicionados pelo usuário
-        const defaultIds = new Set(defaults.map((c) => c && c.id));
-        // Lições de sistema temporárias ("special", como a antiga "Prova de amanhã") saem quando deixam o padrão
-        const customChapters = parsedStored.filter((c) => c && !defaultIds.has(c.id) && !c.special);
-        if (customChapters.length > 0) {
-          chapters = [...chapters, ...customChapters];
-          console.info(`Migração de versão: ${customChapters.length} capítulo(s) customizado(s) preservado(s).`);
-        }
-      }
-
-      await this.saveChapters(language, chapters, version);
-      return chapters;
-    } catch (err) {
-      console.error("Erro ao carregar capítulos:", err);
-      // Se houver dados válidos já em memória/storage, usa como fallback emergencial
-      if (parsedStored) {
-        return parsedStored;
-      }
-      throw err;
-    }
-  }
 };
 
 if (typeof window !== "undefined") {

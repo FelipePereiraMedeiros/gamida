@@ -3,7 +3,7 @@
  * ==========================================================================
  * Gamida - Mago da Morfologia: análise morfológica com caixas de seleção (Grego)
  * ==========================================================================
- * Cada questão mostra uma palavra dentro da frase de uma lição de Bergmann.
+ * Cada questão mostra uma palavra dentro da frase de uma lição da gramática em uso.
  * O aluno marca nas caixas de seleção a classe gramatical e as categorias
  * que se aplicam (caso, gênero, número, pessoa, tempo, modo e voz) e deixa
  * em branco as que não se aplicam, como numa prova de análise morfológica.
@@ -336,13 +336,18 @@
   // ------------------------------------------------------------------------
   // 5. Interface
   // ------------------------------------------------------------------------
-  const STORAGE_KEY = "gamida_morph_drill_prefs";
+  // As lições marcadas são da gramática em uso (a padrão usa a chave de sempre)
+  function storageKey() {
+    const grammars = (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+    return `gamida_morph_drill_prefs${grammars.scope("greek").slice("greek".length)}`;
+  }
+  const DEFAULT_PREFS = { chapterIds: null, amount: 15, includeInvariable: false };
   const session = {
     queue: [],
     index: 0,
     results: [],
     answered: false,
-    prefs: { chapterIds: null, amount: 15, includeInvariable: false }
+    prefs: { ...DEFAULT_PREFS }
   };
 
   function getChapters() {
@@ -370,14 +375,14 @@
 
   function loadPrefs() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) Object.assign(session.prefs, JSON.parse(raw));
+      const raw = localStorage.getItem(storageKey());
+      session.prefs = { ...DEFAULT_PREFS, ...(raw ? JSON.parse(raw) : {}) };
     } catch (e) { /* preferências são opcionais */ }
   }
 
   function savePrefs() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(session.prefs));
+      localStorage.setItem(storageKey(), JSON.stringify(session.prefs));
     } catch (e) { /* preferências são opcionais */ }
   }
 
@@ -394,6 +399,10 @@
     if (typeof document === "undefined") return;
     if (!isGreek()) {
       alert("O Mago da Morfologia está disponível para o grego. Troque o idioma no topo da tela.");
+      return;
+    }
+    if (buildQuestions(getChapters(), { includeInvariable: true }).length === 0) {
+      alert("O Mago da Morfologia usa a análise palavra por palavra das frases, e a gramática em uso não traz frases com análise.");
       return;
     }
     loadPrefs();

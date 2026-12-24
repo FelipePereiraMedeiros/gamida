@@ -44,8 +44,10 @@ function getChapterTerms(chapter) {
   return terms;
 }
 
+/** O caminho é da gramática: a ordem e as lições são as dela */
 function storageKey(language) {
-  return `gamida_${language}_mastery_path`;
+  const grammars = (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+  return `gamida_${grammars.scope(language)}_mastery_path`;
 }
 
 /** Ids dos capítulos concluídos no idioma */

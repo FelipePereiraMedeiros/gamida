@@ -10,6 +10,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { BUILT_IN } = require("../js/modules/grammars.js");
 
 const root = path.join(__dirname, "..");
 const SW = path.join(root, "sw.js");
@@ -33,8 +34,7 @@ function precacheList() {
     ...walk("js", (f) => f.endsWith(".js") && !f.endsWith("oauth-callback.js")),
     ...walk("fonts", (f) => /\.(woff2?|ttf)$/.test(f)),
     ...walk("icons", (f) => f.endsWith(".png")),
-    "data/hebrew_chapters.json",
-    "data/greek_chapters.json",
+    ...BUILT_IN.map((g) => `data/${g.file}`),
   ].sort();
 }
 

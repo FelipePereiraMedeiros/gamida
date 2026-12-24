@@ -1253,6 +1253,16 @@ const GREEK = {
 
 const SCENES = ["garden", "mountain", "tower", "ziggurat", "well", "hills", "pillar", "tents", "pyramids", "sea", "spring", "sinai", "dunes", "walls", "tabernacle", "temple"];
 
+const grammars = () => (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+
+/** História da gramática em uso: "hebrew", "greek" ou null (aventura genérica, sem livros, mapa nem relíquias) */
+const storyOf = (language) => grammars().active(language === "greek" ? "greek" : "hebrew").chronicles || null;
+
+/** Fichas dos capítulos da gramática em uso (vazio quando ela não tem história) */
+function chaptersOf(language) {
+  return { hebrew: HEBREW, greek: GREEK }[storyOf(language)] || {};
+}
+
 /**
  * Dados da campanha para um capítulo. Capítulos sem entrada própria (criados pelo aluno)
  * ganham um capítulo genérico, para a aventura cobrir todo o conteúdo que existir.
@@ -1261,7 +1271,7 @@ const SCENES = ["garden", "mountain", "tower", "ziggurat", "well", "hills", "pil
  * @param {number} index posição na campanha
  */
 function getChapterMeta(language, chapter, index) {
-  const table = language === "greek" ? GREEK : HEBREW;
+  const table = chaptersOf(language);
   const meta = chapter && table[chapter.id];
   if (meta) return meta;
   const title = String((chapter && chapter.title) || "Capítulo extra");
@@ -1275,17 +1285,21 @@ function getChapterMeta(language, chapter, index) {
     bossRef: "",
     bossKind: "golias",
     creatures: ["imp", "wraith", "raven"],
-    why: "Página acrescentada ao material pelo aluno.",
+    why: storyOf(language) ? "Página acrescentada ao material pelo aluno." : "Lição de uma gramática importada.",
     story: "Uma página acrescentada ao rolo. As palavras dela também fugiram e precisam voltar.",
     scroll: {
       t: title,
-      p: ["Este capítulo foi acrescentado ao material. Revise o vocabulário dele no Dicionário antes de entrar em batalha."],
-      tip: "As criaturas deste capítulo usam as palavras e as frases que você cadastrou.",
+      p: [storyOf(language)
+        ? "Este capítulo foi acrescentado ao material. Revise o vocabulário dele no Dicionário antes de entrar em batalha."
+        : "Esta gramática não traz pergaminhos de ensino. Revise o vocabulário da lição no Dicionário antes de entrar em batalha."],
+      tip: storyOf(language)
+        ? "As criaturas deste capítulo usam as palavras e as frases que você cadastrou."
+        : "As criaturas usam as palavras da lição, e o guardião, as frases dela.",
     },
   };
 }
 
-const ScribeCampaign = { CLASSES, CLASS_NAMES, classInfo, RELICS, BOOKS, SPECIES, HEBREW, GREEK, SCENES, getChapterMeta };
+const ScribeCampaign = { CLASSES, CLASS_NAMES, classInfo, RELICS, BOOKS, SPECIES, HEBREW, GREEK, SCENES, getChapterMeta, storyOf, chaptersOf };
 // Suporte universal (Browser Global / Node CommonJS)
 if (typeof window !== "undefined") {
   window.ScribeCampaign = ScribeCampaign;

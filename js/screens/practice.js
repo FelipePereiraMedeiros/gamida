@@ -630,11 +630,7 @@ function renderCurrentQuestion() {
   if (DOM.btnHint) DOM.btnHint.classList.toggle("hidden", showsGloss || !AppState.currentQuestion.transliteration);
   if (DOM.banner) DOM.banner.classList.add("hidden");
 
-  const isSentenceWithAnalysis = AppState.currentQuestion &&
-    (AppState.language === "hebrew" || AppState.language === "greek") &&
-    ((AppState.currentQuestion.tokens && AppState.currentQuestion.tokens.length > 0) ||
-      AppState.currentQuestion.type === "Frase" ||
-      AppState.exerciseMode === "sentences");
+  const isSentenceWithAnalysis = currentQuestionHasAnalysis();
 
   const btnPracticeAnalysis = DOM.btnPracticeAnalysis || (typeof document !== "undefined" ? document.getElementById("btn-practice-analysis") : null);
   if (btnPracticeAnalysis) {
@@ -1065,11 +1061,7 @@ function checkPracticeAnswer(userAnswer, pickedOption) {
   // Transforma o botão "Verificar" em "Próxima Questão" e ajusta estado
   updatePracticeActionButtonToNext();
 
-  const isSentenceWithAnalysis = AppState.currentQuestion &&
-    (AppState.language === "hebrew" || AppState.language === "greek") &&
-    ((AppState.currentQuestion.tokens && AppState.currentQuestion.tokens.length > 0) ||
-      AppState.currentQuestion.type === "Frase" ||
-      AppState.exerciseMode === "sentences");
+  const isSentenceWithAnalysis = currentQuestionHasAnalysis();
 
   const btnFeedbackAnalysis = DOM.btnFeedbackAnalysis || (typeof document !== "undefined" ? document.getElementById("btn-feedback-analysis") : null);
   if (btnFeedbackAnalysis) {
@@ -1086,6 +1078,14 @@ function checkPracticeAnswer(userAnswer, pickedOption) {
 function nextQuestion() {
   AppState.currentQuestionIndex++;
   renderCurrentQuestion();
+}
+
+/** A questão atual é uma frase com análise para mostrar? (na gramática importada ela é opcional) */
+function currentQuestionHasAnalysis() {
+  const question = AppState.currentQuestion;
+  if (!question) return false;
+  const isSentence = (question.tokens && question.tokens.length > 0) || question.type === "Frase" || AppState.exerciseMode === "sentences";
+  return isSentence && window.SentenceAnalysisModule.hasAnalysis(question);
 }
 
 function openCurrentPracticeSentenceAnalysis() {

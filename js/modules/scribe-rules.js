@@ -28,7 +28,8 @@ const normalizeText = (typeof window !== "undefined" && window.normalizeText) ||
 const evaluateAnswer = (typeof window !== "undefined" && window.evaluateAnswer) || _evalModule.evaluateAnswer;
 const compareSentenceWords = (typeof window !== "undefined" && window.compareSentenceWords) || _evalModule.compareSentenceWords;
 
-const { CLASSES, RELICS, BOOKS, SPECIES, classInfo, getChapterMeta } = Campaign;
+const { CLASSES, RELICS, BOOKS, SPECIES, classInfo, getChapterMeta, storyOf, chaptersOf } = Campaign;
+const grammars = () => (typeof window !== "undefined" && window.GamidaGrammars) || _req("./grammars.js");
 
 // Menos que isso não dá quatro alternativas distintas
 const MIN_CHAPTER_WORDS = 4;
@@ -53,8 +54,6 @@ const STEMS = ["Qal", "Nifal", "Piel", "Pual", "Hitpael", "Hifil", "Hofal"];
 const PERSONS = ["eu", "tu", "ele", "ela", "nós", "vós", "eles", "elas"];
 const TENSES = ["Presente", "Imperfeito", "Futuro", "Aoristo", "Perfeito", "Mais-que-perfeito"];
 const CASES = ["Nominativo", "Genitivo", "Dativo", "Acusativo", "Vocativo"];
-// Um tipo de pergunta só aparece a partir da lição que o ensina
-const GRAMMAR_GATES = { pessoa: "kelley_12", tronco: "kelley_14", tempo: "bergmann_04", caso: "bergmann_05" };
 
 /* ============================ Regras puras ============================ */
 
@@ -82,21 +81,30 @@ function buildCampaign(chapters, language) {
     .map((chapter, index) => ({ index, chapter, meta: getChapterMeta(language, chapter, index) }));
 }
 
+/**
+ * Lição que ensina um ponto gramatical (pessoa, tronco, tempo, caso) na gramática em uso.
+ * Um tipo de pergunta só aparece a partir dela; sem lição indicada, o ponto não é perguntado.
+ * @returns {string|null}
+ */
+function gateFor(language, kind) {
+  return (grammars().active(language).gates || {})[kind] || null;
+}
+
 /** Relíquia que a classe encontra ao vencer o guardião deste capítulo (ou null) */
 function relicFor(cls, chapterId) {
+  if (!storyOf(AppState.language)) return null;
   return RELICS.find((r) => r.cls === cls && r.ch === chapterId) || null;
 }
 
 /** Relíquias do rolo do idioma: as do hebraico ficam no Livro I e II, as do grego no Segundo Rolo */
 function relicsOf(language) {
-  const table = language === "greek" ? Campaign.GREEK : Campaign.HEBREW;
+  const table = chaptersOf(language);
   return RELICS.filter((r) => table[r.ch]);
 }
 
-/** Livros da campanha do idioma, com prólogo e final (Lore) e o último capítulo de cada um */
+/** Livros da campanha da gramática em uso (nenhum, sem história própria), com prólogo e final (Lore) e o último capítulo de cada um */
 function booksOf(language) {
-  const lang = language === "greek" ? "greek" : "hebrew";
-  return (BOOKS[lang] || []).map((book) => ({ ...book, ...(Lore.forBook(lang, book.id) || {}) }));
+  return (BOOKS[storyOf(language)] || []).map((book) => ({ ...book, ...(Lore.forBook(language, book.id) || {}) }));
 }
 
 /** Nome e verso da criatura (as figuras são as mesmas nos dois rolos) */
@@ -438,7 +446,8 @@ const FRESH = () => ({
   cls: null, done: {}, lvl: 1, xp: 0, potions: 3, scrolls: 2, relics: [], stats: {},
   seenIntro: false, seenEnding: false, story: {}, seen: {}, kills: {}, full: {},
 });
-const storageKey = (language) => `gamida_${language || AppState.language}_scribe`;
+// A aventura é da gramática: os capítulos dela são as lições
+const storageKey = (language) => `gamida_${grammars().scope(language || AppState.language)}_scribe`;
 
 function sanitizeProgress(raw) {
   const state = FRESH();
@@ -503,7 +512,8 @@ const ScribeRules = {
   PERSONS,
   TENSES,
   CASES,
-  GRAMMAR_GATES,
+  gateFor,
+  storyOf,
   CLASSES,
   RELICS,
   BOOKS,

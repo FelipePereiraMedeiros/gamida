@@ -5,15 +5,15 @@
  * Gamida - Biblical Language Trainer
  * 
  * Separação Estrita de Arquitetura e Pipelines:
- * 1. Hebraico Bíblico (Gramática de Page H. Kelley):
- *    - Reversão fiel e integral da anatomia original (Kelley)
+ * 1. Hebraico Bíblico:
+ *    - Reversão fiel e integral da anatomia original
  *    - Dissecação granular atômica de prefixos, partículas, raízes e sufixos pronominais
  *    - Direcionamento RTL estrito (navegação, ordem dos morfemas e maqqef)
- *    - Cards de Contexto Sintático, Inflexão e Regra Fonética / Gramatical (Kelley)
+ *    - Cards de Contexto Sintático, Inflexão e Regra Fonética / Gramatical
  *    - Interação completa: clique no fundo do contêiner desafixa para visão geral, hover inteligente
  * 
- * 2. Grego Bíblico (Gramática de Johannes Bergmann):
- *    - Metodologia canônica de tradução em 4 passos (§ Bergmann)
+ * 2. Grego Bíblico:
+ *    - Metodologia de tradução em 4 passos
  *    - Passo 1: Identificação da classe gramatical
  *    - Passo 2: Detalhes morfológicos específicos da classe
  *    - Passo 3: Forma no vocabulário (lema/lexema) e tradução contextual
@@ -33,7 +33,7 @@
   // 1. MAPEAMENTO DE CATEGORIAS MORFOLÓGICAS & ESTILOS
   // ==========================================================================
 
-  // Categorias Canônicas de Hebraico Bíblico (Page Kelley - 9 Categorias)
+  // Categorias Canônicas de Hebraico Bíblico (9 Categorias)
   const HEBREW_CATEGORY_MAP = {
     article: {
       id: "article",
@@ -119,7 +119,7 @@
   };
   const CATEGORY_MAP = HEBREW_CATEGORY_MAP;
 
-  // Categorias Canônicas de Grego Koiné (Johannes Bergmann - 10 Classes)
+  // Categorias Canônicas de Grego Koiné (10 Classes)
   const GREEK_CATEGORY_MAP = {
     article: {
       id: "article",
@@ -262,6 +262,27 @@
     return s.endsWith("־") || s.endsWith("-") || s.endsWith("\u05BE");
   }
 
+  const grammars = () => (typeof window !== "undefined" && window.GamidaGrammars) || require("./grammars.js");
+
+  /** Autor da gramática em uso, para os títulos e as notas da análise (já escapado para HTML) */
+  const authorOf = (language) => escapeHTML(grammars().active(language).author);
+
+  /**
+   * Nome do autor junto de um método que é dele (os 4 passos do grego). Numa gramática
+   * importada o método continua sendo o do Gamida, e não se atribui a quem não o escreveu.
+   */
+  const methodCredit = (language, format = (name) => ` (${name})`) => (grammars().active(language).imported ? "" : format(authorOf(language)));
+
+  /**
+   * Há análise de verdade para mostrar? Na gramática importada ela é opcional: sem os
+   * "tokens" da frase, o botão de análise não aparece.
+   */
+  function hasAnalysis(sentence) {
+    if (!sentence) return false;
+    if (Array.isArray(sentence.tokens) && sentence.tokens.length > 0) return true;
+    return !grammars().active(isGreekSentence(sentence) ? "greek" : "hebrew").imported;
+  }
+
   function escapeHTML(str) {
     return ((typeof window !== "undefined" && window.GamidaHTML) || require("./html.js")).escapeHTML(str);
   }
@@ -292,7 +313,7 @@
     if (sentence.hebrew || /[\u0590-\u05FF]/.test(txt)) {
       return false;
     }
-    if (sentence.greek || (sentence.id && String(sentence.id).startsWith("bergmann"))) {
+    if (sentence.greek || (grammars().ownerOf(sentence.id) || {}).language === "greek") {
       return true;
     }
     if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(txt)) {
@@ -312,38 +333,37 @@
   function findSentenceInDatabase(sentence) {
     if (!sentence) return null;
     const isGrk = isGreekSentence(sentence);
-    const langPrefix = isGrk ? "grk:" : "heb:";
+    const langPrefix = `${grammars().scope(isGrk ? "greek" : "hebrew")}:`;
     const sId = sentence.id;
     const sText = (sentence.hebrew || sentence.greek || sentence.term || "").trim();
     const sNorm = normalizeHebrewForSearch(sText);
     const sGNorm = normalizeGreekForSearch(sText);
 
+    // O id só vale com o mesmo texto: duas gramáticas podem usar o mesmo id em frases diferentes
+    const sameText = (s) => {
+      const other = (s.hebrew || s.greek || s.term || "").trim();
+      return !sText || (isGrk ? normalizeGreekForSearch(other) === sGNorm : normalizeHebrewForSearch(other) === sNorm);
+    };
+
     // Consulta O(1) no índice em cache escopado por idioma
-    if (sId && _sentenceDbCache.has(langPrefix + "id:" + sId)) return _sentenceDbCache.get(langPrefix + "id:" + sId);
+    const byId = sId ? _sentenceDbCache.get(langPrefix + "id:" + sId) : null;
+    if (byId && sameText(byId)) return byId;
     if (sText && _sentenceDbCache.has(langPrefix + "text:" + sText)) return _sentenceDbCache.get(langPrefix + "text:" + sText);
     if (!isGrk && sNorm && _sentenceDbCache.has(langPrefix + "norm:" + sNorm)) return _sentenceDbCache.get(langPrefix + "norm:" + sNorm);
     if (isGrk && sGNorm && _sentenceDbCache.has(langPrefix + "gnorm:" + sGNorm)) return _sentenceDbCache.get(langPrefix + "gnorm:" + sGNorm);
 
     const pools = [];
+    // Só as gramáticas em uso: a análise de outro livro não pode aparecer com o nome deste
+    const originals = (byScope) => grammars().LANGUAGES.map((l) => byScope[grammars().scope(l)]).filter(Array.isArray);
 
     // 1. window.GAMIDA_DEFAULT_DATA (bundle offline compilado)
     if (typeof window !== "undefined" && window.GAMIDA_DEFAULT_DATA) {
-      if (Array.isArray(window.GAMIDA_DEFAULT_DATA.hebrew)) {
-        pools.push(window.GAMIDA_DEFAULT_DATA.hebrew);
-      }
-      if (Array.isArray(window.GAMIDA_DEFAULT_DATA.greek)) {
-        pools.push(window.GAMIDA_DEFAULT_DATA.greek);
-      }
+      pools.push(...originals(window.GAMIDA_DEFAULT_DATA));
     }
 
     // 2. DataLoader.cache (cache em memória do DataLoader)
     if (typeof DataLoader !== "undefined" && DataLoader.cache) {
-      if (Array.isArray(DataLoader.cache.hebrew)) {
-        pools.push(DataLoader.cache.hebrew);
-      }
-      if (Array.isArray(DataLoader.cache.greek)) {
-        pools.push(DataLoader.cache.greek);
-      }
+      pools.push(...originals(DataLoader.cache));
     }
 
     // 3. AppState.chapters (capítulos ativos no estado da aplicação)
@@ -356,14 +376,10 @@
       try {
         const fs = require("fs");
         const path = require("path");
-        const filePath = path.resolve(__dirname, "../../data/hebrew_chapters.json");
-        if (fs.existsSync(filePath)) {
-          pools.push(JSON.parse(fs.readFileSync(filePath, "utf8")));
-        }
-        const greekPath = path.resolve(__dirname, "../../data/greek_chapters.json");
-        if (fs.existsSync(greekPath)) {
-          pools.push(JSON.parse(fs.readFileSync(greekPath, "utf8")));
-        }
+        grammars().BUILT_IN.forEach(({ file }) => {
+          const filePath = path.resolve(__dirname, "../../data", file);
+          if (fs.existsSync(filePath)) pools.push(JSON.parse(fs.readFileSync(filePath, "utf8")));
+        });
       } catch (e) {
         console.warn("Fallback Node.js não pôde ler arquivos de capítulos para análise:", e.message);
       }
@@ -375,7 +391,7 @@
           if (!Array.isArray(s.tokens) || s.tokens.length === 0) continue;
 
           const sIsGrk = isGreekSentence(s);
-          const sPrefix = sIsGrk ? "grk:" : "heb:";
+          const sPrefix = `${grammars().scope(sIsGrk ? "greek" : "hebrew")}:`;
 
           // Indexa para consultas futuras O(1) escopado por idioma
           if (s.id) _sentenceDbCache.set(sPrefix + "id:" + s.id, s);
@@ -396,7 +412,7 @@
 
           if (sIsGrk !== isGrk) continue;
 
-          if (sId && s.id === sId) return s;
+          if (sId && s.id === sId && sameText(s)) return s;
           if (sText && (t1 === sText || t2 === sText || t3 === sText)) return s;
           if (!isGrk && sNorm && (n1 === sNorm || n2 === sNorm)) return s;
           if (isGrk && sGNorm && (g1 === sGNorm || g2 === sGNorm)) return s;
@@ -408,7 +424,7 @@
   }
 
   // ==========================================================================
-  // 3. PIPELINE DE ANÁLISE MORFOLÓGICA DE HEBRAICO (PAGE KELLEY)
+  // 3. PIPELINE DE ANÁLISE MORFOLÓGICA DE HEBRAICO
   // ==========================================================================
 
   function buildHebrewFlatMorphemesList(sentence) {
@@ -620,7 +636,7 @@
     const translation = Array.isArray(sentence.translations) && sentence.translations.length > 0
       ? sentence.translations[0]
       : (sentence.translation || "Tradução não disponível");
-    const notes = sentence.notes || "Oração analisada sob a ótica da gramática de Page H. Kelley. Passe o mouse ou toque nos morfemas da frase para dissecar individualmente prefixos, preposições, raízes e sufixos.";
+    const notes = sentence.notes || `Oração analisada sob a ótica da gramática de ${grammars().active("hebrew").author}. Passe o mouse ou toque nos morfemas da frase para dissecar individualmente prefixos, preposições, raízes e sufixos.`;
     const translit = sentence.transliteration || "";
 
     return `
@@ -754,11 +770,11 @@
             </div>
           ` : ""}
 
-          <!-- Regras Fonéticas e Gramaticais de Page Kelley (se houver) -->
+          <!-- Regras Fonéticas e Gramaticais (se houver) -->
           ${phonetics ? `
             <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-900/40 space-y-1 ${!inflection ? 'md:col-span-2' : ''}">
               <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
-                <span>📜</span> Regra Fonética / Gramatical (Page Kelley)
+                <span>📜</span> Regra Fonética / Gramatical (${authorOf("hebrew")})
               </div>
               <p class="text-xs md:text-sm text-amber-100/90 leading-relaxed">
                 ${escapeHTML(phonetics)}
@@ -816,7 +832,7 @@
   }
 
   // ==========================================================================
-  // ESTADO & CONTROLADORES DE INTERFACE DE HEBRAICO (PAGE KELLEY)
+  // ESTADO & CONTROLADORES DE INTERFACE DE HEBRAICO
   // ==========================================================================
 
   let _lastFocusedElementBeforeModal = null;
@@ -1181,7 +1197,7 @@
       titleEl.textContent = "Análise Morfossintática de Frases Hebraicas";
     }
     if (subtitleEl) {
-      subtitleEl.textContent = "Dissecação granular de partículas, raízes e morfemas (Gramática de Page Kelley)";
+      subtitleEl.textContent = `Dissecação granular de partículas, raízes e morfemas (Gramática de ${grammars().active("hebrew").author})`;
     }
 
     const container = document.getElementById("sentence-morphemes-container");
@@ -1274,7 +1290,7 @@
   }
 
   // ==========================================================================
-  // 4. PIPELINE DE ANÁLISE MORFOLÓGICA DE GREGO (JOHANNES BERGMANN)
+  // 4. PIPELINE DE ANÁLISE MORFOLÓGICA DE GREGO
   // ==========================================================================
 
   function parseGreekStepDetails(token, sentence) {
@@ -1797,7 +1813,7 @@
     const translation = Array.isArray(sentence.translations) && sentence.translations.length > 0
       ? sentence.translations[0]
       : (sentence.translation || "Tradução não disponível");
-    const notes = sentence.notes || "Oração analisada sob a ótica da gramática de Johannes Bergmann. Observe a classe gramatical, morfologia de cada elemento, forma no vocabulário e a linha contínua de tradução fluente em português.";
+    const notes = sentence.notes || `Oração analisada sob a ótica da gramática de ${grammars().active("greek").author}. Observe a classe gramatical, morfologia de cada elemento, forma no vocabulário e a linha contínua de tradução fluente em português.`;
     const translit = sentence.transliteration || "";
     const flatList = GreekModalState.flatMorphemes.length > 0 ? GreekModalState.flatMorphemes : buildGreekFlatMorphemesList(sentence);
 
@@ -1812,7 +1828,7 @@
             ${translit ? `<span class="font-mono text-xs text-amber-400/90">[ ${escapeHTML(translit)} ]</span>` : ""}
           </div>
           <span class="text-[11px] text-slate-500 uppercase tracking-wider font-mono">
-            Visão Global da Oração (Johannes Bergmann)
+            Visão Global da Oração (${authorOf("greek")})
           </span>
         </div>
 
@@ -1856,11 +1872,11 @@
           </div>
         </div>
 
-        <!-- Linha Contínua — Redação Final Fluente em Português (Passo 4 de Bergmann) -->
+        <!-- Linha Contínua — Redação Final Fluente em Português (Passo 4) -->
         <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-1.5 continuous-translation-line">
           <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center justify-between">
             <span class="flex items-center gap-1.5">
-              <span>4️⃣</span> Linha Contínua — Redação Final Fluente em Português (Passo 4 de Bergmann)
+              <span>4️⃣</span> Linha Contínua — Redação Final Fluente em Português (Passo 4${methodCredit("greek", (name) => ` de ${name}`)})
             </span>
           </div>
           <div class="text-base md:text-lg font-semibold text-white">
@@ -1874,7 +1890,7 @@
         <!-- Resumo Sintático & Pedagógico -->
         <div class="p-3.5 rounded-xl bg-indigo-950/20 border border-indigo-900/40 text-slate-300 text-xs md:text-sm leading-relaxed">
           <div class="flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-wider mb-1">
-            <span>📜 Resumo Sintático & Pedagógico (Johannes Bergmann)</span>
+            <span>📜 Resumo Sintático & Pedagógico (${authorOf("greek")})</span>
           </div>
           <p>${escapeHTML(notes)}</p>
         </div>
@@ -1957,7 +1973,7 @@
           </div>
         </div>
 
-        <!-- Metodologia de Tradução em 4 Passos (Johannes Bergmann) -->
+        <!-- Metodologia de Tradução em 4 Passos -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <!-- Passo 1: Classe Gramatical -->
           <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
@@ -2008,15 +2024,15 @@
               "${escapeHTML(contTrans)}"
             </p>
             <div class="text-[10px] text-slate-400">
-              <em>Organização das palavras traduzidas para fluência em português (Johannes Bergmann).</em>
+              <em>Organização das palavras traduzidas para fluência em português${methodCredit("greek")}.</em>
             </div>
           </div>
 
-          <!-- Regra Gramatical de Bergmann (se houver) -->
+          <!-- Regra Gramatical (se houver) -->
           ${phonetics ? `
             <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-900/40 space-y-1 md:col-span-2">
               <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
-                <span>📜</span> Regra Gramatical (Johannes Bergmann)
+                <span>📜</span> Regra Gramatical (${authorOf("greek")})
               </div>
               <p class="text-xs md:text-sm text-amber-100/90 leading-relaxed">
                 ${escapeHTML(phonetics)}
@@ -2074,7 +2090,7 @@
   }
 
   // ==========================================================================
-  // ESTADO & CONTROLADORES DE INTERFACE DE GREGO (JOHANNES BERGMANN)
+  // ESTADO & CONTROLADORES DE INTERFACE DE GREGO
   // ==========================================================================
 
   const GreekModalState = {
@@ -2341,7 +2357,7 @@
       titleEl.textContent = "Análise Morfossintática de Frases Gregas";
     }
     if (subtitleEl) {
-      subtitleEl.textContent = "Metodologia de Tradução e Dissecação Interlinear (Gramática de Johannes Bergmann)";
+      subtitleEl.textContent = `Metodologia de Tradução e Dissecação Interlinear (Gramática de ${grammars().active("greek").author})`;
     }
 
     const container = document.getElementById("sentence-morphemes-container");
@@ -2545,7 +2561,7 @@
             <span class="text-2xl p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">🔬</span>
             <div>
               <h3 id="analysis-modal-title" class="font-bold text-base md:text-lg text-white">Análise Morfossintática de Frases Hebraicas</h3>
-              <p class="text-xs text-slate-400 font-medium">Dissecação granular de partículas, raízes e morfemas (Gramática de Page Kelley)</p>
+              <p class="text-xs text-slate-400 font-medium">Dissecação granular de partículas, raízes e morfemas (Gramática de ${authorOf("hebrew")})</p>
             </div>
           </div>
           <button type="button" id="btn-close-analysis-modal" data-on-click="SentenceAnalysisModule.closeSentenceAnalysisModal()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition cursor-pointer" title="Fechar (Esc)">✕</button>
@@ -2625,10 +2641,11 @@
     normalizeHebrewForSearch,
     normalizeGreekForSearch,
     isGreekSentence,
+    hasAnalysis,
     findSentenceInDatabase,
     findHebrewSentenceInDatabase: findSentenceInDatabase,
 
-    // Pipeline Hebraico (Page Kelley)
+    // Pipeline Hebraico
     buildHebrewFlatMorphemesList,
     renderHebrewSentenceMorphemesHTML,
     renderHebrewRibbonHTML,
@@ -2640,7 +2657,7 @@
     setActiveHebrewMorphemeIndex,
     navigateHebrewMorphemes,
 
-    // Pipeline Grego (Johannes Bergmann)
+    // Pipeline Grego
     parseGreekStepDetails,
     inferGreekWordFallback,
     buildGreekFlatMorphemesList,
