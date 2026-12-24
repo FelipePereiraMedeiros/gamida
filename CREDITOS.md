@@ -47,6 +47,7 @@ Arquivos com essa base: `js/modules/scribe-graphics.js` (extraído da versão or
 - **Golpes dos heróis do grego:** a rede, o pilo e a carta (`scribe-fx.js`).
 - **Novos modos e recursos:**
   - a caçada completa com o vocabulário inteiro do capítulo e o selo;
+  - a aventura genérica para gramáticas sem história própria (capítulos sem prólogo, mapa nem relíquias);
   - o bestiário ilustrado;
   - a opção de ver os capítulos no mapa;
   - a batalha em destaque, com os menus recolhidos e a arena maior;

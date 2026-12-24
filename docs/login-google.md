@@ -8,10 +8,10 @@
 
 Um perfil reúne tudo o que é do aluno:
 
-- **progresso de todos os modos e práticas:** repetição espaçada, termos dominados, palavras para revisar, recorde do Sobrevivência, trilha de domínio, Chuva de Pedras, Crônicas do Escriba e dias de estudo;
-- **todas as configurações:** idioma, meta diária, modo de resposta nos jogos, direção das alternativas, som e música, capítulos marcados e ordem dos capítulos.
+- **progresso de todos os modos e práticas:** repetição espaçada, termos dominados, palavras para revisar, recorde do Sobrevivência, trilha de domínio, Chuva de Pedras, Crônicas do Escriba, favoritas e dias de estudo;
+- **todas as configurações:** idioma, gramática escolhida, meta diária, modo de resposta nos jogos, direção das alternativas, som e música, capítulos marcados e ordem dos capítulos.
 
-O material de estudo (capítulos) e a versão dos dados **não** entram no perfil. Eles são o banco de dados do sistema e valem para todos os perfis do aparelho.
+O material de estudo (capítulos) e a versão dos dados **não** entram no perfil. Eles são o banco de dados do sistema e valem para todos os perfis do aparelho. Exceção: as gramáticas que o aluno importou vão no arquivo de perfil (e no do Drive), porque em outro aparelho elas não existiriam.
 
 Na aba **Perfil** dá para:
 

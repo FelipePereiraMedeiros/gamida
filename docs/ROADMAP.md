@@ -2,13 +2,13 @@
 
 > **Leia isto primeiro ao abrir uma conversa nova.** Este arquivo resume o projeto, o que já está pronto, o que falta e as armadilhas conhecidas, para ninguém precisar reler conversas antigas. Mantenha-o atualizado: ao terminar uma etapa, mova-a de "Pendências" para "Estado atual" e anote decisões novas em "Decisões tomadas".
 >
-> Última atualização: 23/12/2026 · versão no repositório: **2.68.0** (branch local `revisao/2026-12-23`, ainda não enviada à `dev`).
+> Última atualização: 24/12/2026 · versão proposta: **3.0.0** (branch local `proposta/3.0`, criada da `revisao/2026-12-23`, que está na 2.68.0). Nenhuma das duas foi enviada à `dev`; a 3.0.0 espera a avaliação do Felipe.
 
 ---
 
 ## 1. O que é o Gamida
 
-Treinador de **hebraico bíblico** (lições do Kelley) e **grego koiné** (lições do Bergmann). Tem:
+Treinador de **hebraico bíblico** (lições do Kelley) e **grego koiné** (lições do Bergmann); desde a 3.0.0, também de outra gramática que o aluno importe. Tem:
 
 - prática de vocabulário e frases (digitação, escolha, cartões);
 - revisão espaçada;
@@ -33,9 +33,9 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
   - não mexa na `main` sem autorização.
 - **Versão a cada mudança:** `node scripts/bump-version.js X.Y.Z`. O script atualiza `package.json`, `js/boot.js`, `index.html` (rodapé), `js/modules/state.js`, `js/app.js`, `js/data-loader.js` e o teste de integridade. Também refaz o `sw.js` e o `css/tailwind.css`.
 - **Testes antes de enviar:**
-  - `npm run test:unit` (339 casos);
+  - `npm run test:unit` (364 casos);
   - `npm run test:py` (5);
-  - `npm run e2e` (53, Playwright), sempre que mexer em telas, jogos ou perfis;
+  - `npm run e2e` (65, Playwright), sempre que mexer em telas, jogos ou perfis;
   - o CI (`.github/workflows/testes.yml`) roda tudo e também `npm run build`.
 - **Cabeçalho de copyright** em todo arquivo novo: `node scripts/license-headers.js`.
 - **Sem CDN.** Tailwind compilado em `css/tailwind.css`, sempre com as classes escritas por extenso.
@@ -57,7 +57,10 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 | `index.html` | Página única do app; CSP na meta; scripts clássicos (sem módulos ES) carregados em ordem |
 | `js/app.js`, `js/screens/*.js` | Inicialização e telas (praticar, revisar, consultar, gerenciar) |
 | `js/modules/state.js` | Estado, seleção de lições (inclui a regra de lição `special` sozinha: `standaloneSpecial`) |
-| `js/data-loader.js` | Carrega `data/*_chapters.json`; migra dados do aparelho; tira do aparelho lições `special` que saíram do padrão |
+| `js/modules/grammars.js` | **Registro único das gramáticas**: arquivo de dados, lição do alfabeto, marcos gramaticais, história das Crônicas, qual está em uso e a chave de armazenamento de cada uma (`scope`) |
+| `js/modules/grammar-packs.js` | Pacotes importados: conferência, instalação, exclusão. Formato em `docs/gramaticas.md` |
+| `js/modules/favorites.js` | Favoritas por perfil e a migração das antigas |
+| `js/data-loader.js` | Carrega as lições da gramática em uso (`data/*_chapters.json` ou o pacote); migra dados do aparelho; tira do aparelho lições `special` que saíram do padrão |
 | `data/hebrew_chapters.json`, `data/greek_chapters.json` | Material (29 lições de hebraico, 22 de grego); `data/data-bundle.js` só serve para abrir do disco (`npm run build:bundle`) |
 | `js/modules/profiles.js` | Perfis locais, arquivo de perfil, cópia de segurança ("Voltar à cópia anterior") |
 | `js/modules/cloud-sync.js` + `oauth-callback.html` | Login com Google e cópia do perfil no Drive do aluno (pasta oculta `appDataFolder`), sem bibliotecas externas |
@@ -73,9 +76,19 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 | `docs/login-google.md` | Como o login e a sincronização funcionam |
 | `docs/desenvolvimento.md` | Guia de desenvolvimento, lições especiais e modos à parte |
 
-## 4. Estado atual (01/12/2026)
+## 4. Estado atual
 
-### No ar
+### Proposta 3.0.0 (24/12/2026, só na branch local `proposta/3.0`)
+
+- Gramática virou uma unidade: Kelley e Bergmann são duas entradas do registro, e o resto do código pergunta à gramática em uso.
+- O aluno ou o professor importa uma gramática em arquivo (Perfil › Gerenciar conteúdo) e escolhe no seletor, junto do idioma. Com uma só no idioma, o seletor não aparece.
+- Revisão, domínio, erros e favoritas são da palavra e valem em todas as gramáticas do idioma; lições, Caminho do domínio e jogos por lição são de cada uma. As chaves de Kelley e Bergmann não mudaram.
+- Restaurar backup une palavra por palavra e não deixa nada pela metade; favoritas são de cada perfil; palavra que está em duas lições abertas aceita os sentidos das duas.
+- Conferido abrindo as versões 2.65.0 e 2.68.0 de verdade, estudando nelas e atualizando para a nova pelo aviso do app: nenhuma chave do perfil mudou.
+
+### Produção (01/12/2026)
+
+#### No ar
 
 - **Site novo (Cloudflare Worker):** `https://gamida.linguasbiblicas.workers.dev`.
   - Publica sozinho a cada envio para a `dev`, com estes comandos:
@@ -88,7 +101,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 - **Site antigo (GitHub Pages):** `https://felipepereiramedeiros.github.io/gamida/`, a partir da `dev`. Continua sendo o endereço que os alunos usam.
 - **Repositório:** `FelipePereiraMedeiros/gamida`, ainda **público**.
 
-### Pronto, mas desligado
+#### Pronto, mas desligado
 
 - **Login com Google + cópia do perfil no Drive:** `CLOUD_SYNC_ENABLED = false` em `js/modules/cloud-sync.js`.
   - O ID do cliente já está no código (`GOOGLE_CLIENT_ID`).
@@ -100,7 +113,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
     - no conflito entre aparelhos, a versão substituída fica guardada e pode ser restaurada.
 - **Aviso de endereço novo** no site antigo: `NEW_HOME_URL = ""` em `js/modules/new-home.js`.
 
-### Fora do repositório (configurações do Felipe)
+#### Fora do repositório (configurações do Felipe)
 
 - **Google Cloud:**
   - projeto "Gamida" com a Google Drive API ativa;
@@ -113,6 +126,18 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 - **Ambiente das sessões na nuvem** ("Desenvolvimento - Felipe"): a rede libera `gamida.linguasbiblicas.workers.dev`, para conferir o site publicado com `curl` e Playwright. A rede **não** alcança a documentação do Google, do Cloudflare nem do GitHub.
 
 ## 5. Pendências (em ordem)
+
+**Antes de tudo, a 3.0.0:** o Felipe avalia a proposta. Aprovada, vai para a `dev` depois da semana de prova; de preferência a `revisao/2026-12-23` (2.68.0) sobe antes, sozinha, para um problema numa não se confundir com a outra.
+
+**Próximos passos de evolução depois da 3.0.0** (sugestão, a decidir):
+
+1. **Reconhecer a palavra pela forma de dicionário:** hoje a palavra é o termo escrito igual (`λόγος, -ου, ὁ` e `λόγος` são duas). Uma chave pela forma de dicionário, com migração, faria o progresso valer mesmo com verbetes escritos de outro jeito.
+2. **Data da última revisão no registro de cada palavra** (`reviewedAt`): hoje ela é deduzida. Com a data, a restauração e a sincronização ficam exatas, e o Drive pode unir em vez de perguntar "qual manter?".
+3. **Editor de lições em formulário:** hoje o professor monta o pacote em JSON.
+4. **Dividir `scribe-chronicles.js` e `sentence-analysis.js`** (cerca de 115 e 120 mil caracteres): na análise, o hebraico e o grego repetem boa parte do código das janelas.
+5. **Módulos ES** (item 9), quando o Felipe autorizar.
+
+**Produção e conteúdo:**
 
 0. **Conferir cada publicação:** depois de enviar para a `dev`, confira se o Cloudflare publicou com `curl -s https://gamida.linguasbiblicas.workers.dev/ | grep footer-version-tag`. Ele costuma levar de 1 a 2 minutos. Em 29/11, uma publicação falhou uma vez.
 1. **Endereço definitivo: decidido em 01/12/2026.** O subdomínio da conta no Cloudflare passou de `gasperfpm` para `linguasbiblicas`; o site é `https://gamida.linguasbiblicas.workers.dev`. O endereço antigo deixou de existir (sem redirecionamento). Origem e retorno do cliente OAuth já trocados no Google (10/12).
@@ -145,12 +170,20 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
    - **Verbos depoentes no Mago:** o presente às vezes aceita só "Média" e às vezes "Média" ou "Passiva".
    - **Tabelas do livro que faltam:** contraídos fora do presente do indicativo (§ 20.2.2 a 20.2.6), alterações do radical no futuro (§ 4.2.4 e 4.2.5) e numerais acima de 12 (§ 21.4).
    - **Lição 6:** 12 expressões curtas (`sent_06_01` a `sent_06_12`) não são exercícios do livro; três usam palavras das lições 12, 17 e 18.
-   - **Kelley:** o rodapé e os créditos dizem "Gramática do Hebraico Bíblico"; o título é "Hebraico Bíblico: uma gramática introdutória".
-   - **Hebraico, falta o livro completo:** `licao_26`, itens 1 (טָמֵא) e 5 (קָדַשׁ): a tradução "ele foi" parece cortada ("ele foi impuro", "ele foi santo"); hoje "foi" é aceito como certo. רָעָה é "mal" na `kelley_08` e "pastorear" na `kelley_20`: com as duas lições juntas, a prática só aceita a primeira. 36 frases trazem "deus", "davi" etc. em minúscula na primeira tradução. Vocabulário das lições VIII a XIV a conferir: קָטָן ou קָטֹן (VIII), רֶגֶל (IX), מַלְכָּה (X), תֵּבָה e עַל־פְּנֵי (XI), מַלְכוּת (XIII) e פַּר (XIV).
+   - **Kelley:** o rodapé e os créditos dizem "Gramática do Hebraico Bíblico"; o título é "Hebraico Bíblico: uma gramática introdutória". Desde a 3.0.0 é uma linha só (`title` em `js/modules/grammars.js`).
+   - **Hebraico, falta o livro completo:** `licao_26`, itens 1 (טָמֵא) e 5 (קָדַשׁ): a tradução "ele foi" parece cortada ("ele foi impuro", "ele foi santo"); hoje "foi" é aceito como certo. 36 frases trazem "deus", "davi" etc. em minúscula na primeira tradução. Vocabulário das lições VIII a XIV a conferir: קָטָן ou קָטֹן (VIII), רֶגֶל (IX), מַלְכָּה (X), תֵּבָה e עַל־פְּנֵי (XI), מַלְכוּת (XIII) e פַּר (XIV).
 9. **Ideia não autorizada:** migrar os scripts para **módulos ES** (import/export). Só numa branch separada (`modulos`) e só com autorização do Felipe; ele se preocupa com quebrar o app em semana de prova.
 
 ## 6. Decisões tomadas (e por quê)
 
+- **Gramáticas (3.0.0):**
+  - nenhuma gramática nova foi embutida: não há conteúdo autorizado, e o de um livro protegido não se copia nem se inventa;
+  - as chaves de armazenamento de Kelley e Bergmann continuam as mesmas (sem migração de progresso, que é onde se perde dado); as outras levam `@id`;
+  - o pacote é do aparelho, como o resto do material; a escolha é do perfil; o arquivo de perfil leva só os pacotes que o perfil usa;
+  - excluir um pacote não apaga o progresso feito nele: importando de novo, ele volta;
+  - a história das Crônicas não entra em pacote e não foi reescrita: sem história própria, a aventura é genérica e diz isso ao aluno;
+  - as dicas do Gamida continuam numa gramática importada, sem citar a seção do Kelley ou do Bergmann.
+- **Backup:** ao restaurar, vale o registro mais recente de cada palavra, e um erro pendente só some se o outro lado já o tinha resolvido.
 - **Hospedagem:** Cloudflare (Worker com arquivos estáticos, porque o painel atual cria Workers no lugar de Pages). O GitHub Pages sai quando o repositório ficar privado.
 - **Contas:** sem servidor nem banco de dados próprio. A conta do aluno é a conta Google dele, e o perfil fica num arquivo na pasta oculta do **Drive do próprio aluno** (permissão `drive.appdata`). Login OAuth no navegador (fluxo de token), sem bibliotecas externas.
 - **Sem verificação formal no Google.** "Publicar" só libera o login; não coloca o app em loja.
@@ -160,6 +193,7 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 7. Histórico recente (resumo)
 
+- **3.0.0 (proposta):** gramática como unidade encapsulada e importável; restauração de backup por palavra e atômica; favoritas por perfil; sentidos de todas as lições abertas na mesma palavra (8 palavras com sentidos diferentes entre lições, como רָעָה "mal" e "pastorear").
 - **2.68.0:** decisões do Felipe em 23/12/2026:
   - o relógio do simulado corre com a tela bloqueada ou a aba em segundo plano;
   - a palavra sai da lista de erros com 3 acertos escritos em dias diferentes, sem erro no meio, ou pelo "Remover";
@@ -194,6 +228,11 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 ## 8. Armadilhas conhecidas
 
+- **Gramáticas:**
+  - não mude a ordem de `BUILT_IN` em `grammars.js`: a primeira de cada idioma é a padrão, e as chaves de progresso de todos os alunos são as dela;
+  - chave nova do que é da gramática usa `GamidaGrammars.scope(idioma)`; do que é da palavra, o idioma. Errar aqui mistura o progresso de duas gramáticas;
+  - lista de palavras de várias lições: monte com `uniqueByTerm` ou `withSenses` (`state.js`), senão a palavra repetida aceita só um dos sentidos;
+  - `item.favorite` é reflexo da lista do perfil: gravar nele sem `FavoritesModule.set` não guarda nada.
 - **Arquivos sem ponto e vírgula:** uma linha que começa com `[` ou `(` gruda na anterior (ASI). Já causou erro em teste.
 - **Cloudflare:**
   - por padrão, redireciona `x.html` → `x` (307). O service worker **recusa resposta redirecionada** na navegação, o que quebraria o app instalado e sem internet. Por isso o `wrangler.jsonc` tem `html_handling: "none"`, e o `_redirects` tem `/ /index.html 200`;
@@ -217,6 +256,6 @@ As regras completas estão em `AGENTS.md` e `docs/desenvolvimento.md`. O essenci
 
 Diga, por exemplo: **"Leia docs/ROADMAP.md e vamos continuar a produção a partir da pendência N"**. Antes de mexer:
 
-1. `git fetch origin && git status`: confirme que está na `dev` e em dia.
+1. `git fetch origin && git status`: confirme que está na `dev` e em dia (a proposta 3.0.0 está na `proposta/3.0`).
 2. Leia a pendência e as seções 2 e 8 deste arquivo.
 3. Ao terminar: versão nova, testes, commit, envio para a `dev`, conferência no ar e **atualização deste roadmap**.

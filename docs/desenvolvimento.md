@@ -26,6 +26,7 @@ Para rodar só um arquivo, passe parte do nome: `npm run e2e -- cronicas`.
 - **Aplicativo:** abre nos dois idiomas, passa por todas as abas, pratica por alternativas e não tem rolagem lateral no celular.
 - **Crônicas do Escriba:** um capítulo inteiro no hebraico e no grego (criaturas, guardião, frases, progresso), o mapa de cada livro, o ataque quando o tempo acaba e a caçada completa com a palavra errada voltando no fim.
 - **Perfis:** cada perfil com o próprio progresso. A sincronização com o Google desligada por padrão e, no modo de teste, com o Google simulado: subir o perfil, outro aparelho receber e perguntar qual versão manter.
+- **Gramáticas:** importar, trocar e voltar sem mudar nada; pacote inválido, malicioso e sem alfabeto, frases ou marcos; perfil e backup com pacote; troca com internet lenta; abertura de dados das versões 2.65.0 e 2.68.0; restauração de backup antigo; favoritas por perfil.
 - **Chuva de Pedras:** jogar, pausar, terminar e mandar os erros para a revisão.
 - **Uso sem internet:** depois da primeira visita o app abre e funciona sem conexão nos dois idiomas (fontes incluídas); aberto direto do disco (file://), usa o pacote de dados; num servidor normal, o pacote de 1,5 MB não é baixado.
 - **Prática com várias lições:** na ordem das lições, a fila vai lição por lição; com "Misturadas", as palavras (ou frases) de todas as lições selecionadas vêm embaralhadas juntas.
@@ -107,7 +108,8 @@ As fichas dos capítulos (`scribe-campaign.js`) e a história (`scribe-lore.js`)
 
 Os capítulos ficam guardados no aparelho (IndexedDB, com cópia no localStorage). A cada versão nova, `DataLoader.loadChapters` troca a cópia guardada pelo vocabulário atualizado:
 
-- **Capítulo sem edição do aluno:** vem inteiro da versão nova; as favoritas passam junto (`carryFavorites`, palavras pelo termo e frases pelo id).
+- **Capítulo sem edição do aluno:** vem inteiro da versão nova.
+- **Favoritas:** desde a 3.0.0 são do perfil (`js/modules/favorites.js`, chave `gamida_<idioma>_favorites`), pelo termo, e vão no arquivo de perfil. `item.favorite` nos capítulos abertos é só o reflexo dessa lista, refeito a cada carga. As que estavam dentro dos capítulos passaram, uma vez, para todos os perfis do aparelho (`migrate`); por isso `carryFavorites` ainda existe no `data-loader.js`.
 - **Capítulo editado pelo aluno** (`_userModified`, no editor de capítulos) **ou criado por ele** (`_custom`): as edições ficam, e `syncItemClassification` acrescenta o que a versão nova trouxe. Entram palavras que faltam, campos novos das palavras (como `refs`) onde estiverem vazios, a classificação gramatical, e tabelas e frases novas.
 - **Favoritar não é editar:** até a v2.48, favoritar uma palavra marcava o capítulo como editado, e ele parava de receber palavras novas. Era isso que fazia faltar palavras na prática e na caçada completa das Crônicas em alguns capítulos. Capítulos já marcados assim recebem as palavras que faltam na próxima atualização.
 - Uma palavra que o aluno apagou de um capítulo padrão no editor volta na atualização seguinte.
@@ -134,6 +136,19 @@ Os capítulos ficam guardados no aparelho (IndexedDB, com cópia no localStorage
   - a arena das Crônicas descreve em texto quem luta contra quem, com a vida de cada um;
   - a Chuva de Pedras anuncia a pedra em foco (`#sr-target-text`);
   - os ícones decorativos têm `aria-hidden`.
+
+## Gramáticas
+
+O formato do pacote e o passo a passo estão em `docs/gramaticas.md`. No código:
+
+- **`js/modules/grammars.js`** é o registro único: as embutidas (`BUILT_IN`), as importadas neste aparelho e qual está em uso em cada idioma. O resto do código pergunta a `GamidaGrammars.active(idioma)`; um teste (módulo 26) acusa prefixo de id ou nome de autor escrito em outro arquivo.
+- **`js/modules/grammar-packs.js`** confere, guarda e exclui os pacotes. A conferência copia só os campos conhecidos: o que não está na lista não chega ao app.
+- **Chaves de armazenamento.** `GamidaGrammars.scope(idioma)` dá o trecho da chave do que é da gramática: `hebrew` e `greek` para as padrão (as chaves de sempre) e `greek@id` para as outras.
+  - *Da gramática:* capítulos guardados, última lição, lições selecionadas, ordem, mistura, Caminho do domínio, Crônicas, Chuva de Pedras e lições do Mago.
+  - *Do idioma (da palavra):* revisão, domínio, lista de erros, favoritas e recorde da Morte Súbita.
+- **Conteúdo do pacote** no IndexedDB, sem cópia no localStorage: ele tem cerca de 5 MB para tudo, e sem espaço a revisão do aluno deixaria de ser gravada. Só a ficha (`gamida_grammar_packs`) fica no localStorage, porque o registro é lido antes de o banco abrir.
+- **Mesma palavra em duas lições abertas:** `collectSenses` e `withSenses` (`state.js`) juntam os sentidos. Quem monta uma lista de palavras de várias lições usa `uniqueByTerm`.
+- **Restaurar backup:** `SRSModule.mergeRetention` decide palavra por palavra. Não há data gravada no registro; "mais recente" é a próxima revisão menos o intervalo. `saveChapterFromJSON` confere tudo antes de gravar e desfaz se faltar espaço.
 
 ## Organização do código
 

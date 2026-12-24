@@ -27,5 +27,10 @@ Objetivo: garantir que nenhuma **explicação ou definição** do Gamida reprodu
 - Alfabeto hebraico, comentários das frases, análise palavra por palavra e dicas de memorização: redação própria (citam a seção do livro, o que é permitido).
 - Os demais trechos apontados pela comparação eram termos técnicos, nomes de seção ("Aplicando o texto à vida") ou texto bíblico.
 
+## Gramáticas importadas (v3.0.0)
+O aluno ou o professor pode importar uma gramática em arquivo (`docs/gramaticas.md`). O Gamida não distribui esse conteúdo: ele fica no aparelho e no arquivo de perfil de quem o usa. A tela pede que se importe só conteúdo próprio ou autorizado, mostra a origem declarada no pacote (campo obrigatório `source`) e o rodapé a repete enquanto a gramática está em uso. Quem importa responde pelo direito de usar o conteúdo.
+
+O exemplo de `docs/exemplo-gramatica.json` é redação própria do Gamida.
+
 ## Para as próximas auditorias
 Ao acrescentar uma gramática ou definições novas, repetir a comparação com o livro correspondente antes de publicar.
